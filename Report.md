@@ -1,38 +1,53 @@
-# The Last Signal · Technical report
+# The Last Signal · Technical report (v3)
 
-**Launch** — Open `The Last Signal.html` in desktop Chrome, then choose **New Game → Open Eyes**. The game runs offline in English. Use WASD and the mouse, E to interact, F for light, Shift to sprint, C to crouch and Tab for the map. Settings include volume, mouse sensitivity, brightness, field of view, motion, flicker and rendering controls.
+**Launch:** open `The Last Signal.html` in desktop Chrome and choose **New Game → Open Eyes**. It runs offline. Use WASD and the mouse, E to interact or hide, F for the torch, Shift to sprint, C to crouch and Tab for the map.
 
-## Implementation
+## What changed from v2, and why
+
+Playtest feedback on v2: too easy and linear, a map with no structure, an invulnerable player (endless torch, and the torch scared the creature off), a creature that vanished in plain view, scenes too bright and too repetitive, and "if a script can beat it easily, it is not fun". v3 answers each point, and uses scripted players to measure difficulty instead of guessing.
+
+| Problem in v2 | v3 |
+|---|---|
+| One spine with rooms off it | A 28-region station on a 3 m grid: concourses, an atrium, wings, a sealed annex, two crawlways, a deep corridor and a receiver vault. Several routes connect most areas. Doors are locked by badge, power and the security gate. |
+| Endless torch that repels the creature | A finite battery, about 85 s from the starting charge. Seven spare cells sit among 14 possible places, drawn at random each game. The torch now **attracts** the creature and makes you visible from 26 m. |
+| Invulnerable player | The only defences are darkness, silence, breaking line of sight, closed doors and lockers. A locker is safe unless the creature watched you climb in. If it did, it opens that locker. It also checks lockers while searching. |
+| Creature vanished in view | The creature is one physical body. It travels through ceiling ducts between 23 hatches. It drops out of a grate, with sound and an unfolding animation, and climbs back in only when it is out of your sight or behind you. Crawling in the ducts is positioned at its real location. |
+| Too bright | Ambient light cut by about 90%. Mains lamps stay dark until you restore power, and then they make you visible. Red emergency beacons are the only light before that. Black levels are no longer lifted. Your eyes adapt over a few seconds when the torch is off. |
+| Repetitive scenes | Each region has its own wall and floor treatment, props, decals and lamp layout: plant, stores, canteen, atrium, quarters, relay, records, lab, isolation, cold storage, pump room, security office, crawlways and receiver. |
+| Pausing to read | Documents, terminals and the field log no longer stop time. The creature can reach you mid-sentence. |
+| Forgiving saves | Checkpoints only at milestones. Picking up the link or the tape no longer saves, so a death sends you back for it. |
+
+## Systems
 
 | Module | Responsibility |
 |---|---|
-| main.js, title.js | Pointer lock, keyboard fallback, locomotion, stamina, checkpoints, inventory, journal, narrative and two ending paths |
-| facility.js, props.js, surfaces.js | Eight numbered areas, a transit spine, four service passages and 15 sliding doors. Room geometry, fixtures, medical equipment, corrosion, paint and roughness maps are generated in JavaScript. |
-| render.js | Three.js r174, WebGL 2, physically based materials, a hand-held flashlight with a 1024² dynamic shadow map, five nearby point lights, depth-based fog scattering, bloom, dust, spark and grit particles, camera shake and animated grain |
-| presence.js | A skinned, procedurally animated creature. Graph navigation checks door clearance. Sight, hearing and last-known position drive stalking, investigation, observation, pursuit and retreat. It batters closed doors that stand between it and your last known position, and replays fragments of voices you have heard. |
-| audio.js | Web Audio synthesis, positional HRTF processing, attenuation, a generated convolution response, adaptive mechanical layers, breathing, false steps and periods of silence. The creature's breathing and footfalls are low-passed when walls or closed doors are in the way. Fifteen locally bundled synthetic voice clips carry the announcements. |
-| puzzles.js | Load balancing, frequency and phase alignment, access code, auditory sequence recall and a neighbor-switching grid. A separate three-stop directional listening task uses the 3D scene, sound and a visual meter. |
+| layout.js | The station as data: regions, fills on the grid, doorways and locks. Walls, partitions, open corridor joins, collision rectangles, the map and navigation all derive from it. |
+| facility.js | Builds the geometry and dresses each region. It places lamps by kind (mains, dead, emergency), lockers with hinged doors, vent hatches with swinging grates, and fuse and battery slots. The navigation graph has one node per cell, a denser grid in cluttered cells, and a node in front of every usable object. |
+| presence.js | The Listener. States: vent, emerge, roam, investigate, search, chase, take, leave. **Sight:** range depends on your torch (26 m), standing near a lit lamp (10 m), sprinting (11 m), walking (6.5 m), standing still (4.2 m), crouched (2.6 m) or crouched and still (1.6 m), within a field of view. Pointing the beam at its face is always seen. **Hearing:** sprinting carries 26 m in the open, 14 m through walls and 16 m up into the ducts. Walking carries 40% of that, crouching 7%. **Director:** keeps it near you but not on top of you when it is unaware. *Menace* sends it away for a respite. *Heat*, built by sprinting and torch use, brings it closer, sooner and faster. Every number is in the exported `TUNE` object. |
+| main.js | Battery, lockers, live modals, alarms (restoring power, the relay, the gate, the lab and isolation call it to that spot), checkpoints, the finale (it drops from the receiver duct and chases you to the lift), HUD and the field log. `GAME` holds the battery economy. |
+| render.js | Dark grade, lamp levels by kind and power, only lit lamps given real lights, battery-dependent torch strength and guttering, eye adaptation. |
+| audio.js | New room presets, plus the grate drop, the locker door and the klaxon. The creature's own sounds are silent while it is in a duct. Only the crawling there is heard. |
 
-The director tracks player movement, view changes, room visits, dwell time and recent scares. It paces tension through build, anticipation and release phases, and draws from a shared event vocabulary:
+## Difficulty, measured
 
-- **Sightings** — the creature appears for a moment at the edge of the frame, under a lamp, and is gone when you look straight at it, taking the lights with it for a few frames. The first is near-certain after the badge; later ones scale with tension.
-- **Light** — lamp cascades that fail one tube at a time from the far end of a corridor toward you and stop just short, often followed by the creature. Ballasts near the creature sag and arc, the flashlight browns out when it is close and unseen, and faulty tubes spread through the facility as the story escalates.
-- **Sound** — echoing footsteps that copy yours, whispers, impacts, structural groans, a deep rumble that shakes grit from the ceiling, and something crawling through the ducts overhead that stops when you stop and settles above you if you wait.
-- **Space** — furniture moves while out of view, doors slam, and once per playthrough a side door lets out into the wrong section of the spine.
-- **The Listener** — mimics voices from where it actually stands, muffled through walls, and forces unlocked doors after several blows if you keep making noise behind them.
+`sim/run.cjs` plays the real simulation headless, at 30 steps a second with no rendering, through the same input paths as the keyboard. Terminals take 15 ± 4 s of game time while the world runs. Each batch below is 24 games per bot, capped at 40 minutes of game time. Deaths reload the last checkpoint.
 
-Story milestones also change the environment. The creature can be deterred by a steady beam, or evaded by breaking sight and reducing noise. Captures and the final lift play short in-engine beats before the result screens.
+| Bot | v2 wins | v2 deaths | **v3 wins** | **v3 deaths, median (IQR)** | v3 time to win |
+|---|---|---|---|---|---|
+| rush: sprint and light everywhere, ignore it | 100% | 1 | **75%** | **10 (8 – 101)** | 6.8 min |
+| beam: v2's winning move, stare it down | 100% | 0 | **71%** | **9 (6 – 98)** | 6.8 min |
+| careful: dark, crouch, hide and back away | – | – | **100%** | **5 (3 – 8)** | 8.8 min |
 
-## Verification
+A quarter of rush and beam games never finish: the creature reaches a lit, sprinting player at the same checkpoint over and over. The careful bot acts only on what a player could perceive. It sees the creature in view, hears footfalls within 9 m through walls or 18 m in the open, and hears crawling overhead. It wins every game, but it still dies about five times. Its typical deaths are bumping into the creature while it checks out a noise, and crouching under a lit lamp.
 
-- **Production HTML** — Launched from the local filesystem in offline Chrome at 1600 × 900. The starting item persisted through reload and appeared in the field log. No external network requests or page errors were recorded.
-- **Full journey** — Playwright exercised the instrumented build using keyboard, pointer and puzzle controls, with read-only state feedback. It traversed the facility, passed under the shutter, solved all five terminals, traced three speakers, experienced capture and completed both ending paths. The script used known solutions. No teleportation, invulnerability or progression edits were used.
-- **Component checks** — Tested locked-door collision, standing versus crouching, flashlight switching, pause and audio resume. Separate tests covered puzzle errors and retries, entity navigation, perception and retreat, plus stereo rendering and audio fade behavior. Reviewed screenshots from the menu, level, terminals, encounter and conclusions.
-- **Polish pass** — `polish.cjs` loads checkpoints in the game's own save format and checks each new system through input events and diagnostic hooks: a sighting appears in peripheral view and vanishes with a blink when faced, the wrong door moves the player one section and closes behind them, lamp cascades cut and restore, mimicry captions the audible fragment, an unlocked door gives after three to five blows, and the capture and lift beats lead to the correct screens. The full journey was re-run on the polished build and completed both endings.
-- **Performance sample** — Two 200-frame samples in the starting ward at 1280 × 720 yielded approximately 109 and 121 browser animation callbacks per second. The 95th-percentile intervals were 16.6 and 11.2 ms respectively. This was headless Chrome on Windows with an Intel graphics adapter using ANGLE and Direct3D 11. Other browser activity varied. The game batches static geometry and can reduce render resolution automatically.
+The harness also counts any frame where the creature disappears while it is inside the player's view cone with line of sight. That count is 0 across 72 games. One earlier case, a vent entry during a fast turn, was found this way and fixed.
+
+Other automated checks:
+
+- `sim/reach.cjs`: every item, terminal, locker and fuse slot is reachable on foot. Each fuse slot is reachable before the power is restored.
+- `sim/smoke.cjs`: the real UI end to end. It covers starting, walking, the live field log, picking up with E, entering and leaving a locker, and the battery dying, with no page errors.
+- The production HTML makes no network requests and logs no page errors. It renders about 70 frames a second at 1280 × 720 in headless Chrome.
 
 ## Limits
 
-The 15–25 minute first-play target remains unmeasured with new players. The timing and frequency of the new director events were tuned by reasoning and short automated runs, not by playtesting. A scripted run with known solutions takes only a few minutes. Fear, headphone balance and perceived difficulty need human evaluation. Testing covered desktop Chrome. Mobile controls, other browser engines and low-end GPUs were outside this test. Local save persistence depends on the file path and browser storage settings. Reflections use wet-surface specular shading and the lamp fog uses an analytical approximation. Only the flashlight casts live shadow maps.
-
-The title background and its original generation prompt are included under `assets/station.png` and `assets/prompt.txt` in the source archive. The README covers source builds, tests, speech generation and licenses.
+Bots know where objectives are and never get lost. A first-time player will spend three to four times as long, and exposure grows with time. Expect noticeably more deaths than the careful bot's five, and the game may feel too hard for some players. `TUNE` and `GAME` are the levers. `chaseSpeed`, `hearWall`, `respawn`, `heatSprint` and `GAME.drain` are the most direct. Fear, readability in the dark on different monitors, and headphone balance need human playtesting. The story text was carried over and only lightly adjusted to the new layout and rules. Testing covered desktop Chrome only.

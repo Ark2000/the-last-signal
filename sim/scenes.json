@@ -6,7 +6,7 @@
   { "name": "05-hub-light", "flags": { "card": true }, "p": { "x": 0, "z": -36, "yaw": 0, "flash": true } },
   { "name": "06-hub-powered", "flags": { "card": true, "fuse": true, "power": true }, "p": { "x": 0, "z": -36, "yaw": 0, "flash": false } },
   { "name": "07-creature", "flags": { "card": true }, "p": { "x": 0, "z": -36, "yaw": 0, "flash": true }, "ai": { "x": 0, "z": -42, "yaw": 0 } },
-  { "name": "08-locker", "flags": { "card": true }, "hide": 0, "ai": { "x": 1, "z": 3, "yaw": 0 } },
+  { "name": "08-locker", "flags": { "card": true }, "hide": 0, "ai": { "x": 3, "z": 3.2, "yaw": 1.57 } },
   { "name": "09-canteen", "flags": { "card": true }, "p": { "x": -12, "z": -21, "yaw": 1.57, "flash": true } },
   { "name": "10-lowbattery", "flags": { "card": true }, "battery": 0.05, "p": { "x": 0, "z": -36, "yaw": 0, "flash": true } },
   { "name": "11-deep", "flags": { "card": true, "fuse": true, "power": true, "tape": true, "radio": true, "gate": true }, "p": { "x": 0, "z": -63, "yaw": 1.57, "flash": true } },

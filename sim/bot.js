@@ -112,6 +112,8 @@
       fleeTo = null,
       fleeAt = 0,
       heardAt = -99,
+      wasInView = false,
+      lastState = '',
       frozen = 0,
       held = 0,
       detour = null
@@ -132,6 +134,7 @@
       route = { key: '', path: [], at: 0 }
       busyUntil = 0
       fleeTo = null
+      wasInView = false
     }
 
     function handleModal(id) {
@@ -387,6 +390,20 @@
       stats.modeTime[ai.mode] = (stats.modeTime[ai.mode] || 0) + dt
       lastMode = ai.mode
       if (ai.visible && !wasVisible) stats.sightings++
+      // Did it ever blink out of existence in plain view?
+      {
+        const inView =
+          ai.actor.root.visible &&
+          ai.distance < 25 &&
+          (Math.sin(p.yaw) * (p.x - ai.x) + Math.cos(p.yaw) * (p.z - ai.z)) / Math.max(0.01, ai.distance) > (p.edge || 0.6) &&
+          W.clear(p.x, p.z, ai.x, ai.z)
+        if (wasInView && !ai.actor.root.visible && !p.hidden && q.mode === 'play') {
+          stats.vanish = (stats.vanish || 0) + 1
+          ;(stats.vanishAt ||= []).push([lastState, ai.state, Math.round(ai.distance), !!p.finale, Math.round(total)])
+        }
+        wasInView = inView
+        lastState = ai.state
+      }
       wasVisible = ai.visible
       if (ai.actor.root.visible) stats.closest = Math.min(stats.closest, ai.distance)
       if (p.flash) stats.lightTime += dt

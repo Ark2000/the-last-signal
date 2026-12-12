@@ -20,3 +20,5 @@ qaedit.py
 finalPolish.py
 sim/new-*.json
 sim/tune-*.json
+sim/smoke.json
+rebuild/

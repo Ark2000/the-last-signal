@@ -32,4 +32,5 @@ const { chromium } = require('playwright-core'),
   })
   console.log(JSON.stringify(r))
   await browser.close()
+  if (r.bad.length) process.exitCode = 1
 })()

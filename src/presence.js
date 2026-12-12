@@ -1244,7 +1244,8 @@ export class Presence {
         goal = this.goal
         speed = 2.2
         if (this.hatch && distance(this, this.hatch) < 1.5) {
-          const watched = inSight(this.world, p, this) && dot > (p.edge || 0.6) - 0.1 && d < 30
+          // Only out of sight, or well behind the player: a quick turn must never catch it.
+          const watched = inSight(this.world, p, this) && dot > -0.25 && d < 40
           if (!watched) {
             this.enterVent(this.hatch)
             this.ventTimer = this.respite ? T.respite * random(0.8, 1.3) : random(3, 9) * (1 - 0.6 * this.heat)
