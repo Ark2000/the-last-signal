@@ -716,15 +716,15 @@ export function facility(scene) {
   current = new T.Group()
   scene.add(inverted)
   // AABB test shared by actors. Low lintels block standing players.
-  function free(x, z, r = 0.31, standing = false) {
+  function free(x, z, r = 0.31, standing = false, pass) {
     let intersect = (b) => x + r > b.l && x - r < b.r && z + r > b.t && z - r < b.b
     if (walls.some(intersect) || (standing && low.some(intersect))) return false
     for (let chair of drift)
       if ((x - chair.position.x) ** 2 + (z - chair.position.z) ** 2 < (r + 0.24) ** 2) return false
-    for (let d of doors) if (d.f < 0.82 && intersect(d.bounds)) return false
+    for (let d of doors) if (d.f < 0.82 && intersect(d.bounds) && !pass?.(d)) return false
     return rooms.some((b) => Math.abs(b.x - x) < b.w / 2 + 0.01 && Math.abs(b.z - z) < b.d / 2 + 0.01)
   }
-  function clear(x, z, tx, tz) {
+  function clear(x, z, tx, tz, pass) {
     let ix = 1 / (tx - x || 1e-8),
       iz = 1 / (tz - z || 1e-8)
     function hit(b) {
@@ -735,7 +735,7 @@ export function facility(scene) {
       return Math.max(0, Math.min(l, r), Math.min(t, h)) < Math.min(1, Math.max(l, r), Math.max(t, h))
     }
     for (let b of walls) if (hit(b)) return false
-    for (let d of doors) if (d.f < 0.7 && hit(d.bounds)) return false
+    for (let d of doors) if (d.f < 0.7 && hit(d.bounds) && !pass?.(d)) return false
     return true
   }
   for (let d of doors) {

@@ -1,7 +1,7 @@
 import { artwork, icon } from './title.js'
 import { view } from './render.js'
 import { facility, rooms, roomAt } from './facility.js'
-import { Presence } from './presence.js'
+import { Presence, Navigator } from './presence.js'
 import { Soundscape } from './audio.js'
 import { puzzle } from './puzzles.js'
 const $ = (id) => document.getElementById(id),
@@ -273,6 +273,28 @@ async function boot(saved) {
   try {
     await document.fonts.load('64px Barlow')
     await new Promise((r) => setTimeout(r, 80))
+    setup(saved)
+    loading = false
+    opening(saved)
+  } catch (e) {
+    loading = false
+    console.error(e)
+    show(
+      panel(
+        'Display error',
+        'Signal lost',
+        '<p>' +
+          e.message +
+          '</p><p>Enable WebGL 2 and hardware acceleration in a current desktop browser.</p>',
+        flat('home'),
+      ),
+      home,
+    )
+  }
+}
+// Everything a new game or a checkpoint needs, with no menus or timers, so the
+// test harness can start runs back to back.
+function setup(saved) {
     init()
     playing = true
     menu.hidden = true
@@ -313,26 +335,9 @@ async function boot(saved) {
     stage()
     ai.reset(p)
     world.tick(0, p, time, locked, hidden)
-    engine.render(p, 0, 0.016, world, fx)
+    if (!headless) engine.render(p, 0, 0.016, world, fx)
     if (saved) ramSave = JSON.stringify(saved)
     else save()
-    loading = false
-    opening(saved)
-  } catch (e) {
-    loading = false
-    console.error(e)
-    show(
-      panel(
-        'Display error',
-        'Signal lost',
-        '<p>' +
-          e.message +
-          '</p><p>Enable WebGL 2 and hardware acceleration in a current desktop browser.</p>',
-        flat('home'),
-      ),
-      home,
-    )
-  }
 }
 function opening(saved) {
   let title = saved ? 'Signal restored' : 'Recovery ward',
@@ -864,7 +869,7 @@ function terminal(id) {
 }
 function use() {
   if (mode !== 'play') return
-  let o = findTarget(),
+  let o = (TESTING && window.qa.forced) || findTarget(),
     f = data.flags
   if (!o) return
   const { id, x, z } = o
@@ -1503,6 +1508,23 @@ function interference(dt) {
     }
   }
 }
+// One step of the world: the player, doors, the creature and the director.
+// The render loop calls it once per frame; the test harness calls it in a
+// tight loop with no drawing at all.
+function simulate(dt) {
+  time += dt
+  data.elapsed += dt
+  // Cosine of half the horizontal field of view: where peripheral vision starts.
+  p.edge = Math.cos(Math.atan(Math.tan((engine.eye.fov * Math.PI) / 360) * engine.eye.aspect))
+  walk(dt)
+  world.tick(dt, p, time, locked, hidden)
+  ai.update(dt, p)
+  p.noise = 0
+  if (mode !== 'play') return false
+  interference(dt)
+  return true
+}
+let headless = false
 function animate(stamp) {
   requestAnimationFrame(animate)
   let dt = Math.max(0.001, Math.min(0.086, (stamp - last) * 0.001))
@@ -1521,16 +1543,8 @@ function animate(stamp) {
       })
     return
   }
-  time += dt
-  data.elapsed += dt
-  // Cosine of half the horizontal field of view: where peripheral vision starts.
-  p.edge = Math.cos(Math.atan(Math.tan((engine.eye.fov * Math.PI) / 360) * engine.eye.aspect))
-  walk(dt)
-  world.tick(dt, p, time, locked, hidden)
-  ai.update(dt, p)
-  p.noise = 0
-  if (mode !== 'play') return
-  interference(dt)
+  if (headless) return
+  if (!simulate(dt)) return
   audio.update(dt, {
     ...p,
     ex: ai.x,
@@ -1649,4 +1663,74 @@ if (TESTING)
       return d && d.id
     },
     lights: () => world.lights.filter((l) => l.cutFrom <= time && time < l.cutUntil).length,
+    // Headless harness. Scripted players drive the real simulation with no
+    // rendering, so difficulty can be measured over hundreds of runs.
+    start(saved) {
+      headless = true
+      setup(saved ? JSON.parse(JSON.stringify(saved)) : null)
+      mode = 'play'
+      modal.hidden = true
+      keys = {}
+    },
+    step(dt, n = 1) {
+      for (let i = 0; i < n && mode === 'play'; i++) simulate(dt)
+      return mode
+    },
+    press(code, down) {
+      keys[code] = down
+    },
+    release() {
+      keys = {}
+    },
+    use(o) {
+      this.forced = o
+      try {
+        use()
+      } finally {
+        this.forced = null
+      }
+      return mode
+    },
+    solve: (id) => solve(id),
+    resume: () => resume(),
+    decide: (c) => decision(c),
+    checkpoint: () => ramSave && JSON.parse(ramSave),
+    get world() {
+      return world
+    },
+    get ai() {
+      return ai
+    },
+    get p() {
+      return p
+    },
+    get data() {
+      return data
+    },
+    get mode() {
+      return mode
+    },
+    get time() {
+      return time
+    },
+    locked: (d) => locked(d),
+    hidden: (o) => hidden(o),
+    task: () => task(),
+    signal: () => signal(),
+    // What the next objective is, as the thing to walk to and use.
+    objective() {
+      const f = data.flags,
+        thing = (id) => world.things.find((o) => o.id === id),
+        door = (id) => world.doors.find((d) => d.id === id)
+      if (f.choice) return { o: thing('lift') }
+      for (const id of ['card', 'fuse', 'power', 'tape', 'radio']) if (!f[id]) return { o: thing(id) }
+      if (!f.gate) return { o: door('gate') }
+      for (const id of ['lab', 'isolation']) if (!f[id]) return { o: thing(id) }
+      const s = signal()
+      if (s) return { o: thing(s), dark: true }
+      return { o: thing('receiver') }
+    },
+    liveTerminals: false,
+    stepBusy: (dt) => simulate(dt),
+    Navigator,
   }

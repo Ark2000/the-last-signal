@@ -1,0 +1,1988 @@
+{
+ "summary": {
+  "rush": {
+   "runs": 12,
+   "win": 100,
+   "time": 138,
+   "deaths": 1,
+   "chases": 2.3,
+   "repels": 1.1,
+   "closest": 0.1
+  },
+  "beam": {
+   "runs": 12,
+   "win": 100,
+   "time": 139,
+   "deaths": 0,
+   "chases": 4.3,
+   "repels": 4.8,
+   "closest": 4.3
+  }
+ },
+ "results": [
+  {
+   "style": "rush",
+   "won": true,
+   "time": 136,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 2,
+   "chaseTime": 19,
+   "repels": 2,
+   "sightings": 3,
+   "closest": 2.2,
+   "stuck": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     37
+    ],
+    [
+     "radio",
+     46
+    ],
+    [
+     "gate",
+     51
+    ],
+    [
+     "lab",
+     58
+    ],
+    [
+     "isolation",
+     66
+    ],
+    [
+     "west",
+     78
+    ],
+    [
+     "east",
+     86
+    ],
+    [
+     "bed",
+     95
+    ],
+    [
+     "receiver",
+     117
+    ],
+    [
+     "lift",
+     136
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 138,
+   "deaths": 1,
+   "deathsAt": {
+    "east": 1
+   },
+   "chases": 2,
+   "chaseTime": 26,
+   "repels": 1,
+   "sightings": 5,
+   "closest": 0.1,
+   "stuck": 2,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     37
+    ],
+    [
+     "radio",
+     46
+    ],
+    [
+     "gate",
+     51
+    ],
+    [
+     "lab",
+     58
+    ],
+    [
+     "isolation",
+     66
+    ],
+    [
+     "west",
+     78
+    ],
+    [
+     "east",
+     88
+    ],
+    [
+     "bed",
+     97
+    ],
+    [
+     "receiver",
+     119
+    ],
+    [
+     "lift",
+     138
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 136,
+   "deaths": 1,
+   "deathsAt": {
+    "gate": 1
+   },
+   "chases": 2,
+   "chaseTime": 28,
+   "repels": 1,
+   "sightings": 7,
+   "closest": 0.1,
+   "stuck": 2,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     37
+    ],
+    [
+     "radio",
+     46
+    ],
+    [
+     "gate",
+     51
+    ],
+    [
+     "lab",
+     58
+    ],
+    [
+     "isolation",
+     66
+    ],
+    [
+     "west",
+     78
+    ],
+    [
+     "east",
+     87
+    ],
+    [
+     "bed",
+     96
+    ],
+    [
+     "receiver",
+     117
+    ],
+    [
+     "lift",
+     136
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 131,
+   "deaths": 1,
+   "deathsAt": {
+    "tape": 1
+   },
+   "chases": 2,
+   "chaseTime": 20,
+   "repels": 0,
+   "sightings": 1,
+   "closest": 0.9,
+   "stuck": 1,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     33
+    ],
+    [
+     "radio",
+     41
+    ],
+    [
+     "gate",
+     46
+    ],
+    [
+     "lab",
+     53
+    ],
+    [
+     "isolation",
+     61
+    ],
+    [
+     "west",
+     74
+    ],
+    [
+     "east",
+     82
+    ],
+    [
+     "bed",
+     91
+    ],
+    [
+     "receiver",
+     112
+    ],
+    [
+     "lift",
+     131
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 155,
+   "deaths": 2,
+   "deathsAt": {
+    "west": 1,
+    "east": 1
+   },
+   "chases": 3,
+   "chaseTime": 31,
+   "repels": 0,
+   "sightings": 4,
+   "closest": 0,
+   "stuck": 6,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     49
+    ],
+    [
+     "radio",
+     58
+    ],
+    [
+     "gate",
+     63
+    ],
+    [
+     "lab",
+     70
+    ],
+    [
+     "isolation",
+     78
+    ],
+    [
+     "west",
+     92
+    ],
+    [
+     "east",
+     105
+    ],
+    [
+     "bed",
+     114
+    ],
+    [
+     "receiver",
+     136
+    ],
+    [
+     "lift",
+     155
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 136,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 2,
+   "chaseTime": 28,
+   "repels": 1,
+   "sightings": 4,
+   "closest": 0.1,
+   "stuck": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     37
+    ],
+    [
+     "radio",
+     46
+    ],
+    [
+     "gate",
+     51
+    ],
+    [
+     "lab",
+     58
+    ],
+    [
+     "isolation",
+     66
+    ],
+    [
+     "west",
+     78
+    ],
+    [
+     "east",
+     86
+    ],
+    [
+     "bed",
+     95
+    ],
+    [
+     "receiver",
+     117
+    ],
+    [
+     "lift",
+     136
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 131,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 1,
+   "chaseTime": 19,
+   "repels": 1,
+   "sightings": 4,
+   "closest": 4,
+   "stuck": 1,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     34
+    ],
+    [
+     "radio",
+     42
+    ],
+    [
+     "gate",
+     47
+    ],
+    [
+     "lab",
+     54
+    ],
+    [
+     "isolation",
+     62
+    ],
+    [
+     "west",
+     74
+    ],
+    [
+     "east",
+     81
+    ],
+    [
+     "bed",
+     90
+    ],
+    [
+     "receiver",
+     112
+    ],
+    [
+     "lift",
+     131
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 138,
+   "deaths": 1,
+   "deathsAt": {
+    "east": 1
+   },
+   "chases": 2,
+   "chaseTime": 25,
+   "repels": 2,
+   "sightings": 4,
+   "closest": 0.1,
+   "stuck": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     37
+    ],
+    [
+     "radio",
+     46
+    ],
+    [
+     "gate",
+     51
+    ],
+    [
+     "lab",
+     58
+    ],
+    [
+     "isolation",
+     66
+    ],
+    [
+     "west",
+     78
+    ],
+    [
+     "east",
+     88
+    ],
+    [
+     "bed",
+     97
+    ],
+    [
+     "receiver",
+     119
+    ],
+    [
+     "lift",
+     138
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 137,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 2,
+   "chaseTime": 24,
+   "repels": 2,
+   "sightings": 4,
+   "closest": 2.9,
+   "stuck": 2,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     37
+    ],
+    [
+     "radio",
+     46
+    ],
+    [
+     "gate",
+     51
+    ],
+    [
+     "lab",
+     58
+    ],
+    [
+     "isolation",
+     66
+    ],
+    [
+     "west",
+     79
+    ],
+    [
+     "east",
+     87
+    ],
+    [
+     "bed",
+     95
+    ],
+    [
+     "receiver",
+     118
+    ],
+    [
+     "lift",
+     137
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 141,
+   "deaths": 1,
+   "deathsAt": {
+    "west": 1
+   },
+   "chases": 2,
+   "chaseTime": 27,
+   "repels": 1,
+   "sightings": 3,
+   "closest": 0.1,
+   "stuck": 1,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     34
+    ],
+    [
+     "radio",
+     42
+    ],
+    [
+     "gate",
+     47
+    ],
+    [
+     "lab",
+     54
+    ],
+    [
+     "isolation",
+     62
+    ],
+    [
+     "west",
+     83
+    ],
+    [
+     "east",
+     92
+    ],
+    [
+     "bed",
+     100
+    ],
+    [
+     "receiver",
+     122
+    ],
+    [
+     "lift",
+     141
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 145,
+   "deaths": 1,
+   "deathsAt": {
+    "east": 1
+   },
+   "chases": 2,
+   "chaseTime": 29,
+   "repels": 2,
+   "sightings": 6,
+   "closest": 0.2,
+   "stuck": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     40
+    ],
+    [
+     "radio",
+     49
+    ],
+    [
+     "gate",
+     54
+    ],
+    [
+     "lab",
+     61
+    ],
+    [
+     "isolation",
+     69
+    ],
+    [
+     "west",
+     81
+    ],
+    [
+     "east",
+     95
+    ],
+    [
+     "bed",
+     103
+    ],
+    [
+     "receiver",
+     126
+    ],
+    [
+     "lift",
+     145
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 145,
+   "deaths": 4,
+   "deathsAt": {
+    "tape": 1,
+    "isolation": 1,
+    "west": 1,
+    "receiver": 1
+   },
+   "chases": 5,
+   "chaseTime": 40,
+   "repels": 0,
+   "sightings": 6,
+   "closest": 0.1,
+   "stuck": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     33
+    ],
+    [
+     "radio",
+     42
+    ],
+    [
+     "gate",
+     47
+    ],
+    [
+     "lab",
+     54
+    ],
+    [
+     "isolation",
+     62
+    ],
+    [
+     "west",
+     84
+    ],
+    [
+     "east",
+     94
+    ],
+    [
+     "bed",
+     102
+    ],
+    [
+     "receiver",
+     126
+    ],
+    [
+     "lift",
+     145
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 139,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 2,
+   "chaseTime": 17,
+   "repels": 4,
+   "sightings": 5,
+   "closest": 4.3,
+   "stuck": 1,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     37
+    ],
+    [
+     "radio",
+     46
+    ],
+    [
+     "gate",
+     51
+    ],
+    [
+     "lab",
+     58
+    ],
+    [
+     "isolation",
+     66
+    ],
+    [
+     "west",
+     80
+    ],
+    [
+     "east",
+     88
+    ],
+    [
+     "bed",
+     97
+    ],
+    [
+     "receiver",
+     118
+    ],
+    [
+     "lift",
+     139
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 151,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 6,
+   "chaseTime": 16,
+   "repels": 6,
+   "sightings": 6,
+   "closest": 7.5,
+   "stuck": 6,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     40
+    ],
+    [
+     "radio",
+     48
+    ],
+    [
+     "gate",
+     53
+    ],
+    [
+     "lab",
+     60
+    ],
+    [
+     "isolation",
+     68
+    ],
+    [
+     "west",
+     82
+    ],
+    [
+     "east",
+     90
+    ],
+    [
+     "bed",
+     99
+    ],
+    [
+     "receiver",
+     129
+    ],
+    [
+     "lift",
+     151
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 146,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 6,
+   "chaseTime": 16,
+   "repels": 6,
+   "sightings": 6,
+   "closest": 5.7,
+   "stuck": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     43
+    ],
+    [
+     "radio",
+     53
+    ],
+    [
+     "gate",
+     58
+    ],
+    [
+     "lab",
+     65
+    ],
+    [
+     "isolation",
+     74
+    ],
+    [
+     "west",
+     85
+    ],
+    [
+     "east",
+     95
+    ],
+    [
+     "bed",
+     103
+    ],
+    [
+     "receiver",
+     125
+    ],
+    [
+     "lift",
+     146
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 148,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 4,
+   "chaseTime": 16,
+   "repels": 6,
+   "sightings": 6,
+   "closest": 6.1,
+   "stuck": 4,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     46
+    ],
+    [
+     "radio",
+     55
+    ],
+    [
+     "gate",
+     60
+    ],
+    [
+     "lab",
+     67
+    ],
+    [
+     "isolation",
+     75
+    ],
+    [
+     "west",
+     87
+    ],
+    [
+     "east",
+     95
+    ],
+    [
+     "bed",
+     104
+    ],
+    [
+     "receiver",
+     126
+    ],
+    [
+     "lift",
+     148
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 140,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 5,
+   "chaseTime": 15,
+   "repels": 4,
+   "sightings": 4,
+   "closest": 7.6,
+   "stuck": 1,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     38
+    ],
+    [
+     "radio",
+     47
+    ],
+    [
+     "gate",
+     52
+    ],
+    [
+     "lab",
+     59
+    ],
+    [
+     "isolation",
+     67
+    ],
+    [
+     "west",
+     80
+    ],
+    [
+     "east",
+     88
+    ],
+    [
+     "bed",
+     96
+    ],
+    [
+     "receiver",
+     118
+    ],
+    [
+     "lift",
+     140
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 136,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 4,
+   "chaseTime": 16,
+   "repels": 4,
+   "sightings": 4,
+   "closest": 0.1,
+   "stuck": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     32
+    ],
+    [
+     "radio",
+     41
+    ],
+    [
+     "gate",
+     46
+    ],
+    [
+     "lab",
+     53
+    ],
+    [
+     "isolation",
+     62
+    ],
+    [
+     "west",
+     74
+    ],
+    [
+     "east",
+     83
+    ],
+    [
+     "bed",
+     91
+    ],
+    [
+     "receiver",
+     114
+    ],
+    [
+     "lift",
+     136
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 134,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 5,
+   "chaseTime": 22,
+   "repels": 4,
+   "sightings": 4,
+   "closest": 1.9,
+   "stuck": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     31
+    ],
+    [
+     "radio",
+     41
+    ],
+    [
+     "gate",
+     46
+    ],
+    [
+     "lab",
+     52
+    ],
+    [
+     "isolation",
+     61
+    ],
+    [
+     "west",
+     74
+    ],
+    [
+     "east",
+     82
+    ],
+    [
+     "bed",
+     91
+    ],
+    [
+     "receiver",
+     113
+    ],
+    [
+     "lift",
+     134
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 144,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 2,
+   "chaseTime": 17,
+   "repels": 4,
+   "sightings": 6,
+   "closest": 6.1,
+   "stuck": 4,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     43
+    ],
+    [
+     "radio",
+     51
+    ],
+    [
+     "gate",
+     57
+    ],
+    [
+     "lab",
+     65
+    ],
+    [
+     "isolation",
+     72
+    ],
+    [
+     "west",
+     84
+    ],
+    [
+     "east",
+     92
+    ],
+    [
+     "bed",
+     101
+    ],
+    [
+     "receiver",
+     123
+    ],
+    [
+     "lift",
+     144
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 136,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 4,
+   "chaseTime": 16,
+   "repels": 4,
+   "sightings": 4,
+   "closest": 3.8,
+   "stuck": 1,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     35
+    ],
+    [
+     "radio",
+     43
+    ],
+    [
+     "gate",
+     48
+    ],
+    [
+     "lab",
+     55
+    ],
+    [
+     "isolation",
+     63
+    ],
+    [
+     "west",
+     76
+    ],
+    [
+     "east",
+     83
+    ],
+    [
+     "bed",
+     92
+    ],
+    [
+     "receiver",
+     114
+    ],
+    [
+     "lift",
+     136
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 132,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 5,
+   "chaseTime": 16,
+   "repels": 6,
+   "sightings": 6,
+   "closest": 3.6,
+   "stuck": 1,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     31
+    ],
+    [
+     "radio",
+     39
+    ],
+    [
+     "gate",
+     44
+    ],
+    [
+     "lab",
+     51
+    ],
+    [
+     "isolation",
+     59
+    ],
+    [
+     "west",
+     71
+    ],
+    [
+     "east",
+     80
+    ],
+    [
+     "bed",
+     89
+    ],
+    [
+     "receiver",
+     110
+    ],
+    [
+     "lift",
+     132
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 136,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 4,
+   "chaseTime": 15,
+   "repels": 5,
+   "sightings": 7,
+   "closest": 3.2,
+   "stuck": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     32
+    ],
+    [
+     "radio",
+     41
+    ],
+    [
+     "gate",
+     46
+    ],
+    [
+     "lab",
+     53
+    ],
+    [
+     "isolation",
+     62
+    ],
+    [
+     "west",
+     75
+    ],
+    [
+     "east",
+     84
+    ],
+    [
+     "bed",
+     92
+    ],
+    [
+     "receiver",
+     114
+    ],
+    [
+     "lift",
+     136
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 133,
+   "deaths": 0,
+   "deathsAt": {},
+   "chases": 5,
+   "chaseTime": 16,
+   "repels": 5,
+   "sightings": 6,
+   "closest": 2.3,
+   "stuck": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     9
+    ],
+    [
+     "power",
+     18
+    ],
+    [
+     "tape",
+     31
+    ],
+    [
+     "radio",
+     39
+    ],
+    [
+     "gate",
+     44
+    ],
+    [
+     "lab",
+     51
+    ],
+    [
+     "isolation",
+     59
+    ],
+    [
+     "west",
+     72
+    ],
+    [
+     "east",
+     81
+    ],
+    [
+     "bed",
+     89
+    ],
+    [
+     "receiver",
+     111
+    ],
+    [
+     "lift",
+     133
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  }
+ ]
+}

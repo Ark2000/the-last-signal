@@ -552,9 +552,10 @@ function listener() {
 // The nav graph stores geometry, never a patrol route. Doorways are retested
 // while searching. The final movement probe also catches doors mid-swing.
 const radius = 0.246
-class Navigator {
-  constructor(world) {
+export class Navigator {
+  constructor(world, r = radius) {
     this.world = world
+    this.r = r
     this.nodes = world.nodes
     this.graph = this.nodes.map(() => [])
     for (let i = 0; i < this.nodes.length; i++) {
@@ -571,8 +572,8 @@ class Navigator {
     if (distance(a, b) < 0.005) return true
     // Actor collision uses an axis-aligned footprint. Test the two extreme
     // corners of its swept area, including when it cuts across a prop.
-    const r = radius,
-      s = (a.z - b.z) * (a.x - b.x) > 0 ? -radius : radius
+    const r = this.r,
+      s = (a.z - b.z) * (a.x - b.x) > 0 ? -r : r
     return (
       this.world.clear(a.x, a.z, b.x, b.z) &&
       this.world.clear(a.x + r, a.z + s, b.x + r, b.z + s) &&
@@ -589,7 +590,7 @@ class Navigator {
     const open = []
     for (let i = 0; i < nodes.length; i++) {
       const d = distance(start, nodes[i])
-      if (d < 3.98 && this.canWalk(start, nodes[i]) && this.world.free(nodes[i].x, nodes[i].z, radius)) {
+      if (d < 3.98 && this.canWalk(start, nodes[i]) && this.world.free(nodes[i].x, nodes[i].z, this.r)) {
         scores[i] = d
         open.push(i)
       }
@@ -617,7 +618,7 @@ class Navigator {
         if (closed[index] || scores[index] <= d + 0.001) continue
         if (edge.checked <= t) {
           edge.clear =
-            this.world.free(nodes[index].x, nodes[index].z, radius) &&
+            this.world.free(nodes[index].x, nodes[index].z, this.r) &&
             this.canWalk(nodes[cur], nodes[index])
           edge.checked = t + (edge.clear ? 1.25 : 0.42)
         }
