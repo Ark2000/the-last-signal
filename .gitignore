@@ -18,3 +18,5 @@ trace.py
 rework.py
 qaedit.py
 finalPolish.py
+sim/new-*.json
+sim/tune-*.json

@@ -1,3 +1,4 @@
+import { regions } from './layout.js'
 // The air plant, the carrier and the voice all share a slightly detuned 50 Hz fundamental.
 // No files are streamed. Even the room response is made at the device's sample rate.
 const clamp = (n) => Math.min(1, Math.max(0, n))
@@ -14,6 +15,10 @@ const rooms = {
   Receiver: [50.6, 0.64, 0.68, 1.5],
   Lab: [49.0, 0.9, 0.47, 0.72],
   Rescue: [51.1, 1.1, 0.52, 1.2],
+  Hub: [50.4, 1.0, 0.66, 0.9],
+  Canteen: [47.9, 0.62, 0.38, 0.55],
+  Pump: [44.8, 1.7, 0.5, 1.4],
+  Tunnel: [43.6, 0.45, 0.2, 0.15],
 }
 
 function reflections(ctx) {
@@ -211,7 +216,7 @@ export class Soundscape {
     this.nextTick = t + 0.05
     const stress = clamp(s.tension || 0)
     const exertion = clamp(1 - (s.stamina ?? 1))
-    const [base, flow, wet, buzz] = rooms[s.zone] || rooms.Spine
+    const [base, flow, wet, buzz] = rooms[regions[s.zone]?.sound] || rooms[s.zone] || rooms.Spine
     const amp = s.power ? 1 : 0.29
     const motion = Math.sin(t * 0.48 + Math.sin(t * 0.21))
     const emergency = s.finale ? 1 : 0
@@ -277,7 +282,7 @@ export class Soundscape {
     const foot = ['step', 'tread', 'echo', 'drip'].includes(name)
     let out = this.bus
     if (spatial) {
-      const pan = this._pan(this.bus, x, foot ? 0.08 : name === 'crawl' ? 3.75 : 1.47, z)
+      const pan = this._pan(this.bus, x, foot ? 0.08 : name === 'crawl' || name === 'drop' ? 3.75 : 1.47, z)
       const distance = Math.hypot(x - ctx.listener.positionX.value, z - ctx.listener.positionZ.value)
       const damping = ctx.createBiquadFilter()
       damping.frequency.value = 13000 / (1 + 0.19 * distance)
@@ -293,7 +298,7 @@ export class Soundscape {
     }
     const level = name === 'tone' ? 1 : Math.min(2, Math.max(0, value))
     const channel = this._gain(out, level)
-    const space = ['echo', 'impact', 'whisper', 'broadcast', 'ending', 'repel', 'rumble', 'groan', 'bang'].includes(
+    const space = ['echo', 'impact', 'whisper', 'broadcast', 'ending', 'repel', 'rumble', 'groan', 'bang', 'alarm', 'drop'].includes(
       name,
     )
     // Feed the return after distance attenuation. Close foley gets less of the room.
@@ -492,6 +497,28 @@ export class Soundscape {
         note(82, 0.22, 0.29, 0.015, 0, 37)
         note(104, 0.135, 0.24, 0.012, 0.155, 48)
         air(135, 0.45, 0.28, 0.015, 0, 51)
+        break
+      case 'drop':
+        // A grate swinging down, and something heavy landing on concrete under it.
+        steel(0, 1.3 * k)
+        for (let i = 0; i < 4; i++) contact(0.03 + i * 0.04, rand(0.8, 1.4))
+        note(52 * k, 0.5, 0.9, 0.003, 0.32, 29)
+        air(260 * k, 0.9, 0.5, 0.003, 0.32, 90, 1.2)
+        air(1700, 0.3, 0.8, 0.05, 0.4, 600, 2)
+        break
+      case 'locker':
+        // Sheet-steel door on a sprung hinge: latch, flex, clank.
+        contact(0, 1.2)
+        note(212 * k, 0.12, 0.5, 0.004, 0.02, 180, 'triangle')
+        ;[340, 690, 1210].forEach((hz, i) => note(hz * k, 0.05 / (i + 1), 0.7 - i * 0.15, 0.004, 0.24))
+        contact(0.25, 0.8)
+        break
+      case 'alarm':
+        // Klaxon over the PA as a system comes back: the whole level hears it.
+        for (let i = 0; i < 4; i++) {
+          note(392, 0.16, 0.55, 0.03, i * 0.7, 330, 'sawtooth')
+          note(196, 0.1, 0.55, 0.03, i * 0.7, 165, 'square')
+        }
         break
       case 'bang':
         // A body thrown against a steel leaf: the boom, the frame chattering in its track.

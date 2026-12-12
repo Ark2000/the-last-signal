@@ -1,0 +1,14944 @@
+{
+ "summary": {
+  "rush": {
+   "runs": 24,
+   "win": 71,
+   "time": 427,
+   "deaths": 37.96,
+   "chases": 40.3,
+   "hides": 0,
+   "deathsMedian": 13,
+   "closest": 0.1
+  },
+  "beam": {
+   "runs": 24,
+   "win": 75,
+   "time": 405,
+   "deaths": 32.96,
+   "chases": 35.3,
+   "hides": 0,
+   "deathsMedian": 9,
+   "closest": 0.7
+  },
+  "careful": {
+   "runs": 24,
+   "win": 100,
+   "time": 590,
+   "deaths": 6.08,
+   "chases": 8.4,
+   "hides": 0.3,
+   "deathsMedian": 5,
+   "closest": 0.1
+  }
+ },
+ "results": [
+  {
+   "style": "rush",
+   "won": true,
+   "time": 370,
+   "deaths": 7,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 1,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 7
+   },
+   "chases": 10,
+   "chaseTime": 24,
+   "sightings": 7,
+   "closest": 0.1,
+   "stuck": 2,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 98,
+   "darkBattery": 190,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     12
+    ],
+    [
+     "power",
+     31
+    ],
+    [
+     "tape",
+     73
+    ],
+    [
+     "tape",
+     102
+    ],
+    [
+     "radio",
+     119
+    ],
+    [
+     "gate",
+     146
+    ],
+    [
+     "lab",
+     177
+    ],
+    [
+     "isolation",
+     218
+    ],
+    [
+     "west",
+     255
+    ],
+    [
+     "east",
+     300
+    ],
+    [
+     "bed",
+     325
+    ],
+    [
+     "receiver",
+     350
+    ],
+    [
+     "lift",
+     370
+    ]
+   ],
+   "modeTime": {
+    "vent": 130,
+    "emerge": 8,
+    "roam": 74,
+    "investigate": 51,
+    "chase": 24,
+    "search": 1
+   },
+   "heat": 0.45,
+   "why": [
+    "investigateLS6lamp",
+    "investigateLS17",
+    "investigate-S11",
+    "investigate-W4",
+    "investigate-S5",
+    "investigate-S11",
+    "investigate-S6",
+    "investigate-S20",
+    "investigate-S24",
+    "search-W29lamp"
+   ],
+   "stuckAt": [
+    [
+     "gate:0:-46.5",
+     -32.2,
+     -39,
+     "vent"
+    ],
+    [
+     "west:-34.27:-54",
+     26.4,
+     -71.1,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 366,
+   "deaths": 7,
+   "deathsAt": {
+    "power": 1,
+    "tape": 1,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 7
+   },
+   "chases": 10,
+   "chaseTime": 26,
+   "sightings": 7,
+   "closest": 0.1,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 97,
+   "darkBattery": 185,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "fuse",
+     41
+    ],
+    [
+     "power",
+     59
+    ],
+    [
+     "tape",
+     101
+    ],
+    [
+     "radio",
+     118
+    ],
+    [
+     "gate",
+     145
+    ],
+    [
+     "lab",
+     175
+    ],
+    [
+     "isolation",
+     216
+    ],
+    [
+     "west",
+     252
+    ],
+    [
+     "east",
+     291
+    ],
+    [
+     "bed",
+     316
+    ],
+    [
+     "receiver",
+     346
+    ],
+    [
+     "lift",
+     366
+    ]
+   ],
+   "modeTime": {
+    "vent": 126,
+    "emerge": 6,
+    "investigate": 43,
+    "chase": 26,
+    "roam": 79,
+    "search": 1
+   },
+   "heat": 0.45,
+   "stuckAt": [
+    [
+     "power:-34.11:-6",
+     20.4,
+     -7.9,
+     "vent"
+    ]
+   ],
+   "why": [
+    "investigateLW5",
+    "investigateLS4lamp",
+    "investigate-W4",
+    "investigate-S4",
+    "investigate-S6",
+    "investigate-S10",
+    "investigate-S10",
+    "investigate-S20",
+    "investigate-S24",
+    "search-W29lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 410,
+   "deaths": 9,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 1,
+    "gate": 1,
+    "lab": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "bed": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 8,
+    "roam": 1
+   },
+   "chases": 11,
+   "chaseTime": 29,
+   "sightings": 6,
+   "closest": 0.1,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 88,
+   "darkBattery": 226,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     14
+    ],
+    [
+     "power",
+     19
+    ],
+    [
+     "tape",
+     61
+    ],
+    [
+     "tape",
+     90
+    ],
+    [
+     "radio",
+     108
+    ],
+    [
+     "gate",
+     138
+    ],
+    [
+     "lab",
+     162
+    ],
+    [
+     "lab",
+     189
+    ],
+    [
+     "isolation",
+     228
+    ],
+    [
+     "west",
+     267
+    ],
+    [
+     "east",
+     313
+    ],
+    [
+     "bed",
+     355
+    ],
+    [
+     "receiver",
+     390
+    ],
+    [
+     "lift",
+     410
+    ]
+   ],
+   "modeTime": {
+    "vent": 153,
+    "chase": 29,
+    "emerge": 10,
+    "roam": 83,
+    "investigate": 36,
+    "search": 3
+   },
+   "heat": 0.42,
+   "why": [
+    "investigateLW8",
+    "investigateLW13",
+    "investigate-S10",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-S11",
+    "investigate-S8",
+    "investigate-S11",
+    "investigate-S20",
+    "investigate-S24",
+    "search-W27lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 386,
+   "deaths": 6,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 1,
+    "isolation": 2,
+    "west": 1,
+    "east": 1
+   },
+   "deathsIn": {
+    "chase": 5,
+    "investigate": 1
+   },
+   "chases": 8,
+   "chaseTime": 28,
+   "sightings": 4,
+   "closest": 0.2,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 90,
+   "darkBattery": 200,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     14
+    ],
+    [
+     "power",
+     19
+    ],
+    [
+     "tape",
+     58
+    ],
+    [
+     "tape",
+     87
+    ],
+    [
+     "radio",
+     104
+    ],
+    [
+     "gate",
+     127
+    ],
+    [
+     "lab",
+     157
+    ],
+    [
+     "isolation",
+     194
+    ],
+    [
+     "isolation",
+     225
+    ],
+    [
+     "west",
+     273
+    ],
+    [
+     "east",
+     319
+    ],
+    [
+     "bed",
+     344
+    ],
+    [
+     "receiver",
+     366
+    ],
+    [
+     "lift",
+     386
+    ]
+   ],
+   "modeTime": {
+    "vent": 105,
+    "investigate": 73,
+    "chase": 28,
+    "emerge": 7,
+    "roam": 67,
+    "search": 8
+   },
+   "heat": 0.47,
+   "why": [
+    "investigateLS6lamp",
+    "investigateLS12",
+    "investigate-W6",
+    "investigate-S5",
+    "investigate-S11",
+    "investigate-S20",
+    "investigate-S23",
+    "search-S28lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 427,
+   "deaths": 9,
+   "deathsAt": {
+    "power": 1,
+    "tape": 1,
+    "radio": 2,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "vent": 1,
+    "chase": 8
+   },
+   "chases": 11,
+   "chaseTime": 28,
+   "sightings": 8,
+   "closest": 0.1,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 138,
+   "darkBattery": 192,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     11
+    ],
+    [
+     "power",
+     21
+    ],
+    [
+     "fuse",
+     50
+    ],
+    [
+     "power",
+     60
+    ],
+    [
+     "tape",
+     99
+    ],
+    [
+     "tape",
+     128
+    ],
+    [
+     "tape",
+     156
+    ],
+    [
+     "radio",
+     173
+    ],
+    [
+     "gate",
+     201
+    ],
+    [
+     "lab",
+     225
+    ],
+    [
+     "isolation",
+     262
+    ],
+    [
+     "west",
+     303
+    ],
+    [
+     "east",
+     348
+    ],
+    [
+     "bed",
+     373
+    ],
+    [
+     "receiver",
+     407
+    ],
+    [
+     "lift",
+     427
+    ]
+   ],
+   "modeTime": {
+    "vent": 167,
+    "investigate": 71,
+    "chase": 28,
+    "emerge": 9,
+    "roam": 42,
+    "search": 14
+   },
+   "heat": 0.47,
+   "why": [
+    "investigateLS10lamp",
+    "investigateLS14",
+    "investigateLS15",
+    "investigate-S11",
+    "investigate-S6",
+    "investigate-W4",
+    "investigate-S11",
+    "investigate-W9lamp",
+    "investigate-S20",
+    "search-S24",
+    "search-S29lamp"
+   ],
+   "stuckAt": [
+    [
+     "west:-34.27:-54",
+     26.5,
+     -71.2,
+     "chase"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 616,
+   "deaths": 14,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 10,
+    "gate": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 14
+   },
+   "chases": 17,
+   "chaseTime": 53,
+   "sightings": 15,
+   "closest": 0.1,
+   "stuck": 3,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 352,
+   "darkBattery": 183,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     14
+    ],
+    [
+     "power",
+     19
+    ],
+    [
+     "tape",
+     58
+    ],
+    [
+     "tape",
+     87
+    ],
+    [
+     "tape",
+     116
+    ],
+    [
+     "tape",
+     145
+    ],
+    [
+     "tape",
+     174
+    ],
+    [
+     "tape",
+     203
+    ],
+    [
+     "tape",
+     233
+    ],
+    [
+     "tape",
+     262
+    ],
+    [
+     "tape",
+     291
+    ],
+    [
+     "tape",
+     320
+    ],
+    [
+     "tape",
+     349
+    ],
+    [
+     "radio",
+     366
+    ],
+    [
+     "gate",
+     388
+    ],
+    [
+     "lab",
+     419
+    ],
+    [
+     "isolation",
+     451
+    ],
+    [
+     "west",
+     492
+    ],
+    [
+     "east",
+     542
+    ],
+    [
+     "bed",
+     566
+    ],
+    [
+     "receiver",
+     595
+    ],
+    [
+     "lift",
+     616
+    ]
+   ],
+   "modeTime": {
+    "vent": 270,
+    "investigate": 62,
+    "chase": 53,
+    "emerge": 16,
+    "roam": 98,
+    "search": 34,
+    "leave": 2
+   },
+   "heat": 0.62,
+   "why": [
+    "investigateLS5lamp",
+    "investigateLW14",
+    "investigateLS17",
+    "investigateLS8",
+    "investigateLS16",
+    "investigateLS12",
+    "investigateLW15",
+    "investigateLW14",
+    "investigateLS12",
+    "investigateLS14",
+    "investigateLS17",
+    "investigate-S10lamp"
+   ],
+   "stuckAt": [
+    [
+     "radio:-34.09:-39",
+     23,
+     -40.2,
+     "investigate"
+    ],
+    [
+     "radio:-34.09:-39",
+     23.4,
+     -40.3,
+     "emerge"
+    ],
+    [
+     "west:-34.27:-54",
+     26.4,
+     -71.1,
+     "investigate"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 696,
+   "deaths": 20,
+   "deathsAt": {
+    "power": 12,
+    "tape": 1,
+    "radio": 4,
+    "gate": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 20
+   },
+   "chases": 23,
+   "chaseTime": 98,
+   "sightings": 7,
+   "closest": 0.1,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 442,
+   "darkBattery": 181,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "fuse",
+     32
+    ],
+    [
+     "fuse",
+     55
+    ],
+    [
+     "fuse",
+     77
+    ],
+    [
+     "fuse",
+     100
+    ],
+    [
+     "fuse",
+     129
+    ],
+    [
+     "fuse",
+     152
+    ],
+    [
+     "fuse",
+     174
+    ],
+    [
+     "fuse",
+     201
+    ],
+    [
+     "fuse",
+     219
+    ],
+    [
+     "fuse",
+     247
+    ],
+    [
+     "fuse",
+     265
+    ],
+    [
+     "fuse",
+     288
+    ],
+    [
+     "power",
+     306
+    ],
+    [
+     "tape",
+     342
+    ],
+    [
+     "tape",
+     364
+    ],
+    [
+     "tape",
+     386
+    ],
+    [
+     "tape",
+     410
+    ],
+    [
+     "tape",
+     435
+    ],
+    [
+     "radio",
+     453
+    ],
+    [
+     "gate",
+     479
+    ],
+    [
+     "lab",
+     509
+    ],
+    [
+     "isolation",
+     544
+    ],
+    [
+     "west",
+     579
+    ],
+    [
+     "east",
+     616
+    ],
+    [
+     "bed",
+     641
+    ],
+    [
+     "receiver",
+     675
+    ],
+    [
+     "lift",
+     696
+    ]
+   ],
+   "modeTime": {
+    "vent": 353,
+    "emerge": 9,
+    "investigate": 73,
+    "chase": 98,
+    "roam": 54,
+    "search": 33,
+    "leave": 2
+   },
+   "heat": 0.62,
+   "why": [
+    "investigateLW5",
+    "investigateLW9",
+    "investigateLW6",
+    "investigateLW7",
+    "investigateLS14",
+    "investigateLW9",
+    "investigateLW7",
+    "investigateLS9",
+    "investigateLS5",
+    "investigateLS12",
+    "investigateLS5",
+    "investigateLW9"
+   ],
+   "stuckAt": [
+    [
+     "isolation:28.11:-72",
+     -29.2,
+     -71.8,
+     "investigate"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 751,
+   "deaths": 22,
+   "deathsAt": {
+    "power": 15,
+    "tape": 1,
+    "radio": 4,
+    "gate": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 22
+   },
+   "chases": 26,
+   "chaseTime": 107,
+   "sightings": 5,
+   "closest": 0.1,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 511,
+   "darkBattery": 172,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "fuse",
+     31
+    ],
+    [
+     "fuse",
+     54
+    ],
+    [
+     "fuse",
+     77
+    ],
+    [
+     "fuse",
+     100
+    ],
+    [
+     "fuse",
+     123
+    ],
+    [
+     "fuse",
+     141
+    ],
+    [
+     "power",
+     159
+    ],
+    [
+     "fuse",
+     173
+    ],
+    [
+     "fuse",
+     195
+    ],
+    [
+     "fuse",
+     217
+    ],
+    [
+     "fuse",
+     242
+    ],
+    [
+     "fuse",
+     270
+    ],
+    [
+     "fuse",
+     288
+    ],
+    [
+     "fuse",
+     311
+    ],
+    [
+     "fuse",
+     335
+    ],
+    [
+     "fuse",
+     356
+    ],
+    [
+     "power",
+     374
+    ],
+    [
+     "tape",
+     410
+    ],
+    [
+     "tape",
+     434
+    ],
+    [
+     "tape",
+     459
+    ],
+    [
+     "tape",
+     483
+    ],
+    [
+     "tape",
+     508
+    ],
+    [
+     "radio",
+     525
+    ],
+    [
+     "gate",
+     553
+    ],
+    [
+     "lab",
+     582
+    ],
+    [
+     "isolation",
+     609
+    ],
+    [
+     "west",
+     642
+    ],
+    [
+     "east",
+     671
+    ],
+    [
+     "bed",
+     695
+    ],
+    [
+     "receiver",
+     731
+    ],
+    [
+     "lift",
+     751
+    ]
+   ],
+   "modeTime": {
+    "vent": 401,
+    "emerge": 8,
+    "investigate": 86,
+    "chase": 107,
+    "roam": 33,
+    "search": 41,
+    "leave": 7
+   },
+   "heat": 0.67,
+   "why": [
+    "investigateLS4",
+    "investigateLW9",
+    "investigateLW8",
+    "investigateLW4",
+    "investigateLW8",
+    "investigateLS5",
+    "investigateLW17",
+    "investigateLW4",
+    "investigateLW5",
+    "investigateLW9",
+    "investigateLS11",
+    "investigateLS6"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 310,
+   "deaths": 5,
+   "deathsAt": {
+    "tape": 1,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1
+   },
+   "deathsIn": {
+    "chase": 5
+   },
+   "chases": 8,
+   "chaseTime": 20,
+   "sightings": 5,
+   "closest": 0.1,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 60,
+   "darkBattery": 172,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     14
+    ],
+    [
+     "power",
+     19
+    ],
+    [
+     "tape",
+     59
+    ],
+    [
+     "radio",
+     76
+    ],
+    [
+     "gate",
+     102
+    ],
+    [
+     "lab",
+     129
+    ],
+    [
+     "isolation",
+     165
+    ],
+    [
+     "west",
+     202
+    ],
+    [
+     "east",
+     241
+    ],
+    [
+     "bed",
+     267
+    ],
+    [
+     "receiver",
+     290
+    ],
+    [
+     "lift",
+     310
+    ]
+   ],
+   "modeTime": {
+    "vent": 91,
+    "investigate": 45,
+    "chase": 20,
+    "emerge": 6,
+    "roam": 49,
+    "search": 20
+   },
+   "heat": 0.44,
+   "why": [
+    "investigateLS4lamp",
+    "investigate-S11",
+    "investigate-S8",
+    "investigate-S10",
+    "investigate-S9",
+    "investigate-S20",
+    "investigate-S25",
+    "search-W30lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 366,
+   "deaths": 7,
+   "deathsAt": {
+    "power": 1,
+    "tape": 1,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "vent": 1,
+    "chase": 6
+   },
+   "chases": 9,
+   "chaseTime": 24,
+   "sightings": 4,
+   "closest": 0.1,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 82,
+   "darkBattery": 189,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     11
+    ],
+    [
+     "power",
+     21
+    ],
+    [
+     "fuse",
+     50
+    ],
+    [
+     "power",
+     60
+    ],
+    [
+     "tape",
+     98
+    ],
+    [
+     "radio",
+     116
+    ],
+    [
+     "gate",
+     149
+    ],
+    [
+     "lab",
+     177
+    ],
+    [
+     "isolation",
+     215
+    ],
+    [
+     "west",
+     251
+    ],
+    [
+     "east",
+     291
+    ],
+    [
+     "bed",
+     316
+    ],
+    [
+     "receiver",
+     346
+    ],
+    [
+     "lift",
+     366
+    ]
+   ],
+   "modeTime": {
+    "vent": 126,
+    "chase": 24,
+    "emerge": 6,
+    "roam": 35,
+    "investigate": 67,
+    "search": 14
+   },
+   "heat": 0.42,
+   "why": [
+    "investigateLW10",
+    "investigate-S6",
+    "investigate-W4",
+    "investigate-S3",
+    "investigate-S9",
+    "investigate-S10",
+    "investigate-S20",
+    "search-S24",
+    "search-S29lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 461,
+   "deaths": 10,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 4,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 10
+   },
+   "chases": 13,
+   "chaseTime": 31,
+   "sightings": 9,
+   "closest": 0.1,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 182,
+   "darkBattery": 206,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "power",
+     33
+    ],
+    [
+     "tape",
+     75
+    ],
+    [
+     "tape",
+     104
+    ],
+    [
+     "tape",
+     132
+    ],
+    [
+     "tape",
+     161
+    ],
+    [
+     "tape",
+     190
+    ],
+    [
+     "radio",
+     207
+    ],
+    [
+     "gate",
+     233
+    ],
+    [
+     "lab",
+     259
+    ],
+    [
+     "isolation",
+     290
+    ],
+    [
+     "west",
+     332
+    ],
+    [
+     "east",
+     377
+    ],
+    [
+     "bed",
+     403
+    ],
+    [
+     "receiver",
+     441
+    ],
+    [
+     "lift",
+     461
+    ]
+   ],
+   "modeTime": {
+    "vent": 190,
+    "emerge": 12,
+    "roam": 79,
+    "investigate": 59,
+    "chase": 31,
+    "search": 17
+   },
+   "heat": 0.54,
+   "stuckAt": [
+    [
+     "power:-34.11:-6",
+     20.4,
+     -7.9,
+     "vent"
+    ]
+   ],
+   "why": [
+    "investigateLS8lamp",
+    "investigateLS11",
+    "investigateLW13",
+    "investigateLS17",
+    "investigateLS18",
+    "investigate-S11",
+    "investigate-W2",
+    "investigate-S7",
+    "investigate-S11",
+    "investigate-S3",
+    "investigate-S20",
+    "investigate-S24"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 532,
+   "deaths": 13,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 7,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 13
+   },
+   "chases": 16,
+   "chaseTime": 43,
+   "sightings": 13,
+   "closest": 0.1,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 277,
+   "darkBattery": 189,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     12
+    ],
+    [
+     "power",
+     31
+    ],
+    [
+     "tape",
+     69
+    ],
+    [
+     "tape",
+     98
+    ],
+    [
+     "tape",
+     127
+    ],
+    [
+     "tape",
+     156
+    ],
+    [
+     "tape",
+     185
+    ],
+    [
+     "tape",
+     214
+    ],
+    [
+     "tape",
+     243
+    ],
+    [
+     "tape",
+     272
+    ],
+    [
+     "radio",
+     290
+    ],
+    [
+     "gate",
+     313
+    ],
+    [
+     "lab",
+     339
+    ],
+    [
+     "isolation",
+     368
+    ],
+    [
+     "west",
+     405
+    ],
+    [
+     "east",
+     450
+    ],
+    [
+     "bed",
+     475
+    ],
+    [
+     "receiver",
+     511
+    ],
+    [
+     "lift",
+     532
+    ]
+   ],
+   "modeTime": {
+    "vent": 232,
+    "emerge": 16,
+    "roam": 130,
+    "investigate": 45,
+    "chase": 43,
+    "search": 1
+   },
+   "heat": 0.59,
+   "why": [
+    "investigateLS12lamp",
+    "investigateLS13",
+    "investigateLS8",
+    "investigateLS15",
+    "investigateLS17",
+    "investigateLW13",
+    "investigateLW14",
+    "investigateLS9",
+    "investigate-S9",
+    "investigate-W9lamp",
+    "investigate-S5",
+    "investigate-S11"
+   ],
+   "stuckAt": [
+    [
+     "west:-34.27:-54",
+     26.5,
+     -71.2,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 451,
+   "deaths": 10,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 4,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 10
+   },
+   "chases": 13,
+   "chaseTime": 33,
+   "sightings": 12,
+   "closest": 0,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 183,
+   "darkBattery": 187,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     12
+    ],
+    [
+     "power",
+     31
+    ],
+    [
+     "tape",
+     74
+    ],
+    [
+     "tape",
+     103
+    ],
+    [
+     "tape",
+     132
+    ],
+    [
+     "tape",
+     161
+    ],
+    [
+     "tape",
+     191
+    ],
+    [
+     "radio",
+     208
+    ],
+    [
+     "gate",
+     233
+    ],
+    [
+     "lab",
+     260
+    ],
+    [
+     "isolation",
+     299
+    ],
+    [
+     "west",
+     337
+    ],
+    [
+     "east",
+     377
+    ],
+    [
+     "bed",
+     402
+    ],
+    [
+     "receiver",
+     431
+    ],
+    [
+     "lift",
+     451
+    ]
+   ],
+   "modeTime": {
+    "vent": 176,
+    "emerge": 12,
+    "roam": 54,
+    "investigate": 81,
+    "chase": 33,
+    "search": 15
+   },
+   "heat": 0.52,
+   "why": [
+    "investigateLS4lamp",
+    "investigateLW13",
+    "investigateLW13",
+    "investigateLW14",
+    "investigateLS16",
+    "investigate-S11",
+    "investigate-W4",
+    "investigate-S10",
+    "investigate-S9",
+    "investigate-S6",
+    "investigate-S20",
+    "investigate-S24"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 371,
+   "deaths": 7,
+   "deathsAt": {
+    "power": 1,
+    "tape": 1,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 7
+   },
+   "chases": 10,
+   "chaseTime": 31,
+   "sightings": 5,
+   "closest": 0,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 92,
+   "darkBattery": 193,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     17
+    ],
+    [
+     "power",
+     28
+    ],
+    [
+     "fuse",
+     45
+    ],
+    [
+     "power",
+     55
+    ],
+    [
+     "tape",
+     93
+    ],
+    [
+     "radio",
+     110
+    ],
+    [
+     "gate",
+     144
+    ],
+    [
+     "lab",
+     174
+    ],
+    [
+     "isolation",
+     215
+    ],
+    [
+     "west",
+     252
+    ],
+    [
+     "east",
+     298
+    ],
+    [
+     "bed",
+     323
+    ],
+    [
+     "receiver",
+     351
+    ],
+    [
+     "lift",
+     371
+    ]
+   ],
+   "modeTime": {
+    "vent": 115,
+    "emerge": 8,
+    "roam": 91,
+    "investigate": 39,
+    "chase": 31,
+    "search": 2
+   },
+   "heat": 0.45,
+   "why": [
+    "investigateLW17",
+    "investigateLW1",
+    "investigate-W4",
+    "investigate-W6",
+    "investigate-S10",
+    "investigate-S11",
+    "investigate-W6",
+    "investigate-S19",
+    "investigate-S26",
+    "search-W29lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 352,
+   "deaths": 4,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 1,
+    "gate": 1,
+    "east": 1
+   },
+   "deathsIn": {
+    "chase": 4
+   },
+   "chases": 7,
+   "chaseTime": 20,
+   "sightings": 3,
+   "closest": 0.1,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 97,
+   "darkBattery": 169,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     12
+    ],
+    [
+     "power",
+     31
+    ],
+    [
+     "tape",
+     73
+    ],
+    [
+     "tape",
+     102
+    ],
+    [
+     "radio",
+     119
+    ],
+    [
+     "gate",
+     143
+    ],
+    [
+     "lab",
+     172
+    ],
+    [
+     "isolation",
+     207
+    ],
+    [
+     "west",
+     248
+    ],
+    [
+     "east",
+     285
+    ],
+    [
+     "bed",
+     310
+    ],
+    [
+     "receiver",
+     332
+    ],
+    [
+     "lift",
+     352
+    ]
+   ],
+   "modeTime": {
+    "vent": 98,
+    "emerge": 6,
+    "roam": 56,
+    "investigate": 48,
+    "chase": 20,
+    "search": 36,
+    "leave": 2
+   },
+   "heat": 0.52,
+   "why": [
+    "investigateLS3lamp",
+    "investigateLS6",
+    "investigate-S10",
+    "investigate-C2",
+    "investigate-S20",
+    "search-S25",
+    "search-W27lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 534,
+   "deaths": 13,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 7,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 13
+   },
+   "chases": 16,
+   "chaseTime": 38,
+   "sightings": 11,
+   "closest": 0.2,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 277,
+   "darkBattery": 193,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     12
+    ],
+    [
+     "power",
+     31
+    ],
+    [
+     "tape",
+     70
+    ],
+    [
+     "tape",
+     99
+    ],
+    [
+     "tape",
+     129
+    ],
+    [
+     "tape",
+     158
+    ],
+    [
+     "tape",
+     187
+    ],
+    [
+     "tape",
+     215
+    ],
+    [
+     "tape",
+     245
+    ],
+    [
+     "tape",
+     274
+    ],
+    [
+     "radio",
+     292
+    ],
+    [
+     "gate",
+     316
+    ],
+    [
+     "lab",
+     340
+    ],
+    [
+     "isolation",
+     373
+    ],
+    [
+     "west",
+     413
+    ],
+    [
+     "east",
+     458
+    ],
+    [
+     "bed",
+     484
+    ],
+    [
+     "receiver",
+     514
+    ],
+    [
+     "lift",
+     534
+    ]
+   ],
+   "modeTime": {
+    "vent": 239,
+    "emerge": 15,
+    "roam": 98,
+    "investigate": 64,
+    "chase": 38,
+    "search": 17
+   },
+   "heat": 0.59,
+   "why": [
+    "investigateLS10lamp",
+    "investigateLS16",
+    "investigateLS7",
+    "investigateLS12",
+    "investigateLS12",
+    "investigateLS12",
+    "investigateLS6",
+    "investigateLS8",
+    "investigate-S11",
+    "investigate-S3",
+    "investigate-S11",
+    "investigate-S11"
+   ],
+   "stuckAt": [
+    [
+     "radio:-34.09:-39",
+     23.3,
+     -40.4,
+     "emerge"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 376,
+   "deaths": 7,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 2,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1
+   },
+   "deathsIn": {
+    "chase": 7
+   },
+   "chases": 10,
+   "chaseTime": 26,
+   "sightings": 9,
+   "closest": 0.8,
+   "stuck": 2,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 119,
+   "darkBattery": 187,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     11
+    ],
+    [
+     "power",
+     21
+    ],
+    [
+     "tape",
+     58
+    ],
+    [
+     "tape",
+     86
+    ],
+    [
+     "tape",
+     115
+    ],
+    [
+     "radio",
+     132
+    ],
+    [
+     "gate",
+     159
+    ],
+    [
+     "lab",
+     185
+    ],
+    [
+     "isolation",
+     219
+    ],
+    [
+     "west",
+     259
+    ],
+    [
+     "east",
+     309
+    ],
+    [
+     "bed",
+     334
+    ],
+    [
+     "receiver",
+     356
+    ],
+    [
+     "lift",
+     376
+    ]
+   ],
+   "modeTime": {
+    "vent": 135,
+    "investigate": 34,
+    "chase": 26,
+    "emerge": 8,
+    "roam": 92,
+    "search": 10
+   },
+   "heat": 0.51,
+   "why": [
+    "investigateLS6lamp",
+    "investigateLS7",
+    "investigateLS8",
+    "investigate-S7",
+    "investigate-S9lamp",
+    "investigate-W4",
+    "investigate-W5",
+    "investigate-S20",
+    "investigate-S24",
+    "search-W28lamp"
+   ],
+   "stuckAt": [
+    [
+     "tape:31.04:-42",
+     -32.4,
+     -6.8,
+     "vent"
+    ],
+    [
+     "west:-34.27:-54",
+     26.5,
+     -71.2,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 315,
+   "deaths": 4,
+   "deathsAt": {
+    "lab": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1
+   },
+   "deathsIn": {
+    "chase": 4
+   },
+   "chases": 7,
+   "chaseTime": 19,
+   "sightings": 4,
+   "closest": 0.7,
+   "stuck": 3,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 59,
+   "darkBattery": 181,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     15
+    ],
+    [
+     "power",
+     20
+    ],
+    [
+     "tape",
+     58
+    ],
+    [
+     "radio",
+     75
+    ],
+    [
+     "gate",
+     100
+    ],
+    [
+     "lab",
+     132
+    ],
+    [
+     "isolation",
+     163
+    ],
+    [
+     "west",
+     205
+    ],
+    [
+     "east",
+     247
+    ],
+    [
+     "bed",
+     273
+    ],
+    [
+     "receiver",
+     295
+    ],
+    [
+     "lift",
+     315
+    ]
+   ],
+   "modeTime": {
+    "vent": 77,
+    "investigate": 56,
+    "search": 19,
+    "roam": 64,
+    "chase": 19,
+    "emerge": 5
+   },
+   "heat": 0.47,
+   "why": [
+    "investigate-W4",
+    "investigate-S3",
+    "investigate-W4",
+    "investigate-S5",
+    "investigate-S19",
+    "investigate-S24",
+    "search-S27lamp"
+   ],
+   "stuckAt": [
+    [
+     "lab:-31.11:-72",
+     -0.8,
+     -44.6,
+     "vent"
+    ],
+    [
+     "isolation:28.11:-72",
+     -29.3,
+     -71.9,
+     "vent"
+    ],
+    [
+     "west:-34.27:-54",
+     26.5,
+     -71.2,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": true,
+   "time": 1053,
+   "deaths": 36,
+   "deathsAt": {
+    "power": 19,
+    "tape": 1,
+    "radio": 12,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1
+   },
+   "deathsIn": {
+    "chase": 36
+   },
+   "chases": 39,
+   "chaseTime": 162,
+   "sightings": 17,
+   "closest": 0.1,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 793,
+   "darkBattery": 171,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "fuse",
+     32
+    ],
+    [
+     "fuse",
+     53
+    ],
+    [
+     "fuse",
+     77
+    ],
+    [
+     "fuse",
+     101
+    ],
+    [
+     "fuse",
+     126
+    ],
+    [
+     "power",
+     143
+    ],
+    [
+     "fuse",
+     157
+    ],
+    [
+     "fuse",
+     184
+    ],
+    [
+     "fuse",
+     207
+    ],
+    [
+     "fuse",
+     231
+    ],
+    [
+     "fuse",
+     254
+    ],
+    [
+     "fuse",
+     276
+    ],
+    [
+     "fuse",
+     299
+    ],
+    [
+     "fuse",
+     317
+    ],
+    [
+     "fuse",
+     341
+    ],
+    [
+     "fuse",
+     365
+    ],
+    [
+     "fuse",
+     391
+    ],
+    [
+     "fuse",
+     413
+    ],
+    [
+     "fuse",
+     435
+    ],
+    [
+     "fuse",
+     454
+    ],
+    [
+     "power",
+     472
+    ],
+    [
+     "tape",
+     513
+    ],
+    [
+     "tape",
+     535
+    ],
+    [
+     "tape",
+     561
+    ],
+    [
+     "tape",
+     586
+    ],
+    [
+     "tape",
+     612
+    ],
+    [
+     "tape",
+     636
+    ],
+    [
+     "tape",
+     657
+    ],
+    [
+     "tape",
+     682
+    ],
+    [
+     "tape",
+     703
+    ],
+    [
+     "tape",
+     726
+    ],
+    [
+     "tape",
+     750
+    ],
+    [
+     "tape",
+     776
+    ],
+    [
+     "tape",
+     797
+    ],
+    [
+     "radio",
+     815
+    ],
+    [
+     "gate",
+     840
+    ],
+    [
+     "lab",
+     868
+    ],
+    [
+     "isolation",
+     903
+    ],
+    [
+     "west",
+     947
+    ],
+    [
+     "east",
+     986
+    ],
+    [
+     "bed",
+     1010
+    ],
+    [
+     "receiver",
+     1032
+    ],
+    [
+     "lift",
+     1053
+    ]
+   ],
+   "modeTime": {
+    "vent": 615,
+    "emerge": 15,
+    "investigate": 65,
+    "chase": 162,
+    "roam": 105,
+    "search": 2
+   },
+   "heat": 0.63,
+   "why": [
+    "investigateLW5",
+    "investigateLW8",
+    "investigateLW9",
+    "investigateLW9",
+    "investigateLW9",
+    "investigateLW16",
+    "investigateLS13",
+    "investigateLW5",
+    "investigateLW9",
+    "investigateLW7",
+    "investigateLW4",
+    "investigateLW4"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 580,
+   "deaths": 14,
+   "deathsAt": {
+    "power": 1,
+    "tape": 1,
+    "radio": 7,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 14
+   },
+   "chases": 17,
+   "chaseTime": 43,
+   "sightings": 19,
+   "closest": 0.7,
+   "stuck": 3,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 305,
+   "darkBattery": 200,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "fuse",
+     36
+    ],
+    [
+     "power",
+     55
+    ],
+    [
+     "tape",
+     93
+    ],
+    [
+     "tape",
+     122
+    ],
+    [
+     "tape",
+     152
+    ],
+    [
+     "tape",
+     182
+    ],
+    [
+     "tape",
+     211
+    ],
+    [
+     "tape",
+     240
+    ],
+    [
+     "tape",
+     269
+    ],
+    [
+     "tape",
+     298
+    ],
+    [
+     "radio",
+     316
+    ],
+    [
+     "gate",
+     343
+    ],
+    [
+     "lab",
+     370
+    ],
+    [
+     "isolation",
+     412
+    ],
+    [
+     "west",
+     456
+    ],
+    [
+     "east",
+     500
+    ],
+    [
+     "bed",
+     525
+    ],
+    [
+     "receiver",
+     559
+    ],
+    [
+     "lift",
+     580
+    ]
+   ],
+   "modeTime": {
+    "vent": 252,
+    "emerge": 15,
+    "investigate": 79,
+    "chase": 43,
+    "roam": 111,
+    "search": 5
+   },
+   "heat": 0.58,
+   "stuckAt": [
+    [
+     "power:-34.11:-6",
+     20.4,
+     -7.9,
+     "vent"
+    ],
+    [
+     "tape:31.04:-42",
+     -32.5,
+     -6.7,
+     "vent"
+    ],
+    [
+     "radio:-34.09:-39",
+     23.3,
+     -40.2,
+     "roam"
+    ]
+   ],
+   "why": [
+    "investigateLW5",
+    "investigateLS14",
+    "investigateLW10",
+    "investigateLS17",
+    "investigateLW12",
+    "investigateLS13",
+    "investigateLW13",
+    "investigateLS16",
+    "investigateLS8",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-W4"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 326,
+   "deaths": 5,
+   "deathsAt": {
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 5
+   },
+   "chases": 8,
+   "chaseTime": 22,
+   "sightings": 5,
+   "closest": 0.8,
+   "stuck": 2,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 61,
+   "darkBattery": 199,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     15
+    ],
+    [
+     "power",
+     20
+    ],
+    [
+     "tape",
+     54
+    ],
+    [
+     "radio",
+     71
+    ],
+    [
+     "gate",
+     99
+    ],
+    [
+     "lab",
+     124
+    ],
+    [
+     "isolation",
+     157
+    ],
+    [
+     "west",
+     201
+    ],
+    [
+     "east",
+     250
+    ],
+    [
+     "bed",
+     274
+    ],
+    [
+     "receiver",
+     306
+    ],
+    [
+     "lift",
+     326
+    ]
+   ],
+   "modeTime": {
+    "vent": 89,
+    "investigate": 71,
+    "search": 26,
+    "roam": 46,
+    "chase": 22,
+    "emerge": 6
+   },
+   "heat": 0.47,
+   "why": [
+    "investigate-W10lamp",
+    "investigate-S5",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-S20",
+    "investigate-S24",
+    "search-W27lamp"
+   ],
+   "stuckAt": [
+    [
+     "isolation:28.11:-72",
+     -29.2,
+     -71.8,
+     "vent"
+    ],
+    [
+     "west:-34.27:-54",
+     26.5,
+     -71.2,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 364,
+   "deaths": 6,
+   "deathsAt": {
+    "tape": 1,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 6
+   },
+   "chases": 9,
+   "chaseTime": 24,
+   "sightings": 6,
+   "closest": 0.8,
+   "stuck": 3,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 70,
+   "darkBattery": 212,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "power",
+     33
+    ],
+    [
+     "tape",
+     75
+    ],
+    [
+     "radio",
+     92
+    ],
+    [
+     "gate",
+     126
+    ],
+    [
+     "lab",
+     152
+    ],
+    [
+     "isolation",
+     186
+    ],
+    [
+     "west",
+     236
+    ],
+    [
+     "east",
+     284
+    ],
+    [
+     "bed",
+     310
+    ],
+    [
+     "receiver",
+     344
+    ],
+    [
+     "lift",
+     364
+    ]
+   ],
+   "modeTime": {
+    "vent": 121,
+    "emerge": 7,
+    "roam": 59,
+    "investigate": 57,
+    "chase": 24,
+    "search": 15
+   },
+   "heat": 0.46,
+   "stuckAt": [
+    [
+     "power:-34.11:-6",
+     20.4,
+     -7.9,
+     "vent"
+    ],
+    [
+     "tape:31.04:-42",
+     -32.2,
+     -7,
+     "vent"
+    ],
+    [
+     "isolation:28.11:-72",
+     -29.2,
+     -71.8,
+     "vent"
+    ]
+   ],
+   "why": [
+    "investigateLS5lamp",
+    "investigate-W4",
+    "investigate-S9",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-W9lamp",
+    "investigate-S20",
+    "investigate-S24",
+    "search-W28lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 795,
+   "deaths": 27,
+   "deathsAt": {
+    "power": 17,
+    "tape": 2,
+    "radio": 4,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1
+   },
+   "deathsIn": {
+    "chase": 27
+   },
+   "chases": 30,
+   "chaseTime": 82,
+   "sightings": 27,
+   "closest": 0.7,
+   "stuck": 3,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 544,
+   "darkBattery": 186,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "fuse",
+     29
+    ],
+    [
+     "fuse",
+     50
+    ],
+    [
+     "fuse",
+     80
+    ],
+    [
+     "fuse",
+     102
+    ],
+    [
+     "fuse",
+     124
+    ],
+    [
+     "fuse",
+     141
+    ],
+    [
+     "fuse",
+     161
+    ],
+    [
+     "fuse",
+     192
+    ],
+    [
+     "fuse",
+     211
+    ],
+    [
+     "fuse",
+     228
+    ],
+    [
+     "fuse",
+     249
+    ],
+    [
+     "fuse",
+     269
+    ],
+    [
+     "fuse",
+     289
+    ],
+    [
+     "fuse",
+     309
+    ],
+    [
+     "fuse",
+     326
+    ],
+    [
+     "fuse",
+     346
+    ],
+    [
+     "fuse",
+     367
+    ],
+    [
+     "power",
+     385
+    ],
+    [
+     "tape",
+     441
+    ],
+    [
+     "tape",
+     466
+    ],
+    [
+     "tape",
+     492
+    ],
+    [
+     "tape",
+     516
+    ],
+    [
+     "tape",
+     539
+    ],
+    [
+     "radio",
+     557
+    ],
+    [
+     "gate",
+     583
+    ],
+    [
+     "lab",
+     607
+    ],
+    [
+     "isolation",
+     638
+    ],
+    [
+     "west",
+     679
+    ],
+    [
+     "east",
+     728
+    ],
+    [
+     "bed",
+     752
+    ],
+    [
+     "receiver",
+     774
+    ],
+    [
+     "lift",
+     794
+    ]
+   ],
+   "modeTime": {
+    "vent": 467,
+    "emerge": 10,
+    "investigate": 66,
+    "chase": 82,
+    "roam": 104,
+    "search": 2
+   },
+   "heat": 0.61,
+   "why": [
+    "investigateLW6",
+    "investigateLW9",
+    "investigateLW17",
+    "investigateLW9",
+    "investigateLW9",
+    "investigateLW4",
+    "investigateLW6",
+    "investigateLW17",
+    "investigateLW7",
+    "investigateLW6",
+    "investigateLW6",
+    "investigateLW6"
+   ],
+   "stuckAt": [
+    [
+     "gate:0:-46.5",
+     -32.3,
+     -39,
+     "vent"
+    ],
+    [
+     "isolation:28.11:-72",
+     -29.3,
+     -71.2,
+     "vent"
+    ],
+    [
+     "west:-34.27:-54",
+     26.5,
+     -71.2,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": false,
+   "time": 2400,
+   "deaths": 106,
+   "deathsAt": {
+    "power": 106
+   },
+   "deathsIn": {
+    "chase": 106
+   },
+   "chases": 106,
+   "chaseTime": 238,
+   "sightings": 121,
+   "closest": 0,
+   "stuck": 3,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2400,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     18
+    ],
+    [
+     "fuse",
+     40
+    ],
+    [
+     "fuse",
+     62
+    ],
+    [
+     "fuse",
+     85
+    ],
+    [
+     "fuse",
+     107
+    ],
+    [
+     "fuse",
+     130
+    ],
+    [
+     "fuse",
+     153
+    ],
+    [
+     "fuse",
+     175
+    ],
+    [
+     "fuse",
+     198
+    ],
+    [
+     "fuse",
+     221
+    ],
+    [
+     "fuse",
+     243
+    ],
+    [
+     "fuse",
+     266
+    ],
+    [
+     "fuse",
+     289
+    ],
+    [
+     "fuse",
+     309
+    ],
+    [
+     "fuse",
+     330
+    ],
+    [
+     "fuse",
+     353
+    ],
+    [
+     "fuse",
+     374
+    ],
+    [
+     "fuse",
+     395
+    ],
+    [
+     "fuse",
+     416
+    ],
+    [
+     "fuse",
+     438
+    ],
+    [
+     "fuse",
+     460
+    ],
+    [
+     "fuse",
+     480
+    ],
+    [
+     "fuse",
+     503
+    ],
+    [
+     "fuse",
+     525
+    ],
+    [
+     "fuse",
+     545
+    ],
+    [
+     "fuse",
+     567
+    ],
+    [
+     "fuse",
+     590
+    ],
+    [
+     "fuse",
+     612
+    ],
+    [
+     "fuse",
+     635
+    ],
+    [
+     "fuse",
+     658
+    ],
+    [
+     "fuse",
+     681
+    ],
+    [
+     "fuse",
+     703
+    ],
+    [
+     "fuse",
+     726
+    ],
+    [
+     "fuse",
+     749
+    ],
+    [
+     "fuse",
+     771
+    ],
+    [
+     "fuse",
+     794
+    ],
+    [
+     "fuse",
+     817
+    ],
+    [
+     "fuse",
+     840
+    ],
+    [
+     "fuse",
+     863
+    ],
+    [
+     "fuse",
+     886
+    ],
+    [
+     "fuse",
+     908
+    ],
+    [
+     "fuse",
+     931
+    ],
+    [
+     "fuse",
+     954
+    ],
+    [
+     "fuse",
+     977
+    ],
+    [
+     "fuse",
+     999
+    ],
+    [
+     "fuse",
+     1022
+    ],
+    [
+     "fuse",
+     1045
+    ],
+    [
+     "fuse",
+     1067
+    ],
+    [
+     "fuse",
+     1090
+    ],
+    [
+     "fuse",
+     1113
+    ],
+    [
+     "fuse",
+     1134
+    ],
+    [
+     "fuse",
+     1157
+    ],
+    [
+     "fuse",
+     1180
+    ],
+    [
+     "fuse",
+     1202
+    ],
+    [
+     "fuse",
+     1225
+    ],
+    [
+     "fuse",
+     1248
+    ],
+    [
+     "fuse",
+     1271
+    ],
+    [
+     "fuse",
+     1293
+    ],
+    [
+     "fuse",
+     1316
+    ],
+    [
+     "fuse",
+     1338
+    ],
+    [
+     "fuse",
+     1360
+    ],
+    [
+     "fuse",
+     1383
+    ],
+    [
+     "fuse",
+     1405
+    ],
+    [
+     "fuse",
+     1428
+    ],
+    [
+     "fuse",
+     1451
+    ],
+    [
+     "fuse",
+     1473
+    ],
+    [
+     "fuse",
+     1496
+    ],
+    [
+     "fuse",
+     1519
+    ],
+    [
+     "fuse",
+     1541
+    ],
+    [
+     "fuse",
+     1564
+    ],
+    [
+     "fuse",
+     1587
+    ],
+    [
+     "fuse",
+     1610
+    ],
+    [
+     "fuse",
+     1632
+    ],
+    [
+     "fuse",
+     1655
+    ],
+    [
+     "fuse",
+     1678
+    ],
+    [
+     "fuse",
+     1700
+    ],
+    [
+     "fuse",
+     1723
+    ],
+    [
+     "fuse",
+     1746
+    ],
+    [
+     "fuse",
+     1769
+    ],
+    [
+     "fuse",
+     1791
+    ],
+    [
+     "fuse",
+     1814
+    ],
+    [
+     "fuse",
+     1837
+    ],
+    [
+     "fuse",
+     1860
+    ],
+    [
+     "fuse",
+     1882
+    ],
+    [
+     "fuse",
+     1905
+    ],
+    [
+     "fuse",
+     1928
+    ],
+    [
+     "fuse",
+     1950
+    ],
+    [
+     "fuse",
+     1973
+    ],
+    [
+     "fuse",
+     1996
+    ],
+    [
+     "fuse",
+     2018
+    ],
+    [
+     "fuse",
+     2042
+    ],
+    [
+     "fuse",
+     2064
+    ],
+    [
+     "fuse",
+     2087
+    ],
+    [
+     "fuse",
+     2109
+    ],
+    [
+     "fuse",
+     2132
+    ],
+    [
+     "fuse",
+     2155
+    ],
+    [
+     "fuse",
+     2178
+    ],
+    [
+     "fuse",
+     2200
+    ],
+    [
+     "fuse",
+     2223
+    ],
+    [
+     "fuse",
+     2246
+    ],
+    [
+     "fuse",
+     2269
+    ],
+    [
+     "fuse",
+     2291
+    ],
+    [
+     "fuse",
+     2314
+    ],
+    [
+     "fuse",
+     2337
+    ],
+    [
+     "fuse",
+     2360
+    ],
+    [
+     "fuse",
+     2382
+    ]
+   ],
+   "modeTime": {
+    "vent": 1791,
+    "emerge": 112,
+    "investigate": 93,
+    "chase": 238,
+    "roam": 166
+   },
+   "heat": 0.7,
+   "why": [
+    "investigateLW5",
+    "investigateLS9",
+    "investigateLS15",
+    "investigateLS13",
+    "investigateLS11",
+    "investigateLS15",
+    "investigateLS16",
+    "investigateLS19",
+    "investigateLS12",
+    "investigateLS18",
+    "investigateLS17",
+    "investigateLS12"
+   ],
+   "stuckAt": [
+    [
+     "power:-34.11:-6",
+     15,
+     -44.9,
+     "investigate"
+    ],
+    [
+     "power:-34.11:-6",
+     15,
+     -44.9,
+     "roam"
+    ],
+    [
+     "power:-34.11:-6",
+     15,
+     -44.9,
+     "investigate"
+    ]
+   ],
+   "flags": [
+    "card"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 391,
+   "deaths": 5,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 2,
+    "gate": 1,
+    "east": 1
+   },
+   "deathsIn": {
+    "chase": 5
+   },
+   "chases": 8,
+   "chaseTime": 23,
+   "sightings": 5,
+   "closest": 0.7,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 130,
+   "darkBattery": 179,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     12
+    ],
+    [
+     "power",
+     31
+    ],
+    [
+     "tape",
+     75
+    ],
+    [
+     "tape",
+     104
+    ],
+    [
+     "tape",
+     133
+    ],
+    [
+     "radio",
+     150
+    ],
+    [
+     "gate",
+     179
+    ],
+    [
+     "lab",
+     211
+    ],
+    [
+     "isolation",
+     244
+    ],
+    [
+     "west",
+     280
+    ],
+    [
+     "east",
+     324
+    ],
+    [
+     "bed",
+     349
+    ],
+    [
+     "receiver",
+     371
+    ],
+    [
+     "lift",
+     391
+    ]
+   ],
+   "modeTime": {
+    "vent": 100,
+    "emerge": 7,
+    "roam": 49,
+    "investigate": 73,
+    "search": 56,
+    "chase": 23,
+    "leave": 2
+   },
+   "heat": 0.56,
+   "why": [
+    "investigateLS2",
+    "investigateLW11",
+    "investigateLS13",
+    "investigate-W4",
+    "investigate-W3",
+    "investigate-S20",
+    "investigate-S24",
+    "search-W28lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": false,
+   "time": 2400,
+   "deaths": 101,
+   "deathsAt": {
+    "power": 101
+   },
+   "deathsIn": {
+    "chase": 101
+   },
+   "chases": 103,
+   "chaseTime": 237,
+   "sightings": 178,
+   "closest": 0.1,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2400,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "fuse",
+     41
+    ],
+    [
+     "fuse",
+     65
+    ],
+    [
+     "fuse",
+     89
+    ],
+    [
+     "fuse",
+     113
+    ],
+    [
+     "fuse",
+     136
+    ],
+    [
+     "fuse",
+     160
+    ],
+    [
+     "fuse",
+     183
+    ],
+    [
+     "fuse",
+     206
+    ],
+    [
+     "fuse",
+     230
+    ],
+    [
+     "fuse",
+     254
+    ],
+    [
+     "fuse",
+     277
+    ],
+    [
+     "fuse",
+     301
+    ],
+    [
+     "fuse",
+     325
+    ],
+    [
+     "fuse",
+     348
+    ],
+    [
+     "fuse",
+     371
+    ],
+    [
+     "fuse",
+     395
+    ],
+    [
+     "fuse",
+     417
+    ],
+    [
+     "fuse",
+     441
+    ],
+    [
+     "fuse",
+     465
+    ],
+    [
+     "fuse",
+     488
+    ],
+    [
+     "fuse",
+     512
+    ],
+    [
+     "fuse",
+     535
+    ],
+    [
+     "fuse",
+     559
+    ],
+    [
+     "fuse",
+     583
+    ],
+    [
+     "fuse",
+     606
+    ],
+    [
+     "fuse",
+     630
+    ],
+    [
+     "fuse",
+     654
+    ],
+    [
+     "fuse",
+     677
+    ],
+    [
+     "fuse",
+     701
+    ],
+    [
+     "fuse",
+     725
+    ],
+    [
+     "fuse",
+     749
+    ],
+    [
+     "fuse",
+     773
+    ],
+    [
+     "fuse",
+     797
+    ],
+    [
+     "fuse",
+     821
+    ],
+    [
+     "fuse",
+     844
+    ],
+    [
+     "fuse",
+     867
+    ],
+    [
+     "fuse",
+     891
+    ],
+    [
+     "fuse",
+     914
+    ],
+    [
+     "fuse",
+     938
+    ],
+    [
+     "fuse",
+     962
+    ],
+    [
+     "fuse",
+     986
+    ],
+    [
+     "fuse",
+     1009
+    ],
+    [
+     "fuse",
+     1034
+    ],
+    [
+     "fuse",
+     1057
+    ],
+    [
+     "fuse",
+     1082
+    ],
+    [
+     "fuse",
+     1105
+    ],
+    [
+     "fuse",
+     1128
+    ],
+    [
+     "fuse",
+     1152
+    ],
+    [
+     "fuse",
+     1176
+    ],
+    [
+     "fuse",
+     1200
+    ],
+    [
+     "fuse",
+     1223
+    ],
+    [
+     "fuse",
+     1248
+    ],
+    [
+     "fuse",
+     1272
+    ],
+    [
+     "fuse",
+     1296
+    ],
+    [
+     "fuse",
+     1320
+    ],
+    [
+     "fuse",
+     1344
+    ],
+    [
+     "fuse",
+     1368
+    ],
+    [
+     "fuse",
+     1391
+    ],
+    [
+     "fuse",
+     1415
+    ],
+    [
+     "fuse",
+     1439
+    ],
+    [
+     "fuse",
+     1462
+    ],
+    [
+     "fuse",
+     1487
+    ],
+    [
+     "fuse",
+     1510
+    ],
+    [
+     "fuse",
+     1533
+    ],
+    [
+     "fuse",
+     1557
+    ],
+    [
+     "fuse",
+     1581
+    ],
+    [
+     "fuse",
+     1604
+    ],
+    [
+     "fuse",
+     1627
+    ],
+    [
+     "fuse",
+     1651
+    ],
+    [
+     "fuse",
+     1675
+    ],
+    [
+     "fuse",
+     1699
+    ],
+    [
+     "fuse",
+     1723
+    ],
+    [
+     "fuse",
+     1747
+    ],
+    [
+     "fuse",
+     1771
+    ],
+    [
+     "fuse",
+     1795
+    ],
+    [
+     "fuse",
+     1818
+    ],
+    [
+     "fuse",
+     1842
+    ],
+    [
+     "fuse",
+     1865
+    ],
+    [
+     "fuse",
+     1889
+    ],
+    [
+     "fuse",
+     1913
+    ],
+    [
+     "fuse",
+     1936
+    ],
+    [
+     "fuse",
+     1960
+    ],
+    [
+     "fuse",
+     1983
+    ],
+    [
+     "fuse",
+     2007
+    ],
+    [
+     "fuse",
+     2030
+    ],
+    [
+     "fuse",
+     2054
+    ],
+    [
+     "fuse",
+     2078
+    ],
+    [
+     "fuse",
+     2101
+    ],
+    [
+     "fuse",
+     2124
+    ],
+    [
+     "fuse",
+     2148
+    ],
+    [
+     "fuse",
+     2172
+    ],
+    [
+     "fuse",
+     2195
+    ],
+    [
+     "fuse",
+     2219
+    ],
+    [
+     "fuse",
+     2242
+    ],
+    [
+     "fuse",
+     2265
+    ],
+    [
+     "fuse",
+     2288
+    ],
+    [
+     "fuse",
+     2312
+    ],
+    [
+     "fuse",
+     2336
+    ],
+    [
+     "fuse",
+     2360
+    ],
+    [
+     "fuse",
+     2384
+    ]
+   ],
+   "modeTime": {
+    "vent": 1711,
+    "emerge": 114,
+    "roam": 255,
+    "investigate": 81,
+    "chase": 237,
+    "search": 1
+   },
+   "heat": 0.72,
+   "why": [
+    "investigateLS18",
+    "investigateLS5",
+    "investigateLS19",
+    "investigateLS22",
+    "investigateLS18",
+    "investigateLS15",
+    "investigateLS19",
+    "investigateLW10",
+    "investigateLS13",
+    "investigateLS18",
+    "investigateLS19",
+    "investigateLS14"
+   ],
+   "flags": [
+    "card"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": false,
+   "time": 2400,
+   "deaths": 101,
+   "deathsAt": {
+    "power": 101
+   },
+   "deathsIn": {
+    "chase": 101
+   },
+   "chases": 102,
+   "chaseTime": 230,
+   "sightings": 176,
+   "closest": 0.3,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2400,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "fuse",
+     41
+    ],
+    [
+     "fuse",
+     64
+    ],
+    [
+     "fuse",
+     88
+    ],
+    [
+     "fuse",
+     112
+    ],
+    [
+     "fuse",
+     135
+    ],
+    [
+     "fuse",
+     158
+    ],
+    [
+     "fuse",
+     182
+    ],
+    [
+     "fuse",
+     206
+    ],
+    [
+     "fuse",
+     229
+    ],
+    [
+     "fuse",
+     253
+    ],
+    [
+     "fuse",
+     276
+    ],
+    [
+     "fuse",
+     300
+    ],
+    [
+     "fuse",
+     324
+    ],
+    [
+     "fuse",
+     348
+    ],
+    [
+     "fuse",
+     371
+    ],
+    [
+     "fuse",
+     394
+    ],
+    [
+     "fuse",
+     418
+    ],
+    [
+     "fuse",
+     441
+    ],
+    [
+     "fuse",
+     464
+    ],
+    [
+     "fuse",
+     488
+    ],
+    [
+     "fuse",
+     512
+    ],
+    [
+     "fuse",
+     535
+    ],
+    [
+     "fuse",
+     559
+    ],
+    [
+     "fuse",
+     583
+    ],
+    [
+     "fuse",
+     607
+    ],
+    [
+     "fuse",
+     631
+    ],
+    [
+     "fuse",
+     654
+    ],
+    [
+     "fuse",
+     677
+    ],
+    [
+     "fuse",
+     701
+    ],
+    [
+     "fuse",
+     724
+    ],
+    [
+     "fuse",
+     747
+    ],
+    [
+     "fuse",
+     770
+    ],
+    [
+     "fuse",
+     794
+    ],
+    [
+     "fuse",
+     818
+    ],
+    [
+     "fuse",
+     842
+    ],
+    [
+     "fuse",
+     866
+    ],
+    [
+     "fuse",
+     889
+    ],
+    [
+     "fuse",
+     913
+    ],
+    [
+     "fuse",
+     936
+    ],
+    [
+     "fuse",
+     959
+    ],
+    [
+     "fuse",
+     982
+    ],
+    [
+     "fuse",
+     1005
+    ],
+    [
+     "fuse",
+     1029
+    ],
+    [
+     "fuse",
+     1053
+    ],
+    [
+     "fuse",
+     1076
+    ],
+    [
+     "fuse",
+     1100
+    ],
+    [
+     "fuse",
+     1123
+    ],
+    [
+     "fuse",
+     1148
+    ],
+    [
+     "fuse",
+     1171
+    ],
+    [
+     "fuse",
+     1196
+    ],
+    [
+     "fuse",
+     1219
+    ],
+    [
+     "fuse",
+     1242
+    ],
+    [
+     "fuse",
+     1266
+    ],
+    [
+     "fuse",
+     1289
+    ],
+    [
+     "fuse",
+     1313
+    ],
+    [
+     "fuse",
+     1337
+    ],
+    [
+     "fuse",
+     1360
+    ],
+    [
+     "fuse",
+     1383
+    ],
+    [
+     "fuse",
+     1406
+    ],
+    [
+     "fuse",
+     1430
+    ],
+    [
+     "fuse",
+     1455
+    ],
+    [
+     "fuse",
+     1478
+    ],
+    [
+     "fuse",
+     1502
+    ],
+    [
+     "fuse",
+     1526
+    ],
+    [
+     "fuse",
+     1550
+    ],
+    [
+     "fuse",
+     1573
+    ],
+    [
+     "fuse",
+     1597
+    ],
+    [
+     "fuse",
+     1621
+    ],
+    [
+     "fuse",
+     1644
+    ],
+    [
+     "fuse",
+     1668
+    ],
+    [
+     "fuse",
+     1691
+    ],
+    [
+     "fuse",
+     1714
+    ],
+    [
+     "fuse",
+     1738
+    ],
+    [
+     "fuse",
+     1762
+    ],
+    [
+     "fuse",
+     1786
+    ],
+    [
+     "fuse",
+     1809
+    ],
+    [
+     "fuse",
+     1832
+    ],
+    [
+     "fuse",
+     1856
+    ],
+    [
+     "fuse",
+     1880
+    ],
+    [
+     "fuse",
+     1903
+    ],
+    [
+     "fuse",
+     1928
+    ],
+    [
+     "fuse",
+     1951
+    ],
+    [
+     "fuse",
+     1974
+    ],
+    [
+     "fuse",
+     1998
+    ],
+    [
+     "fuse",
+     2021
+    ],
+    [
+     "fuse",
+     2044
+    ],
+    [
+     "fuse",
+     2068
+    ],
+    [
+     "fuse",
+     2092
+    ],
+    [
+     "fuse",
+     2116
+    ],
+    [
+     "fuse",
+     2140
+    ],
+    [
+     "fuse",
+     2164
+    ],
+    [
+     "fuse",
+     2187
+    ],
+    [
+     "fuse",
+     2211
+    ],
+    [
+     "fuse",
+     2234
+    ],
+    [
+     "fuse",
+     2258
+    ],
+    [
+     "fuse",
+     2281
+    ],
+    [
+     "fuse",
+     2305
+    ],
+    [
+     "fuse",
+     2329
+    ],
+    [
+     "fuse",
+     2352
+    ],
+    [
+     "fuse",
+     2376
+    ]
+   ],
+   "modeTime": {
+    "vent": 1699,
+    "emerge": 116,
+    "roam": 273,
+    "investigate": 82,
+    "chase": 230,
+    "search": 1
+   },
+   "heat": 0.72,
+   "why": [
+    "investigateLS18",
+    "investigateLS6",
+    "investigateLS18",
+    "investigateLS17",
+    "investigateLS19",
+    "investigateLS14",
+    "investigateLW6",
+    "investigateLS17",
+    "investigateLS21",
+    "investigateLS14",
+    "investigateLS20",
+    "investigateLS13"
+   ],
+   "flags": [
+    "card"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": false,
+   "time": 2400,
+   "deaths": 101,
+   "deathsAt": {
+    "power": 101
+   },
+   "deathsIn": {
+    "chase": 101
+   },
+   "chases": 102,
+   "chaseTime": 229,
+   "sightings": 178,
+   "closest": 0.3,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2400,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "fuse",
+     41
+    ],
+    [
+     "fuse",
+     65
+    ],
+    [
+     "fuse",
+     88
+    ],
+    [
+     "fuse",
+     112
+    ],
+    [
+     "fuse",
+     135
+    ],
+    [
+     "fuse",
+     159
+    ],
+    [
+     "fuse",
+     182
+    ],
+    [
+     "fuse",
+     206
+    ],
+    [
+     "fuse",
+     230
+    ],
+    [
+     "fuse",
+     252
+    ],
+    [
+     "fuse",
+     276
+    ],
+    [
+     "fuse",
+     300
+    ],
+    [
+     "fuse",
+     325
+    ],
+    [
+     "fuse",
+     348
+    ],
+    [
+     "fuse",
+     371
+    ],
+    [
+     "fuse",
+     395
+    ],
+    [
+     "fuse",
+     418
+    ],
+    [
+     "fuse",
+     442
+    ],
+    [
+     "fuse",
+     466
+    ],
+    [
+     "fuse",
+     490
+    ],
+    [
+     "fuse",
+     513
+    ],
+    [
+     "fuse",
+     537
+    ],
+    [
+     "fuse",
+     561
+    ],
+    [
+     "fuse",
+     584
+    ],
+    [
+     "fuse",
+     608
+    ],
+    [
+     "fuse",
+     631
+    ],
+    [
+     "fuse",
+     655
+    ],
+    [
+     "fuse",
+     679
+    ],
+    [
+     "fuse",
+     701
+    ],
+    [
+     "fuse",
+     725
+    ],
+    [
+     "fuse",
+     749
+    ],
+    [
+     "fuse",
+     773
+    ],
+    [
+     "fuse",
+     796
+    ],
+    [
+     "fuse",
+     819
+    ],
+    [
+     "fuse",
+     843
+    ],
+    [
+     "fuse",
+     866
+    ],
+    [
+     "fuse",
+     889
+    ],
+    [
+     "fuse",
+     912
+    ],
+    [
+     "fuse",
+     936
+    ],
+    [
+     "fuse",
+     960
+    ],
+    [
+     "fuse",
+     983
+    ],
+    [
+     "fuse",
+     1006
+    ],
+    [
+     "fuse",
+     1030
+    ],
+    [
+     "fuse",
+     1053
+    ],
+    [
+     "fuse",
+     1077
+    ],
+    [
+     "fuse",
+     1099
+    ],
+    [
+     "fuse",
+     1123
+    ],
+    [
+     "fuse",
+     1146
+    ],
+    [
+     "fuse",
+     1170
+    ],
+    [
+     "fuse",
+     1193
+    ],
+    [
+     "fuse",
+     1218
+    ],
+    [
+     "fuse",
+     1241
+    ],
+    [
+     "fuse",
+     1265
+    ],
+    [
+     "fuse",
+     1287
+    ],
+    [
+     "fuse",
+     1311
+    ],
+    [
+     "fuse",
+     1335
+    ],
+    [
+     "fuse",
+     1358
+    ],
+    [
+     "fuse",
+     1381
+    ],
+    [
+     "fuse",
+     1405
+    ],
+    [
+     "fuse",
+     1429
+    ],
+    [
+     "fuse",
+     1453
+    ],
+    [
+     "fuse",
+     1478
+    ],
+    [
+     "fuse",
+     1501
+    ],
+    [
+     "fuse",
+     1525
+    ],
+    [
+     "fuse",
+     1549
+    ],
+    [
+     "fuse",
+     1572
+    ],
+    [
+     "fuse",
+     1595
+    ],
+    [
+     "fuse",
+     1619
+    ],
+    [
+     "fuse",
+     1643
+    ],
+    [
+     "fuse",
+     1666
+    ],
+    [
+     "fuse",
+     1690
+    ],
+    [
+     "fuse",
+     1714
+    ],
+    [
+     "fuse",
+     1737
+    ],
+    [
+     "fuse",
+     1761
+    ],
+    [
+     "fuse",
+     1785
+    ],
+    [
+     "fuse",
+     1808
+    ],
+    [
+     "fuse",
+     1832
+    ],
+    [
+     "fuse",
+     1855
+    ],
+    [
+     "fuse",
+     1879
+    ],
+    [
+     "fuse",
+     1903
+    ],
+    [
+     "fuse",
+     1926
+    ],
+    [
+     "fuse",
+     1950
+    ],
+    [
+     "fuse",
+     1973
+    ],
+    [
+     "fuse",
+     1996
+    ],
+    [
+     "fuse",
+     2020
+    ],
+    [
+     "fuse",
+     2043
+    ],
+    [
+     "fuse",
+     2067
+    ],
+    [
+     "fuse",
+     2090
+    ],
+    [
+     "fuse",
+     2115
+    ],
+    [
+     "fuse",
+     2138
+    ],
+    [
+     "fuse",
+     2163
+    ],
+    [
+     "fuse",
+     2187
+    ],
+    [
+     "fuse",
+     2209
+    ],
+    [
+     "fuse",
+     2233
+    ],
+    [
+     "fuse",
+     2255
+    ],
+    [
+     "fuse",
+     2278
+    ],
+    [
+     "fuse",
+     2302
+    ],
+    [
+     "fuse",
+     2326
+    ],
+    [
+     "fuse",
+     2349
+    ],
+    [
+     "fuse",
+     2373
+    ],
+    [
+     "fuse",
+     2398
+    ]
+   ],
+   "modeTime": {
+    "vent": 1697,
+    "emerge": 116,
+    "roam": 236,
+    "investigate": 121,
+    "chase": 229,
+    "search": 1
+   },
+   "heat": 0.72,
+   "why": [
+    "investigateLS19",
+    "investigateLS6",
+    "investigateLS15",
+    "investigateLS15",
+    "investigateLS17",
+    "investigateLS16",
+    "investigateLS17",
+    "investigateLS17",
+    "investigateLS18",
+    "investigateLS18",
+    "investigateLS12",
+    "investigateLW6"
+   ],
+   "flags": [
+    "card",
+    "fuse"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 704,
+   "deaths": 24,
+   "deathsAt": {
+    "power": 14,
+    "tape": 2,
+    "radio": 3,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 24
+   },
+   "chases": 27,
+   "chaseTime": 63,
+   "sightings": 24,
+   "closest": 0.7,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 437,
+   "darkBattery": 198,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "fuse",
+     30
+    ],
+    [
+     "fuse",
+     46
+    ],
+    [
+     "fuse",
+     67
+    ],
+    [
+     "fuse",
+     87
+    ],
+    [
+     "fuse",
+     106
+    ],
+    [
+     "fuse",
+     125
+    ],
+    [
+     "fuse",
+     144
+    ],
+    [
+     "fuse",
+     162
+    ],
+    [
+     "fuse",
+     180
+    ],
+    [
+     "fuse",
+     203
+    ],
+    [
+     "fuse",
+     223
+    ],
+    [
+     "fuse",
+     241
+    ],
+    [
+     "fuse",
+     259
+    ],
+    [
+     "fuse",
+     280
+    ],
+    [
+     "power",
+     298
+    ],
+    [
+     "tape",
+     334
+    ],
+    [
+     "tape",
+     383
+    ],
+    [
+     "tape",
+     409
+    ],
+    [
+     "tape",
+     432
+    ],
+    [
+     "radio",
+     450
+    ],
+    [
+     "gate",
+     480
+    ],
+    [
+     "lab",
+     507
+    ],
+    [
+     "isolation",
+     543
+    ],
+    [
+     "west",
+     584
+    ],
+    [
+     "east",
+     626
+    ],
+    [
+     "bed",
+     650
+    ],
+    [
+     "receiver",
+     684
+    ],
+    [
+     "lift",
+     704
+    ]
+   ],
+   "modeTime": {
+    "vent": 399,
+    "emerge": 10,
+    "investigate": 95,
+    "chase": 63,
+    "roam": 52,
+    "search": 17
+   },
+   "heat": 0.58,
+   "why": [
+    "investigateLW4",
+    "investigateLW3",
+    "investigateLW7",
+    "investigateLW6",
+    "investigateLW4",
+    "investigateLW7",
+    "investigateLW6",
+    "investigateLW4",
+    "investigateLW5",
+    "investigateLW10",
+    "investigateLW6",
+    "investigateLW4"
+   ],
+   "stuckAt": [
+    [
+     "west:-34.27:-54",
+     26.5,
+     -71.2,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": false,
+   "time": 2400,
+   "deaths": 104,
+   "deathsAt": {
+    "power": 104
+   },
+   "deathsIn": {
+    "chase": 104
+   },
+   "chases": 104,
+   "chaseTime": 276,
+   "sightings": 120,
+   "closest": 0.7,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2400,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     18
+    ],
+    [
+     "fuse",
+     40
+    ],
+    [
+     "fuse",
+     62
+    ],
+    [
+     "fuse",
+     85
+    ],
+    [
+     "fuse",
+     108
+    ],
+    [
+     "fuse",
+     131
+    ],
+    [
+     "fuse",
+     154
+    ],
+    [
+     "fuse",
+     177
+    ],
+    [
+     "fuse",
+     200
+    ],
+    [
+     "fuse",
+     223
+    ],
+    [
+     "fuse",
+     247
+    ],
+    [
+     "fuse",
+     270
+    ],
+    [
+     "fuse",
+     292
+    ],
+    [
+     "fuse",
+     315
+    ],
+    [
+     "fuse",
+     336
+    ],
+    [
+     "fuse",
+     358
+    ],
+    [
+     "fuse",
+     380
+    ],
+    [
+     "fuse",
+     401
+    ],
+    [
+     "fuse",
+     423
+    ],
+    [
+     "fuse",
+     445
+    ],
+    [
+     "fuse",
+     467
+    ],
+    [
+     "fuse",
+     489
+    ],
+    [
+     "fuse",
+     511
+    ],
+    [
+     "fuse",
+     532
+    ],
+    [
+     "fuse",
+     555
+    ],
+    [
+     "fuse",
+     578
+    ],
+    [
+     "fuse",
+     601
+    ],
+    [
+     "fuse",
+     623
+    ],
+    [
+     "fuse",
+     646
+    ],
+    [
+     "fuse",
+     669
+    ],
+    [
+     "fuse",
+     692
+    ],
+    [
+     "fuse",
+     715
+    ],
+    [
+     "fuse",
+     739
+    ],
+    [
+     "fuse",
+     762
+    ],
+    [
+     "fuse",
+     785
+    ],
+    [
+     "fuse",
+     808
+    ],
+    [
+     "fuse",
+     832
+    ],
+    [
+     "fuse",
+     855
+    ],
+    [
+     "fuse",
+     879
+    ],
+    [
+     "fuse",
+     902
+    ],
+    [
+     "fuse",
+     925
+    ],
+    [
+     "fuse",
+     948
+    ],
+    [
+     "fuse",
+     972
+    ],
+    [
+     "fuse",
+     995
+    ],
+    [
+     "fuse",
+     1018
+    ],
+    [
+     "fuse",
+     1042
+    ],
+    [
+     "fuse",
+     1065
+    ],
+    [
+     "fuse",
+     1088
+    ],
+    [
+     "fuse",
+     1112
+    ],
+    [
+     "fuse",
+     1135
+    ],
+    [
+     "fuse",
+     1158
+    ],
+    [
+     "fuse",
+     1181
+    ],
+    [
+     "fuse",
+     1204
+    ],
+    [
+     "fuse",
+     1227
+    ],
+    [
+     "fuse",
+     1250
+    ],
+    [
+     "fuse",
+     1273
+    ],
+    [
+     "fuse",
+     1297
+    ],
+    [
+     "fuse",
+     1320
+    ],
+    [
+     "fuse",
+     1343
+    ],
+    [
+     "fuse",
+     1366
+    ],
+    [
+     "fuse",
+     1390
+    ],
+    [
+     "fuse",
+     1413
+    ],
+    [
+     "fuse",
+     1436
+    ],
+    [
+     "fuse",
+     1459
+    ],
+    [
+     "fuse",
+     1482
+    ],
+    [
+     "fuse",
+     1505
+    ],
+    [
+     "fuse",
+     1528
+    ],
+    [
+     "fuse",
+     1552
+    ],
+    [
+     "fuse",
+     1575
+    ],
+    [
+     "fuse",
+     1599
+    ],
+    [
+     "fuse",
+     1622
+    ],
+    [
+     "fuse",
+     1645
+    ],
+    [
+     "fuse",
+     1668
+    ],
+    [
+     "fuse",
+     1692
+    ],
+    [
+     "fuse",
+     1715
+    ],
+    [
+     "fuse",
+     1738
+    ],
+    [
+     "fuse",
+     1761
+    ],
+    [
+     "fuse",
+     1785
+    ],
+    [
+     "fuse",
+     1808
+    ],
+    [
+     "fuse",
+     1831
+    ],
+    [
+     "fuse",
+     1854
+    ],
+    [
+     "fuse",
+     1877
+    ],
+    [
+     "fuse",
+     1901
+    ],
+    [
+     "fuse",
+     1924
+    ],
+    [
+     "fuse",
+     1947
+    ],
+    [
+     "fuse",
+     1971
+    ],
+    [
+     "fuse",
+     1994
+    ],
+    [
+     "fuse",
+     2017
+    ],
+    [
+     "fuse",
+     2040
+    ],
+    [
+     "fuse",
+     2063
+    ],
+    [
+     "fuse",
+     2086
+    ],
+    [
+     "fuse",
+     2109
+    ],
+    [
+     "fuse",
+     2133
+    ],
+    [
+     "fuse",
+     2156
+    ],
+    [
+     "fuse",
+     2179
+    ],
+    [
+     "fuse",
+     2202
+    ],
+    [
+     "fuse",
+     2225
+    ],
+    [
+     "fuse",
+     2248
+    ],
+    [
+     "fuse",
+     2271
+    ],
+    [
+     "fuse",
+     2295
+    ],
+    [
+     "fuse",
+     2318
+    ],
+    [
+     "fuse",
+     2341
+    ],
+    [
+     "fuse",
+     2364
+    ],
+    [
+     "fuse",
+     2387
+    ]
+   ],
+   "modeTime": {
+    "vent": 1751,
+    "emerge": 111,
+    "roam": 183,
+    "investigate": 78,
+    "chase": 276
+   },
+   "heat": 0.71,
+   "why": [
+    "investigateLW8",
+    "investigateLW10",
+    "investigateLS17",
+    "investigateLW12",
+    "investigateLW11",
+    "investigateLS12",
+    "investigateLW11",
+    "investigateLS14",
+    "investigateLW9",
+    "investigateLS14",
+    "investigateLS15",
+    "investigateLW5"
+   ],
+   "flags": [
+    "card"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 382,
+   "deaths": 6,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 1,
+    "gate": 1,
+    "east": 1,
+    "bed": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 6
+   },
+   "chases": 9,
+   "chaseTime": 23,
+   "sightings": 6,
+   "closest": 0.7,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 98,
+   "darkBattery": 213,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     11
+    ],
+    [
+     "power",
+     21
+    ],
+    [
+     "tape",
+     67
+    ],
+    [
+     "tape",
+     96
+    ],
+    [
+     "radio",
+     113
+    ],
+    [
+     "gate",
+     141
+    ],
+    [
+     "lab",
+     169
+    ],
+    [
+     "isolation",
+     200
+    ],
+    [
+     "west",
+     236
+    ],
+    [
+     "east",
+     279
+    ],
+    [
+     "bed",
+     324
+    ],
+    [
+     "receiver",
+     362
+    ],
+    [
+     "lift",
+     382
+    ]
+   ],
+   "modeTime": {
+    "vent": 119,
+    "emerge": 8,
+    "roam": 40,
+    "investigate": 78,
+    "search": 41,
+    "chase": 23,
+    "leave": 2
+   },
+   "heat": 0.52,
+   "why": [
+    "investigateLW3",
+    "investigateLS16",
+    "investigate-W4",
+    "investigate-W3",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-S20",
+    "investigate-S24",
+    "search-W27lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 426,
+   "deaths": 6,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 4,
+    "gate": 1
+   },
+   "deathsIn": {
+    "chase": 6
+   },
+   "chases": 9,
+   "chaseTime": 29,
+   "sightings": 6,
+   "closest": 0.7,
+   "stuck": 3,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 191,
+   "darkBattery": 160,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     12
+    ],
+    [
+     "power",
+     31
+    ],
+    [
+     "tape",
+     71
+    ],
+    [
+     "tape",
+     101
+    ],
+    [
+     "tape",
+     130
+    ],
+    [
+     "tape",
+     159
+    ],
+    [
+     "tape",
+     188
+    ],
+    [
+     "radio",
+     205
+    ],
+    [
+     "gate",
+     230
+    ],
+    [
+     "lab",
+     261
+    ],
+    [
+     "isolation",
+     292
+    ],
+    [
+     "west",
+     330
+    ],
+    [
+     "east",
+     359
+    ],
+    [
+     "bed",
+     384
+    ],
+    [
+     "receiver",
+     406
+    ],
+    [
+     "lift",
+     426
+    ]
+   ],
+   "modeTime": {
+    "vent": 135,
+    "emerge": 8,
+    "roam": 42,
+    "investigate": 86,
+    "chase": 29,
+    "search": 47,
+    "leave": 4
+   },
+   "heat": 0.64,
+   "why": [
+    "investigateLW10lamp",
+    "investigateLS8",
+    "investigateLW14",
+    "investigateLW16",
+    "investigateLW13",
+    "investigate-W4",
+    "investigate-S20",
+    "investigate-S26",
+    "search-W28lamp"
+   ],
+   "stuckAt": [
+    [
+     "tape:31.04:-42",
+     -32.5,
+     -6.8,
+     "vent"
+    ],
+    [
+     "gate:0:-46.5",
+     -32.3,
+     -39,
+     "vent"
+    ],
+    [
+     "west:-34.27:-54",
+     26.4,
+     -71.1,
+     "investigate"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": false,
+   "time": 2400,
+   "deaths": 101,
+   "deathsAt": {
+    "power": 101
+   },
+   "deathsIn": {
+    "chase": 101
+   },
+   "chases": 102,
+   "chaseTime": 232,
+   "sightings": 176,
+   "closest": 0.3,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2400,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "fuse",
+     41
+    ],
+    [
+     "fuse",
+     65
+    ],
+    [
+     "fuse",
+     89
+    ],
+    [
+     "fuse",
+     111
+    ],
+    [
+     "fuse",
+     135
+    ],
+    [
+     "fuse",
+     159
+    ],
+    [
+     "fuse",
+     182
+    ],
+    [
+     "fuse",
+     206
+    ],
+    [
+     "fuse",
+     230
+    ],
+    [
+     "fuse",
+     253
+    ],
+    [
+     "fuse",
+     278
+    ],
+    [
+     "fuse",
+     301
+    ],
+    [
+     "fuse",
+     326
+    ],
+    [
+     "fuse",
+     350
+    ],
+    [
+     "fuse",
+     373
+    ],
+    [
+     "fuse",
+     396
+    ],
+    [
+     "fuse",
+     420
+    ],
+    [
+     "fuse",
+     444
+    ],
+    [
+     "fuse",
+     467
+    ],
+    [
+     "fuse",
+     491
+    ],
+    [
+     "fuse",
+     515
+    ],
+    [
+     "fuse",
+     539
+    ],
+    [
+     "fuse",
+     563
+    ],
+    [
+     "fuse",
+     586
+    ],
+    [
+     "fuse",
+     610
+    ],
+    [
+     "fuse",
+     633
+    ],
+    [
+     "fuse",
+     656
+    ],
+    [
+     "fuse",
+     679
+    ],
+    [
+     "fuse",
+     702
+    ],
+    [
+     "fuse",
+     726
+    ],
+    [
+     "fuse",
+     750
+    ],
+    [
+     "fuse",
+     773
+    ],
+    [
+     "fuse",
+     798
+    ],
+    [
+     "fuse",
+     821
+    ],
+    [
+     "fuse",
+     846
+    ],
+    [
+     "fuse",
+     870
+    ],
+    [
+     "fuse",
+     892
+    ],
+    [
+     "fuse",
+     916
+    ],
+    [
+     "fuse",
+     939
+    ],
+    [
+     "fuse",
+     963
+    ],
+    [
+     "fuse",
+     988
+    ],
+    [
+     "fuse",
+     1012
+    ],
+    [
+     "fuse",
+     1036
+    ],
+    [
+     "fuse",
+     1059
+    ],
+    [
+     "fuse",
+     1083
+    ],
+    [
+     "fuse",
+     1107
+    ],
+    [
+     "fuse",
+     1130
+    ],
+    [
+     "fuse",
+     1155
+    ],
+    [
+     "fuse",
+     1178
+    ],
+    [
+     "fuse",
+     1202
+    ],
+    [
+     "fuse",
+     1226
+    ],
+    [
+     "fuse",
+     1249
+    ],
+    [
+     "fuse",
+     1273
+    ],
+    [
+     "fuse",
+     1296
+    ],
+    [
+     "fuse",
+     1319
+    ],
+    [
+     "fuse",
+     1343
+    ],
+    [
+     "fuse",
+     1367
+    ],
+    [
+     "fuse",
+     1390
+    ],
+    [
+     "fuse",
+     1414
+    ],
+    [
+     "fuse",
+     1438
+    ],
+    [
+     "fuse",
+     1462
+    ],
+    [
+     "fuse",
+     1486
+    ],
+    [
+     "fuse",
+     1509
+    ],
+    [
+     "fuse",
+     1532
+    ],
+    [
+     "fuse",
+     1556
+    ],
+    [
+     "fuse",
+     1579
+    ],
+    [
+     "fuse",
+     1603
+    ],
+    [
+     "fuse",
+     1627
+    ],
+    [
+     "fuse",
+     1651
+    ],
+    [
+     "fuse",
+     1674
+    ],
+    [
+     "fuse",
+     1698
+    ],
+    [
+     "fuse",
+     1722
+    ],
+    [
+     "fuse",
+     1746
+    ],
+    [
+     "fuse",
+     1769
+    ],
+    [
+     "fuse",
+     1793
+    ],
+    [
+     "fuse",
+     1817
+    ],
+    [
+     "fuse",
+     1840
+    ],
+    [
+     "fuse",
+     1865
+    ],
+    [
+     "fuse",
+     1888
+    ],
+    [
+     "fuse",
+     1911
+    ],
+    [
+     "fuse",
+     1935
+    ],
+    [
+     "fuse",
+     1958
+    ],
+    [
+     "fuse",
+     1982
+    ],
+    [
+     "fuse",
+     2006
+    ],
+    [
+     "fuse",
+     2031
+    ],
+    [
+     "fuse",
+     2054
+    ],
+    [
+     "fuse",
+     2078
+    ],
+    [
+     "fuse",
+     2101
+    ],
+    [
+     "fuse",
+     2125
+    ],
+    [
+     "fuse",
+     2148
+    ],
+    [
+     "fuse",
+     2172
+    ],
+    [
+     "fuse",
+     2195
+    ],
+    [
+     "fuse",
+     2219
+    ],
+    [
+     "fuse",
+     2243
+    ],
+    [
+     "fuse",
+     2268
+    ],
+    [
+     "fuse",
+     2291
+    ],
+    [
+     "fuse",
+     2315
+    ],
+    [
+     "fuse",
+     2339
+    ],
+    [
+     "fuse",
+     2362
+    ],
+    [
+     "fuse",
+     2387
+    ]
+   ],
+   "modeTime": {
+    "vent": 1703,
+    "emerge": 114,
+    "roam": 267,
+    "investigate": 83,
+    "chase": 232,
+    "search": 1
+   },
+   "heat": 0.72,
+   "why": [
+    "investigateLS19",
+    "investigateLS5",
+    "investigateLW8",
+    "investigateLS20",
+    "investigateLS13",
+    "investigateLS17",
+    "investigateLS18",
+    "investigateLW6",
+    "investigateLS21",
+    "investigateLW9",
+    "investigateLS17",
+    "investigateLS20"
+   ],
+   "flags": [
+    "card"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": false,
+   "time": 2400,
+   "deaths": 101,
+   "deathsAt": {
+    "power": 101
+   },
+   "deathsIn": {
+    "chase": 101
+   },
+   "chases": 102,
+   "chaseTime": 239,
+   "sightings": 178,
+   "closest": 0.3,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2400,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "fuse",
+     41
+    ],
+    [
+     "fuse",
+     64
+    ],
+    [
+     "fuse",
+     88
+    ],
+    [
+     "fuse",
+     111
+    ],
+    [
+     "fuse",
+     135
+    ],
+    [
+     "fuse",
+     159
+    ],
+    [
+     "fuse",
+     183
+    ],
+    [
+     "fuse",
+     206
+    ],
+    [
+     "fuse",
+     230
+    ],
+    [
+     "fuse",
+     254
+    ],
+    [
+     "fuse",
+     278
+    ],
+    [
+     "fuse",
+     301
+    ],
+    [
+     "fuse",
+     325
+    ],
+    [
+     "fuse",
+     348
+    ],
+    [
+     "fuse",
+     372
+    ],
+    [
+     "fuse",
+     396
+    ],
+    [
+     "fuse",
+     420
+    ],
+    [
+     "fuse",
+     443
+    ],
+    [
+     "fuse",
+     466
+    ],
+    [
+     "fuse",
+     491
+    ],
+    [
+     "fuse",
+     515
+    ],
+    [
+     "fuse",
+     538
+    ],
+    [
+     "fuse",
+     561
+    ],
+    [
+     "fuse",
+     585
+    ],
+    [
+     "fuse",
+     608
+    ],
+    [
+     "fuse",
+     632
+    ],
+    [
+     "fuse",
+     655
+    ],
+    [
+     "fuse",
+     679
+    ],
+    [
+     "fuse",
+     702
+    ],
+    [
+     "fuse",
+     725
+    ],
+    [
+     "fuse",
+     749
+    ],
+    [
+     "fuse",
+     773
+    ],
+    [
+     "fuse",
+     797
+    ],
+    [
+     "fuse",
+     821
+    ],
+    [
+     "fuse",
+     845
+    ],
+    [
+     "fuse",
+     869
+    ],
+    [
+     "fuse",
+     892
+    ],
+    [
+     "fuse",
+     915
+    ],
+    [
+     "fuse",
+     939
+    ],
+    [
+     "fuse",
+     963
+    ],
+    [
+     "fuse",
+     987
+    ],
+    [
+     "fuse",
+     1011
+    ],
+    [
+     "fuse",
+     1035
+    ],
+    [
+     "fuse",
+     1059
+    ],
+    [
+     "fuse",
+     1082
+    ],
+    [
+     "fuse",
+     1106
+    ],
+    [
+     "fuse",
+     1130
+    ],
+    [
+     "fuse",
+     1154
+    ],
+    [
+     "fuse",
+     1177
+    ],
+    [
+     "fuse",
+     1201
+    ],
+    [
+     "fuse",
+     1225
+    ],
+    [
+     "fuse",
+     1249
+    ],
+    [
+     "fuse",
+     1273
+    ],
+    [
+     "fuse",
+     1296
+    ],
+    [
+     "fuse",
+     1320
+    ],
+    [
+     "fuse",
+     1343
+    ],
+    [
+     "fuse",
+     1367
+    ],
+    [
+     "fuse",
+     1390
+    ],
+    [
+     "fuse",
+     1414
+    ],
+    [
+     "fuse",
+     1438
+    ],
+    [
+     "fuse",
+     1462
+    ],
+    [
+     "fuse",
+     1486
+    ],
+    [
+     "fuse",
+     1510
+    ],
+    [
+     "fuse",
+     1533
+    ],
+    [
+     "fuse",
+     1558
+    ],
+    [
+     "fuse",
+     1582
+    ],
+    [
+     "fuse",
+     1606
+    ],
+    [
+     "fuse",
+     1629
+    ],
+    [
+     "fuse",
+     1653
+    ],
+    [
+     "fuse",
+     1676
+    ],
+    [
+     "fuse",
+     1700
+    ],
+    [
+     "fuse",
+     1724
+    ],
+    [
+     "fuse",
+     1747
+    ],
+    [
+     "fuse",
+     1770
+    ],
+    [
+     "fuse",
+     1794
+    ],
+    [
+     "fuse",
+     1818
+    ],
+    [
+     "fuse",
+     1841
+    ],
+    [
+     "fuse",
+     1865
+    ],
+    [
+     "fuse",
+     1888
+    ],
+    [
+     "fuse",
+     1913
+    ],
+    [
+     "fuse",
+     1936
+    ],
+    [
+     "fuse",
+     1959
+    ],
+    [
+     "fuse",
+     1982
+    ],
+    [
+     "fuse",
+     2006
+    ],
+    [
+     "fuse",
+     2029
+    ],
+    [
+     "fuse",
+     2052
+    ],
+    [
+     "fuse",
+     2075
+    ],
+    [
+     "fuse",
+     2099
+    ],
+    [
+     "fuse",
+     2122
+    ],
+    [
+     "fuse",
+     2146
+    ],
+    [
+     "fuse",
+     2169
+    ],
+    [
+     "fuse",
+     2193
+    ],
+    [
+     "fuse",
+     2217
+    ],
+    [
+     "fuse",
+     2240
+    ],
+    [
+     "fuse",
+     2264
+    ],
+    [
+     "fuse",
+     2288
+    ],
+    [
+     "fuse",
+     2312
+    ],
+    [
+     "fuse",
+     2336
+    ],
+    [
+     "fuse",
+     2360
+    ],
+    [
+     "fuse",
+     2384
+    ]
+   ],
+   "modeTime": {
+    "vent": 1718,
+    "emerge": 114,
+    "roam": 243,
+    "investigate": 85,
+    "chase": 239,
+    "search": 1
+   },
+   "heat": 0.72,
+   "why": [
+    "investigateLS19",
+    "investigateLS5",
+    "investigateLW6",
+    "investigateLS18",
+    "investigateLS17",
+    "investigateLS18",
+    "investigateLS20",
+    "investigateLS17",
+    "investigateLS17",
+    "investigateLS19",
+    "investigateLS18",
+    "investigateLS20"
+   ],
+   "flags": [
+    "card"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 577,
+   "deaths": 12,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 8,
+    "gate": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 12
+   },
+   "chases": 15,
+   "chaseTime": 40,
+   "sightings": 14,
+   "closest": 0.7,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 303,
+   "darkBattery": 192,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     12
+    ],
+    [
+     "power",
+     31
+    ],
+    [
+     "tape",
+     73
+    ],
+    [
+     "tape",
+     102
+    ],
+    [
+     "tape",
+     131
+    ],
+    [
+     "tape",
+     161
+    ],
+    [
+     "tape",
+     190
+    ],
+    [
+     "tape",
+     219
+    ],
+    [
+     "tape",
+     248
+    ],
+    [
+     "tape",
+     278
+    ],
+    [
+     "tape",
+     307
+    ],
+    [
+     "radio",
+     325
+    ],
+    [
+     "gate",
+     354
+    ],
+    [
+     "lab",
+     383
+    ],
+    [
+     "isolation",
+     416
+    ],
+    [
+     "west",
+     454
+    ],
+    [
+     "east",
+     495
+    ],
+    [
+     "bed",
+     520
+    ],
+    [
+     "receiver",
+     556
+    ],
+    [
+     "lift",
+     576
+    ]
+   ],
+   "modeTime": {
+    "vent": 241,
+    "emerge": 15,
+    "roam": 81,
+    "investigate": 73,
+    "chase": 40,
+    "search": 44,
+    "leave": 2
+   },
+   "heat": 0.62,
+   "why": [
+    "investigateLS4lamp",
+    "investigateLW14",
+    "investigateLW15",
+    "investigateLS8",
+    "investigateLW8",
+    "investigateLW13",
+    "investigateLW13",
+    "investigateLS17",
+    "investigateLS16",
+    "investigate-W4",
+    "investigate-C2",
+    "search-W4"
+   ],
+   "stuckAt": [
+    [
+     "west:-34.27:-54",
+     26.4,
+     -71.1,
+     "investigate"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 455,
+   "deaths": 10,
+   "deathsAt": {
+    "power": 1,
+    "tape": 1,
+    "radio": 3,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 10
+   },
+   "chases": 13,
+   "chaseTime": 37,
+   "sightings": 11,
+   "closest": 0.7,
+   "stuck": 3,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 170,
+   "darkBattery": 202,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     17
+    ],
+    [
+     "fuse",
+     38
+    ],
+    [
+     "power",
+     49
+    ],
+    [
+     "tape",
+     89
+    ],
+    [
+     "tape",
+     117
+    ],
+    [
+     "tape",
+     142
+    ],
+    [
+     "tape",
+     169
+    ],
+    [
+     "radio",
+     186
+    ],
+    [
+     "gate",
+     218
+    ],
+    [
+     "lab",
+     249
+    ],
+    [
+     "isolation",
+     287
+    ],
+    [
+     "west",
+     331
+    ],
+    [
+     "east",
+     379
+    ],
+    [
+     "bed",
+     403
+    ],
+    [
+     "receiver",
+     435
+    ],
+    [
+     "lift",
+     455
+    ]
+   ],
+   "modeTime": {
+    "vent": 161,
+    "emerge": 9,
+    "roam": 77,
+    "investigate": 85,
+    "chase": 37,
+    "search": 2
+   },
+   "heat": 0.5,
+   "why": [
+    "investigateLS24",
+    "investigateLS7lamp",
+    "investigateLS17",
+    "investigateLS16",
+    "investigateLW17",
+    "investigate-W4",
+    "investigate-W5",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-S19",
+    "investigate-S25"
+   ],
+   "stuckAt": [
+    [
+     "tape:31.04:-42",
+     -32.4,
+     -6.8,
+     "vent"
+    ],
+    [
+     "west:-34.27:-54",
+     26.5,
+     -71.2,
+     "investigate"
+    ],
+    [
+     "west:-34.27:-54",
+     26.5,
+     -71.2,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 374,
+   "deaths": 8,
+   "deathsAt": {
+    "power": 2,
+    "tape": 1,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 8
+   },
+   "chases": 12,
+   "chaseTime": 30,
+   "sightings": 9,
+   "closest": 0.8,
+   "stuck": 2,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 108,
+   "darkBattery": 195,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "fuse",
+     31
+    ],
+    [
+     "fuse",
+     52
+    ],
+    [
+     "power",
+     69
+    ],
+    [
+     "tape",
+     107
+    ],
+    [
+     "radio",
+     125
+    ],
+    [
+     "gate",
+     154
+    ],
+    [
+     "lab",
+     179
+    ],
+    [
+     "isolation",
+     214
+    ],
+    [
+     "west",
+     252
+    ],
+    [
+     "east",
+     300
+    ],
+    [
+     "bed",
+     325
+    ],
+    [
+     "receiver",
+     353
+    ],
+    [
+     "lift",
+     374
+    ]
+   ],
+   "modeTime": {
+    "vent": 143,
+    "emerge": 6,
+    "investigate": 50,
+    "chase": 30,
+    "search": 4,
+    "roam": 68
+   },
+   "heat": 0.47,
+   "why": [
+    "investigateLW3",
+    "investigateLW9",
+    "investigateLS18",
+    "investigateLW7",
+    "investigate-W4",
+    "investigate-S5",
+    "investigate-S6",
+    "investigate-W4",
+    "investigate-W9lamp",
+    "investigate-S19",
+    "investigate-S26",
+    "search-W31lamp"
+   ],
+   "stuckAt": [
+    [
+     "gate:0:-46.5",
+     -32.3,
+     -39,
+     "vent"
+    ],
+    [
+     "west:-34.27:-54",
+     26.5,
+     -71.2,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 374,
+   "deaths": 7,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 1,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 7
+   },
+   "chases": 10,
+   "chaseTime": 26,
+   "sightings": 7,
+   "closest": 0.7,
+   "stuck": 2,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 98,
+   "darkBattery": 195,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     12
+    ],
+    [
+     "power",
+     31
+    ],
+    [
+     "tape",
+     74
+    ],
+    [
+     "tape",
+     103
+    ],
+    [
+     "radio",
+     120
+    ],
+    [
+     "gate",
+     149
+    ],
+    [
+     "lab",
+     174
+    ],
+    [
+     "isolation",
+     209
+    ],
+    [
+     "west",
+     254
+    ],
+    [
+     "east",
+     302
+    ],
+    [
+     "bed",
+     328
+    ],
+    [
+     "receiver",
+     354
+    ],
+    [
+     "lift",
+     374
+    ]
+   ],
+   "modeTime": {
+    "vent": 131,
+    "emerge": 9,
+    "roam": 78,
+    "investigate": 48,
+    "chase": 26,
+    "search": 1
+   },
+   "heat": 0.46,
+   "why": [
+    "investigateLS3lamp",
+    "investigateLW10",
+    "investigate-S8",
+    "investigate-W10lamp",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-S7lamp",
+    "investigate-S20",
+    "investigate-S24",
+    "search-W27lamp"
+   ],
+   "stuckAt": [
+    [
+     "isolation:28.11:-72",
+     -29.1,
+     -71.8,
+     "vent"
+    ],
+    [
+     "west:-34.27:-54",
+     26.5,
+     -71.2,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 445,
+   "deaths": 9,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 4,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1
+   },
+   "deathsIn": {
+    "chase": 9
+   },
+   "chases": 12,
+   "chaseTime": 32,
+   "sightings": 13,
+   "closest": 0.7,
+   "stuck": 2,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 177,
+   "darkBattery": 190,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     11
+    ],
+    [
+     "power",
+     21
+    ],
+    [
+     "tape",
+     60
+    ],
+    [
+     "tape",
+     88
+    ],
+    [
+     "tape",
+     117
+    ],
+    [
+     "tape",
+     146
+    ],
+    [
+     "tape",
+     174
+    ],
+    [
+     "radio",
+     192
+    ],
+    [
+     "gate",
+     218
+    ],
+    [
+     "lab",
+     249
+    ],
+    [
+     "isolation",
+     288
+    ],
+    [
+     "west",
+     329
+    ],
+    [
+     "east",
+     378
+    ],
+    [
+     "bed",
+     403
+    ],
+    [
+     "receiver",
+     425
+    ],
+    [
+     "lift",
+     445
+    ]
+   ],
+   "modeTime": {
+    "vent": 153,
+    "investigate": 92,
+    "chase": 32,
+    "emerge": 8,
+    "roam": 65,
+    "search": 17
+   },
+   "heat": 0.53,
+   "why": [
+    "investigateLW6lamp",
+    "investigateLS13",
+    "investigateLS16",
+    "investigateLS9",
+    "investigateLS8",
+    "investigate-W10lamp",
+    "investigate-W6",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-S20",
+    "investigate-S24",
+    "search-W28lamp"
+   ],
+   "stuckAt": [
+    [
+     "gate:0:-46.5",
+     -32.3,
+     -39,
+     "vent"
+    ],
+    [
+     "west:-34.27:-54",
+     26.5,
+     -71.2,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 405,
+   "deaths": 8,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 2,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 8
+   },
+   "chases": 11,
+   "chaseTime": 27,
+   "sightings": 8,
+   "closest": 0.8,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 128,
+   "darkBattery": 193,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     14
+    ],
+    [
+     "power",
+     19
+    ],
+    [
+     "tape",
+     70
+    ],
+    [
+     "tape",
+     99
+    ],
+    [
+     "tape",
+     128
+    ],
+    [
+     "radio",
+     145
+    ],
+    [
+     "gate",
+     174
+    ],
+    [
+     "lab",
+     204
+    ],
+    [
+     "isolation",
+     244
+    ],
+    [
+     "west",
+     285
+    ],
+    [
+     "east",
+     328
+    ],
+    [
+     "bed",
+     353
+    ],
+    [
+     "receiver",
+     384
+    ],
+    [
+     "lift",
+     405
+    ]
+   ],
+   "modeTime": {
+    "vent": 136,
+    "emerge": 9,
+    "roam": 73,
+    "investigate": 61,
+    "search": 14,
+    "chase": 27
+   },
+   "heat": 0.48,
+   "why": [
+    "investigateLW3",
+    "investigateLW15",
+    "investigateLS14",
+    "investigate-W4",
+    "investigate-W3",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-S20",
+    "investigate-S24",
+    "search-W29lamp"
+   ],
+   "stuckAt": [
+    [
+     "gate:0:-46.5",
+     -32.3,
+     -39,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 330,
+   "deaths": 4,
+   "deathsAt": {
+    "tape": 1,
+    "gate": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 4
+   },
+   "chases": 7,
+   "chaseTime": 19,
+   "sightings": 4,
+   "closest": 0.7,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 79,
+   "darkBattery": 186,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "power",
+     42
+    ],
+    [
+     "tape",
+     79
+    ],
+    [
+     "radio",
+     96
+    ],
+    [
+     "gate",
+     129
+    ],
+    [
+     "lab",
+     153
+    ],
+    [
+     "isolation",
+     180
+    ],
+    [
+     "west",
+     215
+    ],
+    [
+     "east",
+     256
+    ],
+    [
+     "bed",
+     280
+    ],
+    [
+     "receiver",
+     310
+    ],
+    [
+     "lift",
+     330
+    ]
+   ],
+   "modeTime": {
+    "vent": 95,
+    "emerge": 6,
+    "roam": 49,
+    "investigate": 65,
+    "chase": 19,
+    "search": 29,
+    "leave": 2
+   },
+   "heat": 0.55,
+   "stuckAt": [
+    [
+     "power:-34.11:-6",
+     20.4,
+     -7.9,
+     "vent"
+    ]
+   ],
+   "why": [
+    "investigateLS5",
+    "investigate-W4",
+    "investigate-C2",
+    "investigate-W4",
+    "investigate-S20",
+    "investigate-S25",
+    "search-W30lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": true,
+   "time": 416,
+   "deaths": 7,
+   "deathsAt": {
+    "power": 1,
+    "tape": 1,
+    "radio": 3,
+    "gate": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 7
+   },
+   "chases": 10,
+   "chaseTime": 32,
+   "sightings": 7,
+   "closest": 0.8,
+   "stuck": 2,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 164,
+   "darkBattery": 174,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "fuse",
+     31
+    ],
+    [
+     "power",
+     48
+    ],
+    [
+     "tape",
+     89
+    ],
+    [
+     "tape",
+     117
+    ],
+    [
+     "tape",
+     142
+    ],
+    [
+     "tape",
+     165
+    ],
+    [
+     "radio",
+     182
+    ],
+    [
+     "gate",
+     209
+    ],
+    [
+     "lab",
+     239
+    ],
+    [
+     "isolation",
+     273
+    ],
+    [
+     "west",
+     308
+    ],
+    [
+     "east",
+     337
+    ],
+    [
+     "bed",
+     362
+    ],
+    [
+     "receiver",
+     395
+    ],
+    [
+     "lift",
+     416
+    ]
+   ],
+   "modeTime": {
+    "vent": 131,
+    "emerge": 7,
+    "investigate": 84,
+    "chase": 32,
+    "roam": 33,
+    "search": 49,
+    "leave": 2
+   },
+   "heat": 0.61,
+   "why": [
+    "investigateLW3",
+    "investigateLS6lamp",
+    "investigateLS15",
+    "investigateLS20",
+    "investigateLS21",
+    "investigate-W4",
+    "investigate-W4",
+    "investigate-S19",
+    "investigate-S26",
+    "search-W31lamp"
+   ],
+   "stuckAt": [
+    [
+     "tape:31.04:-42",
+     -32.4,
+     -6.8,
+     "vent"
+    ],
+    [
+     "gate:0:-46.5",
+     -32.3,
+     -39,
+     "vent"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "rush",
+   "won": false,
+   "time": 2400,
+   "deaths": 101,
+   "deathsAt": {
+    "power": 101
+   },
+   "deathsIn": {
+    "chase": 101
+   },
+   "chases": 102,
+   "chaseTime": 238,
+   "sightings": 180,
+   "closest": 0.3,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2400,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "fuse",
+     41
+    ],
+    [
+     "fuse",
+     65
+    ],
+    [
+     "fuse",
+     88
+    ],
+    [
+     "fuse",
+     111
+    ],
+    [
+     "fuse",
+     135
+    ],
+    [
+     "fuse",
+     159
+    ],
+    [
+     "fuse",
+     183
+    ],
+    [
+     "fuse",
+     207
+    ],
+    [
+     "fuse",
+     230
+    ],
+    [
+     "fuse",
+     253
+    ],
+    [
+     "fuse",
+     278
+    ],
+    [
+     "fuse",
+     302
+    ],
+    [
+     "fuse",
+     325
+    ],
+    [
+     "fuse",
+     350
+    ],
+    [
+     "fuse",
+     374
+    ],
+    [
+     "fuse",
+     399
+    ],
+    [
+     "fuse",
+     422
+    ],
+    [
+     "fuse",
+     446
+    ],
+    [
+     "fuse",
+     469
+    ],
+    [
+     "fuse",
+     493
+    ],
+    [
+     "fuse",
+     517
+    ],
+    [
+     "fuse",
+     541
+    ],
+    [
+     "fuse",
+     564
+    ],
+    [
+     "fuse",
+     589
+    ],
+    [
+     "fuse",
+     612
+    ],
+    [
+     "fuse",
+     636
+    ],
+    [
+     "fuse",
+     659
+    ],
+    [
+     "fuse",
+     683
+    ],
+    [
+     "fuse",
+     706
+    ],
+    [
+     "fuse",
+     730
+    ],
+    [
+     "fuse",
+     754
+    ],
+    [
+     "fuse",
+     778
+    ],
+    [
+     "fuse",
+     801
+    ],
+    [
+     "fuse",
+     825
+    ],
+    [
+     "fuse",
+     849
+    ],
+    [
+     "fuse",
+     873
+    ],
+    [
+     "fuse",
+     897
+    ],
+    [
+     "fuse",
+     921
+    ],
+    [
+     "fuse",
+     944
+    ],
+    [
+     "fuse",
+     967
+    ],
+    [
+     "fuse",
+     991
+    ],
+    [
+     "fuse",
+     1015
+    ],
+    [
+     "fuse",
+     1038
+    ],
+    [
+     "fuse",
+     1062
+    ],
+    [
+     "fuse",
+     1085
+    ],
+    [
+     "fuse",
+     1108
+    ],
+    [
+     "fuse",
+     1132
+    ],
+    [
+     "fuse",
+     1156
+    ],
+    [
+     "fuse",
+     1179
+    ],
+    [
+     "fuse",
+     1202
+    ],
+    [
+     "fuse",
+     1225
+    ],
+    [
+     "fuse",
+     1248
+    ],
+    [
+     "fuse",
+     1272
+    ],
+    [
+     "fuse",
+     1296
+    ],
+    [
+     "fuse",
+     1319
+    ],
+    [
+     "fuse",
+     1341
+    ],
+    [
+     "fuse",
+     1365
+    ],
+    [
+     "fuse",
+     1389
+    ],
+    [
+     "fuse",
+     1412
+    ],
+    [
+     "fuse",
+     1436
+    ],
+    [
+     "fuse",
+     1460
+    ],
+    [
+     "fuse",
+     1483
+    ],
+    [
+     "fuse",
+     1507
+    ],
+    [
+     "fuse",
+     1530
+    ],
+    [
+     "fuse",
+     1554
+    ],
+    [
+     "fuse",
+     1579
+    ],
+    [
+     "fuse",
+     1603
+    ],
+    [
+     "fuse",
+     1626
+    ],
+    [
+     "fuse",
+     1650
+    ],
+    [
+     "fuse",
+     1674
+    ],
+    [
+     "fuse",
+     1698
+    ],
+    [
+     "fuse",
+     1721
+    ],
+    [
+     "fuse",
+     1745
+    ],
+    [
+     "fuse",
+     1768
+    ],
+    [
+     "fuse",
+     1792
+    ],
+    [
+     "fuse",
+     1815
+    ],
+    [
+     "fuse",
+     1839
+    ],
+    [
+     "fuse",
+     1864
+    ],
+    [
+     "fuse",
+     1887
+    ],
+    [
+     "fuse",
+     1911
+    ],
+    [
+     "fuse",
+     1934
+    ],
+    [
+     "fuse",
+     1958
+    ],
+    [
+     "fuse",
+     1981
+    ],
+    [
+     "fuse",
+     2005
+    ],
+    [
+     "fuse",
+     2028
+    ],
+    [
+     "fuse",
+     2052
+    ],
+    [
+     "fuse",
+     2075
+    ],
+    [
+     "fuse",
+     2098
+    ],
+    [
+     "fuse",
+     2122
+    ],
+    [
+     "fuse",
+     2146
+    ],
+    [
+     "fuse",
+     2170
+    ],
+    [
+     "fuse",
+     2193
+    ],
+    [
+     "fuse",
+     2217
+    ],
+    [
+     "fuse",
+     2240
+    ],
+    [
+     "fuse",
+     2265
+    ],
+    [
+     "fuse",
+     2289
+    ],
+    [
+     "fuse",
+     2313
+    ],
+    [
+     "fuse",
+     2337
+    ],
+    [
+     "fuse",
+     2361
+    ],
+    [
+     "fuse",
+     2384
+    ]
+   ],
+   "modeTime": {
+    "vent": 1718,
+    "emerge": 114,
+    "roam": 244,
+    "investigate": 85,
+    "chase": 238,
+    "search": 1
+   },
+   "heat": 0.72,
+   "why": [
+    "investigateLS19",
+    "investigateLS5",
+    "investigateLS18",
+    "investigateLS19",
+    "investigateLS14",
+    "investigateLS20",
+    "investigateLS18",
+    "investigateLS20",
+    "investigateLS19",
+    "investigateLS12",
+    "investigateLS20",
+    "investigateLS20"
+   ],
+   "flags": [
+    "card"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 465,
+   "deaths": 3,
+   "deathsAt": {
+    "tape": 1,
+    "isolation": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 3
+   },
+   "chases": 5,
+   "chaseTime": 25,
+   "sightings": 4,
+   "closest": 0.7,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 154,
+   "darkBattery": 12,
+   "batteries": 2,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     19
+    ],
+    [
+     "battery",
+     32
+    ],
+    [
+     "power",
+     45
+    ],
+    [
+     "battery",
+     95
+    ],
+    [
+     "tape",
+     111
+    ],
+    [
+     "radio",
+     140
+    ],
+    [
+     "gate",
+     173
+    ],
+    [
+     "lab",
+     203
+    ],
+    [
+     "isolation",
+     258
+    ],
+    [
+     "west",
+     326
+    ],
+    [
+     "east",
+     368
+    ],
+    [
+     "bed",
+     402
+    ],
+    [
+     "receiver",
+     444
+    ],
+    [
+     "lift",
+     465
+    ]
+   ],
+   "modeTime": {
+    "vent": 111,
+    "emerge": 8,
+    "roam": 203,
+    "investigate": 24,
+    "chase": 25,
+    "search": 21,
+    "leave": 6
+   },
+   "heat": 0.07,
+   "why": [
+    "investigate-C2",
+    "investigate-C8lamp",
+    "investigate-C7lamp",
+    "investigateLS19",
+    "search-S24"
+   ],
+   "stuckAt": [
+    [
+     "radio:-34.09:-39",
+     25.2,
+     -40.8,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": false,
+   "time": 2400,
+   "deaths": 104,
+   "deathsAt": {
+    "power": 104
+   },
+   "deathsIn": {
+    "chase": 104
+   },
+   "chases": 104,
+   "chaseTime": 279,
+   "sightings": 124,
+   "closest": 0.7,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2400,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     18
+    ],
+    [
+     "fuse",
+     40
+    ],
+    [
+     "fuse",
+     62
+    ],
+    [
+     "fuse",
+     85
+    ],
+    [
+     "fuse",
+     108
+    ],
+    [
+     "fuse",
+     131
+    ],
+    [
+     "fuse",
+     154
+    ],
+    [
+     "fuse",
+     177
+    ],
+    [
+     "fuse",
+     200
+    ],
+    [
+     "fuse",
+     223
+    ],
+    [
+     "fuse",
+     247
+    ],
+    [
+     "fuse",
+     270
+    ],
+    [
+     "fuse",
+     292
+    ],
+    [
+     "fuse",
+     313
+    ],
+    [
+     "fuse",
+     334
+    ],
+    [
+     "fuse",
+     356
+    ],
+    [
+     "fuse",
+     377
+    ],
+    [
+     "fuse",
+     399
+    ],
+    [
+     "fuse",
+     421
+    ],
+    [
+     "fuse",
+     444
+    ],
+    [
+     "fuse",
+     466
+    ],
+    [
+     "fuse",
+     489
+    ],
+    [
+     "fuse",
+     511
+    ],
+    [
+     "fuse",
+     533
+    ],
+    [
+     "fuse",
+     556
+    ],
+    [
+     "fuse",
+     579
+    ],
+    [
+     "fuse",
+     602
+    ],
+    [
+     "fuse",
+     625
+    ],
+    [
+     "fuse",
+     649
+    ],
+    [
+     "fuse",
+     672
+    ],
+    [
+     "fuse",
+     696
+    ],
+    [
+     "fuse",
+     718
+    ],
+    [
+     "fuse",
+     742
+    ],
+    [
+     "fuse",
+     765
+    ],
+    [
+     "fuse",
+     789
+    ],
+    [
+     "fuse",
+     812
+    ],
+    [
+     "fuse",
+     835
+    ],
+    [
+     "fuse",
+     858
+    ],
+    [
+     "fuse",
+     881
+    ],
+    [
+     "fuse",
+     905
+    ],
+    [
+     "fuse",
+     928
+    ],
+    [
+     "fuse",
+     951
+    ],
+    [
+     "fuse",
+     975
+    ],
+    [
+     "fuse",
+     998
+    ],
+    [
+     "fuse",
+     1021
+    ],
+    [
+     "fuse",
+     1044
+    ],
+    [
+     "fuse",
+     1067
+    ],
+    [
+     "fuse",
+     1090
+    ],
+    [
+     "fuse",
+     1114
+    ],
+    [
+     "fuse",
+     1137
+    ],
+    [
+     "fuse",
+     1160
+    ],
+    [
+     "fuse",
+     1183
+    ],
+    [
+     "fuse",
+     1206
+    ],
+    [
+     "fuse",
+     1230
+    ],
+    [
+     "fuse",
+     1253
+    ],
+    [
+     "fuse",
+     1276
+    ],
+    [
+     "fuse",
+     1300
+    ],
+    [
+     "fuse",
+     1323
+    ],
+    [
+     "fuse",
+     1347
+    ],
+    [
+     "fuse",
+     1370
+    ],
+    [
+     "fuse",
+     1393
+    ],
+    [
+     "fuse",
+     1416
+    ],
+    [
+     "fuse",
+     1439
+    ],
+    [
+     "fuse",
+     1463
+    ],
+    [
+     "fuse",
+     1486
+    ],
+    [
+     "fuse",
+     1509
+    ],
+    [
+     "fuse",
+     1533
+    ],
+    [
+     "fuse",
+     1556
+    ],
+    [
+     "fuse",
+     1579
+    ],
+    [
+     "fuse",
+     1603
+    ],
+    [
+     "fuse",
+     1627
+    ],
+    [
+     "fuse",
+     1649
+    ],
+    [
+     "fuse",
+     1672
+    ],
+    [
+     "fuse",
+     1695
+    ],
+    [
+     "fuse",
+     1719
+    ],
+    [
+     "fuse",
+     1742
+    ],
+    [
+     "fuse",
+     1765
+    ],
+    [
+     "fuse",
+     1788
+    ],
+    [
+     "fuse",
+     1812
+    ],
+    [
+     "fuse",
+     1835
+    ],
+    [
+     "fuse",
+     1859
+    ],
+    [
+     "fuse",
+     1882
+    ],
+    [
+     "fuse",
+     1905
+    ],
+    [
+     "fuse",
+     1929
+    ],
+    [
+     "fuse",
+     1952
+    ],
+    [
+     "fuse",
+     1975
+    ],
+    [
+     "fuse",
+     1998
+    ],
+    [
+     "fuse",
+     2021
+    ],
+    [
+     "fuse",
+     2044
+    ],
+    [
+     "fuse",
+     2067
+    ],
+    [
+     "fuse",
+     2090
+    ],
+    [
+     "fuse",
+     2113
+    ],
+    [
+     "fuse",
+     2137
+    ],
+    [
+     "fuse",
+     2160
+    ],
+    [
+     "fuse",
+     2183
+    ],
+    [
+     "fuse",
+     2206
+    ],
+    [
+     "fuse",
+     2229
+    ],
+    [
+     "fuse",
+     2252
+    ],
+    [
+     "fuse",
+     2275
+    ],
+    [
+     "fuse",
+     2299
+    ],
+    [
+     "fuse",
+     2322
+    ],
+    [
+     "fuse",
+     2345
+    ],
+    [
+     "fuse",
+     2368
+    ],
+    [
+     "fuse",
+     2391
+    ]
+   ],
+   "modeTime": {
+    "vent": 1769,
+    "emerge": 113,
+    "roam": 168,
+    "investigate": 71,
+    "chase": 279
+   },
+   "heat": 0.71,
+   "why": [
+    "investigateLW7",
+    "investigateLW7",
+    "investigateLS12",
+    "investigateLS19",
+    "investigateLW11",
+    "investigateLS13",
+    "investigateLS17",
+    "investigateLS13",
+    "investigateLS13",
+    "investigateLS15",
+    "investigateLW11",
+    "investigateLW6"
+   ],
+   "flags": [
+    "card"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 670,
+   "deaths": 7,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 3,
+    "gate": 1,
+    "west": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 7
+   },
+   "chases": 10,
+   "chaseTime": 57,
+   "sightings": 9,
+   "closest": 0.1,
+   "stuck": 2,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 309,
+   "darkBattery": 12,
+   "batteries": 5,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     44
+    ],
+    [
+     "fuse",
+     46
+    ],
+    [
+     "power",
+     78
+    ],
+    [
+     "battery",
+     115
+    ],
+    [
+     "tape",
+     136
+    ],
+    [
+     "battery",
+     173
+    ],
+    [
+     "tape",
+     188
+    ],
+    [
+     "tape",
+     236
+    ],
+    [
+     "tape",
+     284
+    ],
+    [
+     "radio",
+     309
+    ],
+    [
+     "gate",
+     355
+    ],
+    [
+     "battery",
+     382
+    ],
+    [
+     "lab",
+     393
+    ],
+    [
+     "battery",
+     428
+    ],
+    [
+     "isolation",
+     436
+    ],
+    [
+     "west",
+     497
+    ],
+    [
+     "east",
+     559
+    ],
+    [
+     "bed",
+     593
+    ],
+    [
+     "receiver",
+     649
+    ],
+    [
+     "lift",
+     670
+    ]
+   ],
+   "modeTime": {
+    "vent": 168,
+    "emerge": 9,
+    "roam": 283,
+    "investigate": 28,
+    "chase": 57,
+    "search": 34,
+    "leave": 3
+   },
+   "heat": 0.08,
+   "why": [
+    "investigate-C5lamp",
+    "investigate-C2",
+    "investigate-C2",
+    "investigate-C10lamp",
+    "investigate-C1",
+    "investigate-C2",
+    "investigateLC23",
+    "investigate-C9lamp",
+    "investigateLS19",
+    "search-S25"
+   ],
+   "stuckAt": [
+    [
+     "radio:-34.09:-39",
+     25.3,
+     -40.9,
+     "roam"
+    ],
+    [
+     "radio:-34.09:-39",
+     25.2,
+     -40.8,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 678,
+   "deaths": 7,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 4,
+    "gate": 1,
+    "west": 1
+   },
+   "deathsIn": {
+    "chase": 7
+   },
+   "chases": 9,
+   "chaseTime": 55,
+   "sightings": 9,
+   "closest": 0.1,
+   "stuck": 2,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 263,
+   "darkBattery": 12,
+   "batteries": 2,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     13
+    ],
+    [
+     "fuse",
+     21
+    ],
+    [
+     "power",
+     47
+    ],
+    [
+     "battery",
+     95
+    ],
+    [
+     "tape",
+     111
+    ],
+    [
+     "tape",
+     171
+    ],
+    [
+     "tape",
+     221
+    ],
+    [
+     "tape",
+     277
+    ],
+    [
+     "tape",
+     328
+    ],
+    [
+     "radio",
+     357
+    ],
+    [
+     "gate",
+     398
+    ],
+    [
+     "lab",
+     434
+    ],
+    [
+     "isolation",
+     477
+    ],
+    [
+     "west",
+     536
+    ],
+    [
+     "east",
+     584
+    ],
+    [
+     "bed",
+     627
+    ],
+    [
+     "receiver",
+     658
+    ],
+    [
+     "lift",
+     678
+    ]
+   ],
+   "modeTime": {
+    "vent": 169,
+    "emerge": 9,
+    "roam": 290,
+    "investigate": 49,
+    "chase": 55,
+    "search": 29,
+    "leave": 2
+   },
+   "heat": 0.07,
+   "why": [
+    "investigate-C2",
+    "investigate-C9lamp",
+    "investigate-C1",
+    "investigate-C9lamp",
+    "investigate-C2",
+    "investigate-C2",
+    "investigate-C2",
+    "investigateLS19",
+    "search-S24"
+   ],
+   "stuckAt": [
+    [
+     "radio:-34.09:-39",
+     25.3,
+     -40.9,
+     "roam"
+    ],
+    [
+     "radio:-34.09:-39",
+     25.4,
+     -40.9,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": false,
+   "time": 2400,
+   "deaths": 98,
+   "deathsAt": {
+    "power": 98
+   },
+   "deathsIn": {
+    "chase": 98
+   },
+   "chases": 99,
+   "chaseTime": 287,
+   "sightings": 98,
+   "closest": 0.7,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2400,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "fuse",
+     41
+    ],
+    [
+     "fuse",
+     66
+    ],
+    [
+     "fuse",
+     90
+    ],
+    [
+     "fuse",
+     115
+    ],
+    [
+     "fuse",
+     139
+    ],
+    [
+     "fuse",
+     164
+    ],
+    [
+     "fuse",
+     189
+    ],
+    [
+     "fuse",
+     213
+    ],
+    [
+     "fuse",
+     237
+    ],
+    [
+     "fuse",
+     262
+    ],
+    [
+     "fuse",
+     286
+    ],
+    [
+     "fuse",
+     310
+    ],
+    [
+     "fuse",
+     335
+    ],
+    [
+     "fuse",
+     359
+    ],
+    [
+     "fuse",
+     383
+    ],
+    [
+     "fuse",
+     408
+    ],
+    [
+     "fuse",
+     432
+    ],
+    [
+     "fuse",
+     457
+    ],
+    [
+     "fuse",
+     481
+    ],
+    [
+     "fuse",
+     505
+    ],
+    [
+     "fuse",
+     530
+    ],
+    [
+     "fuse",
+     554
+    ],
+    [
+     "fuse",
+     579
+    ],
+    [
+     "fuse",
+     604
+    ],
+    [
+     "fuse",
+     628
+    ],
+    [
+     "fuse",
+     652
+    ],
+    [
+     "fuse",
+     676
+    ],
+    [
+     "fuse",
+     700
+    ],
+    [
+     "fuse",
+     725
+    ],
+    [
+     "fuse",
+     749
+    ],
+    [
+     "fuse",
+     774
+    ],
+    [
+     "fuse",
+     799
+    ],
+    [
+     "fuse",
+     823
+    ],
+    [
+     "fuse",
+     847
+    ],
+    [
+     "fuse",
+     871
+    ],
+    [
+     "fuse",
+     896
+    ],
+    [
+     "fuse",
+     920
+    ],
+    [
+     "fuse",
+     944
+    ],
+    [
+     "fuse",
+     969
+    ],
+    [
+     "fuse",
+     993
+    ],
+    [
+     "fuse",
+     1017
+    ],
+    [
+     "fuse",
+     1041
+    ],
+    [
+     "fuse",
+     1065
+    ],
+    [
+     "fuse",
+     1089
+    ],
+    [
+     "fuse",
+     1114
+    ],
+    [
+     "fuse",
+     1138
+    ],
+    [
+     "fuse",
+     1162
+    ],
+    [
+     "fuse",
+     1187
+    ],
+    [
+     "fuse",
+     1211
+    ],
+    [
+     "fuse",
+     1235
+    ],
+    [
+     "fuse",
+     1259
+    ],
+    [
+     "fuse",
+     1283
+    ],
+    [
+     "fuse",
+     1307
+    ],
+    [
+     "fuse",
+     1332
+    ],
+    [
+     "fuse",
+     1356
+    ],
+    [
+     "fuse",
+     1380
+    ],
+    [
+     "fuse",
+     1404
+    ],
+    [
+     "fuse",
+     1428
+    ],
+    [
+     "fuse",
+     1453
+    ],
+    [
+     "fuse",
+     1477
+    ],
+    [
+     "fuse",
+     1502
+    ],
+    [
+     "fuse",
+     1527
+    ],
+    [
+     "fuse",
+     1552
+    ],
+    [
+     "fuse",
+     1576
+    ],
+    [
+     "fuse",
+     1600
+    ],
+    [
+     "fuse",
+     1624
+    ],
+    [
+     "fuse",
+     1648
+    ],
+    [
+     "fuse",
+     1672
+    ],
+    [
+     "fuse",
+     1697
+    ],
+    [
+     "fuse",
+     1721
+    ],
+    [
+     "fuse",
+     1745
+    ],
+    [
+     "fuse",
+     1770
+    ],
+    [
+     "fuse",
+     1795
+    ],
+    [
+     "fuse",
+     1819
+    ],
+    [
+     "fuse",
+     1844
+    ],
+    [
+     "fuse",
+     1868
+    ],
+    [
+     "fuse",
+     1892
+    ],
+    [
+     "fuse",
+     1916
+    ],
+    [
+     "fuse",
+     1940
+    ],
+    [
+     "fuse",
+     1965
+    ],
+    [
+     "fuse",
+     1989
+    ],
+    [
+     "fuse",
+     2014
+    ],
+    [
+     "fuse",
+     2038
+    ],
+    [
+     "fuse",
+     2062
+    ],
+    [
+     "fuse",
+     2086
+    ],
+    [
+     "fuse",
+     2110
+    ],
+    [
+     "fuse",
+     2135
+    ],
+    [
+     "fuse",
+     2160
+    ],
+    [
+     "fuse",
+     2184
+    ],
+    [
+     "fuse",
+     2208
+    ],
+    [
+     "fuse",
+     2232
+    ],
+    [
+     "fuse",
+     2256
+    ],
+    [
+     "fuse",
+     2280
+    ],
+    [
+     "fuse",
+     2304
+    ],
+    [
+     "fuse",
+     2328
+    ],
+    [
+     "fuse",
+     2353
+    ],
+    [
+     "fuse",
+     2377
+    ]
+   ],
+   "modeTime": {
+    "vent": 1652,
+    "emerge": 112,
+    "roam": 246,
+    "investigate": 102,
+    "chase": 287,
+    "search": 0
+   },
+   "heat": 0.73,
+   "why": [
+    "investigateLS21",
+    "investigateLS5",
+    "investigateLS20",
+    "investigateLS18",
+    "investigateLS22",
+    "investigateLS16",
+    "investigateLS18",
+    "investigateLS22",
+    "investigateLS15",
+    "investigateLS20",
+    "investigateLS20",
+    "investigateLW7"
+   ],
+   "flags": [
+    "card"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 477,
+   "deaths": 3,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 1,
+    "gate": 1
+   },
+   "deathsIn": {
+    "chase": 3
+   },
+   "chases": 5,
+   "chaseTime": 32,
+   "sightings": 4,
+   "closest": 0.1,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 155,
+   "darkBattery": 12,
+   "batteries": 2,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     21
+    ],
+    [
+     "power",
+     28
+    ],
+    [
+     "battery",
+     78
+    ],
+    [
+     "tape",
+     94
+    ],
+    [
+     "tape",
+     148
+    ],
+    [
+     "radio",
+     175
+    ],
+    [
+     "gate",
+     222
+    ],
+    [
+     "battery",
+     245
+    ],
+    [
+     "lab",
+     256
+    ],
+    [
+     "isolation",
+     296
+    ],
+    [
+     "west",
+     342
+    ],
+    [
+     "east",
+     392
+    ],
+    [
+     "bed",
+     426
+    ],
+    [
+     "receiver",
+     456
+    ],
+    [
+     "lift",
+     477
+    ]
+   ],
+   "modeTime": {
+    "vent": 105,
+    "emerge": 6,
+    "roam": 204,
+    "investigate": 29,
+    "chase": 32,
+    "search": 23,
+    "leave": 4
+   },
+   "heat": 0.08,
+   "why": [
+    "investigate-C2",
+    "investigate-C9lamp",
+    "investigate-C2",
+    "investigateLS19",
+    "search-S25"
+   ],
+   "stuckAt": [
+    [
+     "radio:-34.09:-39",
+     25.2,
+     -40.8,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": false,
+   "time": 2400,
+   "deaths": 97,
+   "deathsAt": {
+    "power": 97
+   },
+   "deathsIn": {
+    "chase": 97
+   },
+   "chases": 97,
+   "chaseTime": 277,
+   "sightings": 97,
+   "closest": 0.7,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2400,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "fuse",
+     45
+    ],
+    [
+     "fuse",
+     70
+    ],
+    [
+     "fuse",
+     95
+    ],
+    [
+     "fuse",
+     119
+    ],
+    [
+     "fuse",
+     144
+    ],
+    [
+     "fuse",
+     168
+    ],
+    [
+     "fuse",
+     192
+    ],
+    [
+     "fuse",
+     217
+    ],
+    [
+     "fuse",
+     241
+    ],
+    [
+     "fuse",
+     265
+    ],
+    [
+     "fuse",
+     290
+    ],
+    [
+     "fuse",
+     314
+    ],
+    [
+     "fuse",
+     339
+    ],
+    [
+     "fuse",
+     363
+    ],
+    [
+     "fuse",
+     388
+    ],
+    [
+     "fuse",
+     412
+    ],
+    [
+     "fuse",
+     437
+    ],
+    [
+     "fuse",
+     461
+    ],
+    [
+     "fuse",
+     486
+    ],
+    [
+     "fuse",
+     510
+    ],
+    [
+     "fuse",
+     535
+    ],
+    [
+     "fuse",
+     559
+    ],
+    [
+     "fuse",
+     584
+    ],
+    [
+     "fuse",
+     608
+    ],
+    [
+     "fuse",
+     632
+    ],
+    [
+     "fuse",
+     657
+    ],
+    [
+     "fuse",
+     681
+    ],
+    [
+     "fuse",
+     706
+    ],
+    [
+     "fuse",
+     730
+    ],
+    [
+     "fuse",
+     755
+    ],
+    [
+     "fuse",
+     780
+    ],
+    [
+     "fuse",
+     804
+    ],
+    [
+     "fuse",
+     828
+    ],
+    [
+     "fuse",
+     852
+    ],
+    [
+     "fuse",
+     877
+    ],
+    [
+     "fuse",
+     901
+    ],
+    [
+     "fuse",
+     926
+    ],
+    [
+     "fuse",
+     950
+    ],
+    [
+     "fuse",
+     974
+    ],
+    [
+     "fuse",
+     999
+    ],
+    [
+     "fuse",
+     1024
+    ],
+    [
+     "fuse",
+     1048
+    ],
+    [
+     "fuse",
+     1072
+    ],
+    [
+     "fuse",
+     1096
+    ],
+    [
+     "fuse",
+     1121
+    ],
+    [
+     "fuse",
+     1146
+    ],
+    [
+     "fuse",
+     1170
+    ],
+    [
+     "fuse",
+     1195
+    ],
+    [
+     "fuse",
+     1219
+    ],
+    [
+     "fuse",
+     1244
+    ],
+    [
+     "fuse",
+     1268
+    ],
+    [
+     "fuse",
+     1293
+    ],
+    [
+     "fuse",
+     1318
+    ],
+    [
+     "fuse",
+     1342
+    ],
+    [
+     "fuse",
+     1367
+    ],
+    [
+     "fuse",
+     1391
+    ],
+    [
+     "fuse",
+     1415
+    ],
+    [
+     "fuse",
+     1440
+    ],
+    [
+     "fuse",
+     1465
+    ],
+    [
+     "fuse",
+     1489
+    ],
+    [
+     "fuse",
+     1515
+    ],
+    [
+     "fuse",
+     1539
+    ],
+    [
+     "fuse",
+     1564
+    ],
+    [
+     "fuse",
+     1588
+    ],
+    [
+     "fuse",
+     1612
+    ],
+    [
+     "fuse",
+     1637
+    ],
+    [
+     "fuse",
+     1662
+    ],
+    [
+     "fuse",
+     1687
+    ],
+    [
+     "fuse",
+     1711
+    ],
+    [
+     "fuse",
+     1736
+    ],
+    [
+     "fuse",
+     1761
+    ],
+    [
+     "fuse",
+     1786
+    ],
+    [
+     "fuse",
+     1811
+    ],
+    [
+     "fuse",
+     1836
+    ],
+    [
+     "fuse",
+     1860
+    ],
+    [
+     "fuse",
+     1885
+    ],
+    [
+     "fuse",
+     1910
+    ],
+    [
+     "fuse",
+     1934
+    ],
+    [
+     "fuse",
+     1958
+    ],
+    [
+     "fuse",
+     1983
+    ],
+    [
+     "fuse",
+     2008
+    ],
+    [
+     "fuse",
+     2032
+    ],
+    [
+     "fuse",
+     2057
+    ],
+    [
+     "fuse",
+     2082
+    ],
+    [
+     "fuse",
+     2106
+    ],
+    [
+     "fuse",
+     2131
+    ],
+    [
+     "fuse",
+     2155
+    ],
+    [
+     "fuse",
+     2179
+    ],
+    [
+     "fuse",
+     2204
+    ],
+    [
+     "fuse",
+     2229
+    ],
+    [
+     "fuse",
+     2253
+    ],
+    [
+     "fuse",
+     2277
+    ],
+    [
+     "fuse",
+     2302
+    ],
+    [
+     "fuse",
+     2327
+    ],
+    [
+     "fuse",
+     2351
+    ],
+    [
+     "fuse",
+     2376
+    ]
+   ],
+   "modeTime": {
+    "vent": 1610,
+    "emerge": 111,
+    "roam": 248,
+    "investigate": 155,
+    "chase": 277
+   },
+   "heat": 0.73,
+   "why": [
+    "investigateLW6",
+    "investigateLW9",
+    "investigateLW12",
+    "investigateLS20",
+    "investigateLW12",
+    "investigateLS14",
+    "investigateLS16",
+    "investigateLS16",
+    "investigateLW12",
+    "investigateLS15",
+    "investigateLS12",
+    "investigateLS15"
+   ],
+   "flags": [
+    "card"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 491,
+   "deaths": 2,
+   "deathsAt": {
+    "gate": 1,
+    "isolation": 1
+   },
+   "deathsIn": {
+    "chase": 2
+   },
+   "chases": 4,
+   "chaseTime": 19,
+   "sightings": 0,
+   "closest": 0.8,
+   "stuck": 4,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 165,
+   "darkBattery": 12,
+   "batteries": 2,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     17
+    ],
+    [
+     "power",
+     31
+    ],
+    [
+     "battery",
+     73
+    ],
+    [
+     "tape",
+     92
+    ],
+    [
+     "battery",
+     128
+    ],
+    [
+     "radio",
+     137
+    ],
+    [
+     "gate",
+     166
+    ],
+    [
+     "gate",
+     185
+    ],
+    [
+     "lab",
+     215
+    ],
+    [
+     "isolation",
+     270
+    ],
+    [
+     "west",
+     330
+    ],
+    [
+     "east",
+     375
+    ],
+    [
+     "bed",
+     409
+    ],
+    [
+     "receiver",
+     470
+    ],
+    [
+     "lift",
+     491
+    ]
+   ],
+   "modeTime": {
+    "vent": 71,
+    "emerge": 6,
+    "roam": 236,
+    "investigate": 30,
+    "search": 39,
+    "leave": 9,
+    "chase": 19
+   },
+   "heat": 0.06,
+   "stuckAt": [
+    [
+     "radio:-34.09:-39",
+     25.2,
+     -40.9,
+     "roam"
+    ],
+    [
+     "battery:-24:-46.04",
+     -20,
+     -41.6,
+     "roam"
+    ],
+    [
+     "battery:-24:-46.04",
+     -20,
+     -41.6,
+     "roam"
+    ],
+    [
+     "receiver:0:-76.2",
+     2.6,
+     -26.8,
+     "roam"
+    ]
+   ],
+   "why": [
+    "investigateLW25lamp",
+    "investigate-C2",
+    "investigateLS19",
+    "search-S26"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 853,
+   "deaths": 13,
+   "deathsAt": {
+    "fuse": 9,
+    "power": 1,
+    "tape": 1,
+    "radio": 1,
+    "lab": 1
+   },
+   "deathsIn": {
+    "chase": 13
+   },
+   "chases": 16,
+   "chaseTime": 65,
+   "sightings": 11,
+   "closest": 0,
+   "stuck": 4,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 294,
+   "darkBattery": 12,
+   "batteries": 2,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     113
+    ],
+    [
+     "fuse",
+     327
+    ],
+    [
+     "battery",
+     350
+    ],
+    [
+     "power",
+     364
+    ],
+    [
+     "tape",
+     421
+    ],
+    [
+     "tape",
+     475
+    ],
+    [
+     "battery",
+     530
+    ],
+    [
+     "radio",
+     537
+    ],
+    [
+     "gate",
+     561
+    ],
+    [
+     "lab",
+     625
+    ],
+    [
+     "isolation",
+     667
+    ],
+    [
+     "west",
+     721
+    ],
+    [
+     "east",
+     767
+    ],
+    [
+     "bed",
+     801
+    ],
+    [
+     "receiver",
+     833
+    ],
+    [
+     "lift",
+     853
+    ]
+   ],
+   "modeTime": {
+    "vent": 306,
+    "emerge": 14,
+    "roam": 298,
+    "chase": 65,
+    "investigate": 38,
+    "search": 46,
+    "leave": 8
+   },
+   "heat": 0.07,
+   "why": [
+    "roam-C2",
+    "roam-C2",
+    "roam-C2",
+    "investigate-C2",
+    "search-C0",
+    "search-C0",
+    "search-C0",
+    "search-C0",
+    "search-C0",
+    "search-C0",
+    "investigate-C9lamp",
+    "investigateLW22"
+   ],
+   "stuckAt": [
+    [
+     "hide9",
+     6,
+     -35.5,
+     "roam"
+    ],
+    [
+     "radio:-34.09:-39",
+     8.3,
+     -38.9,
+     "vent"
+    ],
+    [
+     "east:31.27:-54",
+     3.4,
+     -62.8,
+     "roam"
+    ],
+    [
+     "east:31.27:-54",
+     3.4,
+     -63,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 554,
+   "deaths": 4,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 1,
+    "gate": 1,
+    "west": 1
+   },
+   "deathsIn": {
+    "chase": 4
+   },
+   "chases": 8,
+   "chaseTime": 41,
+   "sightings": 4,
+   "closest": 0.1,
+   "stuck": 0,
+   "hides": 1,
+   "hideTime": 11,
+   "lightTime": 181,
+   "darkBattery": 14,
+   "batteries": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     31
+    ],
+    [
+     "fuse",
+     60
+    ],
+    [
+     "power",
+     88
+    ],
+    [
+     "battery",
+     131
+    ],
+    [
+     "tape",
+     153
+    ],
+    [
+     "tape",
+     205
+    ],
+    [
+     "battery",
+     225
+    ],
+    [
+     "radio",
+     232
+    ],
+    [
+     "gate",
+     267
+    ],
+    [
+     "lab",
+     305
+    ],
+    [
+     "isolation",
+     368
+    ],
+    [
+     "west",
+     423
+    ],
+    [
+     "east",
+     467
+    ],
+    [
+     "bed",
+     501
+    ],
+    [
+     "receiver",
+     534
+    ],
+    [
+     "lift",
+     554
+    ]
+   ],
+   "modeTime": {
+    "vent": 102,
+    "emerge": 7,
+    "roam": 253,
+    "investigate": 44,
+    "chase": 41,
+    "search": 24,
+    "leave": 4
+   },
+   "heat": 0.07,
+   "why": [
+    "investigateLW18",
+    "investigate-C5lamp",
+    "investigate-C9lamp",
+    "investigate-C2",
+    "investigateLW18",
+    "investigate-C2",
+    "investigateLS19",
+    "search-W24lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 793,
+   "deaths": 9,
+   "deathsAt": {
+    "fuse": 1,
+    "tape": 1,
+    "radio": 4,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1
+   },
+   "deathsIn": {
+    "chase": 7,
+    "roam": 2
+   },
+   "chases": 11,
+   "chaseTime": 55,
+   "sightings": 6,
+   "closest": 0.5,
+   "stuck": 8,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 409,
+   "darkBattery": 24,
+   "batteries": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     78
+    ],
+    [
+     "fuse",
+     82
+    ],
+    [
+     "power",
+     109
+    ],
+    [
+     "tape",
+     159
+    ],
+    [
+     "radio",
+     183
+    ],
+    [
+     "tape",
+     231
+    ],
+    [
+     "tape",
+     284
+    ],
+    [
+     "tape",
+     336
+    ],
+    [
+     "radio",
+     388
+    ],
+    [
+     "tape",
+     433
+    ],
+    [
+     "radio",
+     457
+    ],
+    [
+     "gate",
+     494
+    ],
+    [
+     "battery",
+     523
+    ],
+    [
+     "lab",
+     534
+    ],
+    [
+     "battery",
+     586
+    ],
+    [
+     "isolation",
+     594
+    ],
+    [
+     "west",
+     654
+    ],
+    [
+     "east",
+     709
+    ],
+    [
+     "bed",
+     742
+    ],
+    [
+     "receiver",
+     772
+    ],
+    [
+     "lift",
+     793
+    ]
+   ],
+   "modeTime": {
+    "vent": 207,
+    "emerge": 11,
+    "roam": 339,
+    "chase": 55,
+    "investigate": 49,
+    "search": 28,
+    "leave": 4
+   },
+   "heat": 0.08,
+   "why": [
+    "roam-C2",
+    "investigate-C4lamp",
+    "investigate-C9lamp",
+    "investigate-C2",
+    "investigateLW18",
+    "investigate-C2",
+    "investigate-C2",
+    "investigate-C2",
+    "investigateLC22",
+    "investigateLS19",
+    "search-S24"
+   ],
+   "stuckAt": [
+    [
+     "fuse:-12:-49.04",
+     -0.8,
+     -34.5,
+     "roam"
+    ],
+    [
+     "battery:-24:-46.04",
+     -21.9,
+     -44.2,
+     "roam"
+    ],
+    [
+     "battery:-24:-46.04",
+     -21.9,
+     -44.1,
+     "roam"
+    ],
+    [
+     "battery:-24:-46.04",
+     -21.8,
+     -44.2,
+     "roam"
+    ],
+    [
+     "battery:-24:-46.04",
+     -21.9,
+     -44.1,
+     "roam"
+    ],
+    [
+     "radio:-34.09:-39",
+     25.2,
+     -40.8,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": false,
+   "time": 2400,
+   "deaths": 98,
+   "deathsAt": {
+    "power": 98
+   },
+   "deathsIn": {
+    "chase": 98
+   },
+   "chases": 99,
+   "chaseTime": 301,
+   "sightings": 98,
+   "closest": 0.7,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2400,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "fuse",
+     41
+    ],
+    [
+     "fuse",
+     65
+    ],
+    [
+     "fuse",
+     90
+    ],
+    [
+     "fuse",
+     115
+    ],
+    [
+     "fuse",
+     139
+    ],
+    [
+     "fuse",
+     163
+    ],
+    [
+     "fuse",
+     187
+    ],
+    [
+     "fuse",
+     211
+    ],
+    [
+     "fuse",
+     235
+    ],
+    [
+     "fuse",
+     260
+    ],
+    [
+     "fuse",
+     284
+    ],
+    [
+     "fuse",
+     308
+    ],
+    [
+     "fuse",
+     333
+    ],
+    [
+     "fuse",
+     357
+    ],
+    [
+     "fuse",
+     382
+    ],
+    [
+     "fuse",
+     405
+    ],
+    [
+     "fuse",
+     430
+    ],
+    [
+     "fuse",
+     454
+    ],
+    [
+     "fuse",
+     479
+    ],
+    [
+     "fuse",
+     503
+    ],
+    [
+     "fuse",
+     528
+    ],
+    [
+     "fuse",
+     552
+    ],
+    [
+     "fuse",
+     577
+    ],
+    [
+     "fuse",
+     601
+    ],
+    [
+     "fuse",
+     625
+    ],
+    [
+     "fuse",
+     649
+    ],
+    [
+     "fuse",
+     673
+    ],
+    [
+     "fuse",
+     697
+    ],
+    [
+     "fuse",
+     722
+    ],
+    [
+     "fuse",
+     746
+    ],
+    [
+     "fuse",
+     770
+    ],
+    [
+     "fuse",
+     795
+    ],
+    [
+     "fuse",
+     819
+    ],
+    [
+     "fuse",
+     843
+    ],
+    [
+     "fuse",
+     867
+    ],
+    [
+     "fuse",
+     891
+    ],
+    [
+     "fuse",
+     916
+    ],
+    [
+     "fuse",
+     940
+    ],
+    [
+     "fuse",
+     964
+    ],
+    [
+     "fuse",
+     989
+    ],
+    [
+     "fuse",
+     1013
+    ],
+    [
+     "fuse",
+     1038
+    ],
+    [
+     "fuse",
+     1062
+    ],
+    [
+     "fuse",
+     1086
+    ],
+    [
+     "fuse",
+     1111
+    ],
+    [
+     "fuse",
+     1135
+    ],
+    [
+     "fuse",
+     1159
+    ],
+    [
+     "fuse",
+     1183
+    ],
+    [
+     "fuse",
+     1208
+    ],
+    [
+     "fuse",
+     1232
+    ],
+    [
+     "fuse",
+     1257
+    ],
+    [
+     "fuse",
+     1281
+    ],
+    [
+     "fuse",
+     1306
+    ],
+    [
+     "fuse",
+     1331
+    ],
+    [
+     "fuse",
+     1355
+    ],
+    [
+     "fuse",
+     1380
+    ],
+    [
+     "fuse",
+     1404
+    ],
+    [
+     "fuse",
+     1429
+    ],
+    [
+     "fuse",
+     1453
+    ],
+    [
+     "fuse",
+     1478
+    ],
+    [
+     "fuse",
+     1502
+    ],
+    [
+     "fuse",
+     1526
+    ],
+    [
+     "fuse",
+     1550
+    ],
+    [
+     "fuse",
+     1574
+    ],
+    [
+     "fuse",
+     1598
+    ],
+    [
+     "fuse",
+     1623
+    ],
+    [
+     "fuse",
+     1647
+    ],
+    [
+     "fuse",
+     1672
+    ],
+    [
+     "fuse",
+     1696
+    ],
+    [
+     "fuse",
+     1721
+    ],
+    [
+     "fuse",
+     1746
+    ],
+    [
+     "fuse",
+     1770
+    ],
+    [
+     "fuse",
+     1795
+    ],
+    [
+     "fuse",
+     1819
+    ],
+    [
+     "fuse",
+     1844
+    ],
+    [
+     "fuse",
+     1868
+    ],
+    [
+     "fuse",
+     1893
+    ],
+    [
+     "fuse",
+     1917
+    ],
+    [
+     "fuse",
+     1942
+    ],
+    [
+     "fuse",
+     1966
+    ],
+    [
+     "fuse",
+     1991
+    ],
+    [
+     "fuse",
+     2015
+    ],
+    [
+     "fuse",
+     2039
+    ],
+    [
+     "fuse",
+     2063
+    ],
+    [
+     "fuse",
+     2087
+    ],
+    [
+     "fuse",
+     2111
+    ],
+    [
+     "fuse",
+     2135
+    ],
+    [
+     "fuse",
+     2159
+    ],
+    [
+     "fuse",
+     2183
+    ],
+    [
+     "fuse",
+     2207
+    ],
+    [
+     "fuse",
+     2231
+    ],
+    [
+     "fuse",
+     2255
+    ],
+    [
+     "fuse",
+     2279
+    ],
+    [
+     "fuse",
+     2303
+    ],
+    [
+     "fuse",
+     2328
+    ],
+    [
+     "fuse",
+     2352
+    ],
+    [
+     "fuse",
+     2376
+    ]
+   ],
+   "modeTime": {
+    "vent": 1655,
+    "emerge": 112,
+    "roam": 231,
+    "investigate": 101,
+    "chase": 301,
+    "search": 0
+   },
+   "heat": 0.73,
+   "why": [
+    "investigateLS18",
+    "investigateLW6",
+    "investigateLS17",
+    "investigateLS20",
+    "investigateLS20",
+    "investigateLS14",
+    "investigateLS21",
+    "investigateLS12",
+    "investigateLS12",
+    "investigateLS15",
+    "investigateLS22",
+    "investigateLS16"
+   ],
+   "flags": [
+    "card"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 529,
+   "deaths": 2,
+   "deathsAt": {
+    "tape": 1,
+    "isolation": 1
+   },
+   "deathsIn": {
+    "chase": 2
+   },
+   "chases": 4,
+   "chaseTime": 26,
+   "sightings": 3,
+   "closest": 0.9,
+   "stuck": 1,
+   "hides": 1,
+   "hideTime": 55,
+   "lightTime": 214,
+   "darkBattery": 12,
+   "batteries": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     13
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "power",
+     45
+    ],
+    [
+     "battery",
+     92
+    ],
+    [
+     "tape",
+     109
+    ],
+    [
+     "radio",
+     139
+    ],
+    [
+     "gate",
+     184
+    ],
+    [
+     "lab",
+     220
+    ],
+    [
+     "battery",
+     274
+    ],
+    [
+     "isolation",
+     282
+    ],
+    [
+     "west",
+     339
+    ],
+    [
+     "east",
+     377
+    ],
+    [
+     "bed",
+     411
+    ],
+    [
+     "receiver",
+     508
+    ],
+    [
+     "lift",
+     528
+    ]
+   ],
+   "modeTime": {
+    "vent": 97,
+    "emerge": 8,
+    "roam": 264,
+    "investigate": 23,
+    "chase": 26,
+    "leave": 8,
+    "search": 31
+   },
+   "heat": 0.08,
+   "why": [
+    "investigate-C2",
+    "investigate-C5lamp",
+    "investigateLS19",
+    "search-S23lamp"
+   ],
+   "stuckAt": [
+    [
+     "west:-34.27:-54",
+     26.4,
+     -71.1,
+     "investigate"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 653,
+   "deaths": 10,
+   "deathsAt": {
+    "fuse": 6,
+    "tape": 1,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1
+   },
+   "deathsIn": {
+    "chase": 9,
+    "investigate": 1
+   },
+   "chases": 11,
+   "chaseTime": 35,
+   "sightings": 9,
+   "closest": 0,
+   "stuck": 2,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 222,
+   "darkBattery": 12,
+   "batteries": 2,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     172
+    ],
+    [
+     "power",
+     200
+    ],
+    [
+     "tape",
+     262
+    ],
+    [
+     "battery",
+     299
+    ],
+    [
+     "radio",
+     307
+    ],
+    [
+     "gate",
+     337
+    ],
+    [
+     "gate",
+     360
+    ],
+    [
+     "battery",
+     389
+    ],
+    [
+     "lab",
+     400
+    ],
+    [
+     "isolation",
+     457
+    ],
+    [
+     "west",
+     511
+    ],
+    [
+     "east",
+     568
+    ],
+    [
+     "bed",
+     601
+    ],
+    [
+     "receiver",
+     632
+    ],
+    [
+     "lift",
+     653
+    ]
+   ],
+   "modeTime": {
+    "vent": 230,
+    "emerge": 9,
+    "roam": 222,
+    "chase": 35,
+    "search": 7,
+    "investigate": 55,
+    "leave": 5
+   },
+   "heat": 0.05,
+   "why": [
+    "roam-C2",
+    "roam-C2",
+    "search-C0",
+    "search-C0",
+    "roam-C2",
+    "search-C0",
+    "investigate-C2",
+    "investigate-C2",
+    "investigate-C2",
+    "investigateLS19",
+    "search-S25"
+   ],
+   "stuckAt": [
+    [
+     "battery:-22.04:-42",
+     -20,
+     -41.6,
+     "roam"
+    ],
+    [
+     "east:31.27:-54",
+     -14,
+     -63.5,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 458,
+   "deaths": 2,
+   "deathsAt": {
+    "tape": 1,
+    "gate": 1
+   },
+   "deathsIn": {
+    "chase": 2
+   },
+   "chases": 4,
+   "chaseTime": 27,
+   "sightings": 1,
+   "closest": 0.1,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 211,
+   "darkBattery": 12,
+   "batteries": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     19
+    ],
+    [
+     "battery",
+     32
+    ],
+    [
+     "power",
+     45
+    ],
+    [
+     "tape",
+     105
+    ],
+    [
+     "battery",
+     139
+    ],
+    [
+     "radio",
+     146
+    ],
+    [
+     "gate",
+     190
+    ],
+    [
+     "battery",
+     215
+    ],
+    [
+     "lab",
+     226
+    ],
+    [
+     "isolation",
+     280
+    ],
+    [
+     "west",
+     327
+    ],
+    [
+     "east",
+     372
+    ],
+    [
+     "bed",
+     406
+    ],
+    [
+     "receiver",
+     438
+    ],
+    [
+     "lift",
+     458
+    ]
+   ],
+   "modeTime": {
+    "vent": 83,
+    "emerge": 5,
+    "roam": 182,
+    "investigate": 34,
+    "chase": 27,
+    "search": 38,
+    "leave": 3
+   },
+   "heat": 0.12,
+   "why": [
+    "investigate-C6lamp",
+    "investigate-C8lamp",
+    "investigateLS19",
+    "search-S24"
+   ],
+   "stuckAt": [
+    [
+     "battery:-24:-46.04",
+     -20,
+     -41.6,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 682,
+   "deaths": 7,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 2,
+    "gate": 1,
+    "isolation": 2,
+    "west": 1
+   },
+   "deathsIn": {
+    "chase": 5,
+    "roam": 2
+   },
+   "chases": 8,
+   "chaseTime": 46,
+   "sightings": 5,
+   "closest": 0.1,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 337,
+   "darkBattery": 12,
+   "batteries": 7,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     13
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "power",
+     45
+    ],
+    [
+     "battery",
+     81
+    ],
+    [
+     "tape",
+     105
+    ],
+    [
+     "battery",
+     125
+    ],
+    [
+     "radio",
+     133
+    ],
+    [
+     "battery",
+     159
+    ],
+    [
+     "tape",
+     181
+    ],
+    [
+     "tape",
+     236
+    ],
+    [
+     "battery",
+     260
+    ],
+    [
+     "radio",
+     267
+    ],
+    [
+     "gate",
+     314
+    ],
+    [
+     "battery",
+     342
+    ],
+    [
+     "lab",
+     353
+    ],
+    [
+     "battery",
+     414
+    ],
+    [
+     "isolation",
+     419
+    ],
+    [
+     "isolation",
+     470
+    ],
+    [
+     "west",
+     523
+    ],
+    [
+     "east",
+     595
+    ],
+    [
+     "bed",
+     629
+    ],
+    [
+     "receiver",
+     662
+    ],
+    [
+     "lift",
+     682
+    ]
+   ],
+   "modeTime": {
+    "vent": 177,
+    "emerge": 11,
+    "roam": 271,
+    "investigate": 33,
+    "chase": 46,
+    "search": 25,
+    "leave": 11
+   },
+   "heat": 0.09,
+   "why": [
+    "investigate-C2",
+    "investigate-C9lamp",
+    "roam-C2",
+    "investigate-C2",
+    "investigate-C2",
+    "investigateLC22",
+    "investigateLS19",
+    "search-S24"
+   ],
+   "stuckAt": [
+    [
+     "flee-3-75",
+     -24.4,
+     -70,
+     "chase"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "beam",
+   "won": false,
+   "time": 2400,
+   "deaths": 121,
+   "deathsAt": {
+    "power": 121
+   },
+   "deathsIn": {
+    "chase": 120,
+    "roam": 1
+   },
+   "chases": 121,
+   "chaseTime": 204,
+   "sightings": 120,
+   "closest": 0.7,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 2383,
+   "darkBattery": 0,
+   "batteries": 0,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     13
+    ],
+    [
+     "fuse",
+     31
+    ],
+    [
+     "fuse",
+     48
+    ],
+    [
+     "fuse",
+     65
+    ],
+    [
+     "fuse",
+     84
+    ],
+    [
+     "fuse",
+     105
+    ],
+    [
+     "fuse",
+     122
+    ],
+    [
+     "fuse",
+     140
+    ],
+    [
+     "fuse",
+     161
+    ],
+    [
+     "fuse",
+     183
+    ],
+    [
+     "fuse",
+     206
+    ],
+    [
+     "fuse",
+     223
+    ],
+    [
+     "fuse",
+     243
+    ],
+    [
+     "fuse",
+     265
+    ],
+    [
+     "fuse",
+     282
+    ],
+    [
+     "fuse",
+     301
+    ],
+    [
+     "fuse",
+     322
+    ],
+    [
+     "fuse",
+     344
+    ],
+    [
+     "fuse",
+     361
+    ],
+    [
+     "fuse",
+     381
+    ],
+    [
+     "fuse",
+     402
+    ],
+    [
+     "fuse",
+     422
+    ],
+    [
+     "fuse",
+     443
+    ],
+    [
+     "fuse",
+     461
+    ],
+    [
+     "power",
+     479
+    ],
+    [
+     "fuse",
+     506
+    ],
+    [
+     "power",
+     524
+    ],
+    [
+     "fuse",
+     539
+    ],
+    [
+     "fuse",
+     557
+    ],
+    [
+     "fuse",
+     578
+    ],
+    [
+     "fuse",
+     595
+    ],
+    [
+     "fuse",
+     617
+    ],
+    [
+     "fuse",
+     639
+    ],
+    [
+     "fuse",
+     656
+    ],
+    [
+     "fuse",
+     678
+    ],
+    [
+     "fuse",
+     699
+    ],
+    [
+     "fuse",
+     721
+    ],
+    [
+     "fuse",
+     742
+    ],
+    [
+     "fuse",
+     758
+    ],
+    [
+     "fuse",
+     776
+    ],
+    [
+     "fuse",
+     797
+    ],
+    [
+     "fuse",
+     817
+    ],
+    [
+     "fuse",
+     834
+    ],
+    [
+     "fuse",
+     852
+    ],
+    [
+     "fuse",
+     870
+    ],
+    [
+     "fuse",
+     889
+    ],
+    [
+     "fuse",
+     906
+    ],
+    [
+     "fuse",
+     923
+    ],
+    [
+     "fuse",
+     944
+    ],
+    [
+     "fuse",
+     963
+    ],
+    [
+     "fuse",
+     983
+    ],
+    [
+     "fuse",
+     1004
+    ],
+    [
+     "fuse",
+     1024
+    ],
+    [
+     "fuse",
+     1042
+    ],
+    [
+     "fuse",
+     1059
+    ],
+    [
+     "fuse",
+     1077
+    ],
+    [
+     "fuse",
+     1095
+    ],
+    [
+     "fuse",
+     1114
+    ],
+    [
+     "fuse",
+     1132
+    ],
+    [
+     "fuse",
+     1151
+    ],
+    [
+     "fuse",
+     1168
+    ],
+    [
+     "fuse",
+     1186
+    ],
+    [
+     "fuse",
+     1206
+    ],
+    [
+     "fuse",
+     1225
+    ],
+    [
+     "fuse",
+     1243
+    ],
+    [
+     "fuse",
+     1264
+    ],
+    [
+     "fuse",
+     1281
+    ],
+    [
+     "fuse",
+     1300
+    ],
+    [
+     "fuse",
+     1318
+    ],
+    [
+     "fuse",
+     1335
+    ],
+    [
+     "fuse",
+     1355
+    ],
+    [
+     "fuse",
+     1376
+    ],
+    [
+     "fuse",
+     1394
+    ],
+    [
+     "fuse",
+     1412
+    ],
+    [
+     "fuse",
+     1432
+    ],
+    [
+     "fuse",
+     1450
+    ],
+    [
+     "fuse",
+     1471
+    ],
+    [
+     "fuse",
+     1488
+    ],
+    [
+     "fuse",
+     1506
+    ],
+    [
+     "fuse",
+     1524
+    ],
+    [
+     "fuse",
+     1542
+    ],
+    [
+     "fuse",
+     1561
+    ],
+    [
+     "fuse",
+     1582
+    ],
+    [
+     "fuse",
+     1605
+    ],
+    [
+     "fuse",
+     1625
+    ],
+    [
+     "fuse",
+     1646
+    ],
+    [
+     "fuse",
+     1665
+    ],
+    [
+     "fuse",
+     1686
+    ],
+    [
+     "fuse",
+     1707
+    ],
+    [
+     "fuse",
+     1727
+    ],
+    [
+     "fuse",
+     1747
+    ],
+    [
+     "fuse",
+     1765
+    ],
+    [
+     "fuse",
+     1784
+    ],
+    [
+     "fuse",
+     1806
+    ],
+    [
+     "fuse",
+     1825
+    ],
+    [
+     "fuse",
+     1847
+    ],
+    [
+     "fuse",
+     1867
+    ],
+    [
+     "fuse",
+     1885
+    ],
+    [
+     "fuse",
+     1904
+    ],
+    [
+     "fuse",
+     1923
+    ],
+    [
+     "fuse",
+     1944
+    ],
+    [
+     "fuse",
+     1961
+    ],
+    [
+     "fuse",
+     1979
+    ],
+    [
+     "fuse",
+     1996
+    ],
+    [
+     "fuse",
+     2015
+    ],
+    [
+     "fuse",
+     2044
+    ],
+    [
+     "fuse",
+     2064
+    ],
+    [
+     "fuse",
+     2083
+    ],
+    [
+     "fuse",
+     2112
+    ],
+    [
+     "fuse",
+     2130
+    ],
+    [
+     "fuse",
+     2148
+    ],
+    [
+     "fuse",
+     2168
+    ],
+    [
+     "fuse",
+     2188
+    ],
+    [
+     "fuse",
+     2209
+    ],
+    [
+     "fuse",
+     2228
+    ],
+    [
+     "fuse",
+     2246
+    ],
+    [
+     "fuse",
+     2268
+    ],
+    [
+     "fuse",
+     2289
+    ],
+    [
+     "fuse",
+     2306
+    ],
+    [
+     "fuse",
+     2328
+    ],
+    [
+     "fuse",
+     2349
+    ],
+    [
+     "fuse",
+     2369
+    ],
+    [
+     "fuse",
+     2391
+    ]
+   ],
+   "modeTime": {
+    "vent": 2034,
+    "emerge": 11,
+    "investigate": 122,
+    "chase": 204,
+    "roam": 11,
+    "search": 0
+   },
+   "heat": 0.65,
+   "why": [
+    "investigateLW6",
+    "investigateLW3",
+    "investigateLW5",
+    "investigateLW4",
+    "investigateLW7",
+    "investigateLW5",
+    "investigateLW5",
+    "investigateLW8",
+    "investigateLW9",
+    "investigateLW10",
+    "investigateLW4",
+    "investigateLW6"
+   ],
+   "flags": [
+    "card"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 957,
+   "deaths": 14,
+   "deathsAt": {
+    "fuse": 5,
+    "power": 1,
+    "tape": 1,
+    "radio": 3,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "east": 1
+   },
+   "deathsIn": {
+    "chase": 13,
+    "vent": 1
+   },
+   "chases": 17,
+   "chaseTime": 62,
+   "sightings": 21,
+   "closest": 0,
+   "stuck": 9,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 319,
+   "darkBattery": 12,
+   "batteries": 4,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     154
+    ],
+    [
+     "fuse",
+     156
+    ],
+    [
+     "fuse",
+     247
+    ],
+    [
+     "battery",
+     271
+    ],
+    [
+     "power",
+     285
+    ],
+    [
+     "tape",
+     341
+    ],
+    [
+     "tape",
+     387
+    ],
+    [
+     "tape",
+     463
+    ],
+    [
+     "tape",
+     531
+    ],
+    [
+     "radio",
+     556
+    ],
+    [
+     "gate",
+     587
+    ],
+    [
+     "battery",
+     613
+    ],
+    [
+     "lab",
+     624
+    ],
+    [
+     "battery",
+     657
+    ],
+    [
+     "isolation",
+     665
+    ],
+    [
+     "isolation",
+     710
+    ],
+    [
+     "west",
+     768
+    ],
+    [
+     "east",
+     830
+    ],
+    [
+     "bed",
+     898
+    ],
+    [
+     "receiver",
+     936
+    ],
+    [
+     "lift",
+     957
+    ]
+   ],
+   "modeTime": {
+    "vent": 305,
+    "emerge": 13,
+    "investigate": 44,
+    "search": 81,
+    "chase": 62,
+    "roam": 355,
+    "leave": 6
+   },
+   "heat": 0.06,
+   "why": [
+    "search-C0",
+    "search-C0",
+    "investigate-C2",
+    "search-C0",
+    "investigate-C2",
+    "search-C0",
+    "investigate-C5lamp",
+    "investigateLW18",
+    "investigateLW18",
+    "investigate-C8lamp",
+    "investigateLW18",
+    "investigate-C9lamp"
+   ],
+   "stuckAt": [
+    [
+     "fuse:15:-52.04",
+     3.6,
+     -32.3,
+     "roam"
+    ],
+    [
+     "fuse:15:-52.04",
+     6,
+     -35.5,
+     "roam"
+    ],
+    [
+     "fuse:15:-52.04",
+     6.4,
+     -36.8,
+     "roam"
+    ],
+    [
+     "fuse:15:-52.04",
+     6.3,
+     -37.1,
+     "roam"
+    ],
+    [
+     "radio:-34.09:-39",
+     15.1,
+     -39.4,
+     "roam"
+    ],
+    [
+     "east:31.27:-54",
+     -21,
+     -62.5,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 590,
+   "deaths": 4,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 2,
+    "gate": 1
+   },
+   "deathsIn": {
+    "chase": 3,
+    "investigate": 1
+   },
+   "chases": 7,
+   "chaseTime": 36,
+   "sightings": 6,
+   "closest": 0.5,
+   "stuck": 3,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 293,
+   "darkBattery": 12,
+   "batteries": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     46
+    ],
+    [
+     "battery",
+     56
+    ],
+    [
+     "power",
+     77
+    ],
+    [
+     "tape",
+     136
+    ],
+    [
+     "tape",
+     187
+    ],
+    [
+     "tape",
+     237
+    ],
+    [
+     "battery",
+     267
+    ],
+    [
+     "radio",
+     275
+    ],
+    [
+     "gate",
+     301
+    ],
+    [
+     "gate",
+     323
+    ],
+    [
+     "battery",
+     346
+    ],
+    [
+     "lab",
+     357
+    ],
+    [
+     "isolation",
+     419
+    ],
+    [
+     "west",
+     469
+    ],
+    [
+     "east",
+     506
+    ],
+    [
+     "bed",
+     539
+    ],
+    [
+     "receiver",
+     569
+    ],
+    [
+     "lift",
+     590
+    ]
+   ],
+   "modeTime": {
+    "vent": 110,
+    "emerge": 6,
+    "roam": 265,
+    "investigate": 56,
+    "chase": 36,
+    "search": 39,
+    "leave": 6
+   },
+   "heat": 0.1,
+   "stuckAt": [
+    [
+     "fuse:9:-46.04",
+     6.3,
+     -35.7,
+     "roam"
+    ],
+    [
+     "flee18-57",
+     4.9,
+     -39.4,
+     "chase"
+    ],
+    [
+     "battery:-22.04:-42",
+     -20,
+     -41.6,
+     "roam"
+    ]
+   ],
+   "why": [
+    "investigate-C2",
+    "investigate-C2",
+    "investigate-C2",
+    "investigateLW18",
+    "investigateLW19",
+    "investigateLS19",
+    "search-S25"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 754,
+   "deaths": 9,
+   "deathsAt": {
+    "fuse": 1,
+    "tape": 1,
+    "radio": 4,
+    "gate": 1,
+    "isolation": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 9
+   },
+   "chases": 12,
+   "chaseTime": 57,
+   "sightings": 8,
+   "closest": 0,
+   "stuck": 4,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 307,
+   "darkBattery": 12,
+   "batteries": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     56
+    ],
+    [
+     "fuse",
+     68
+    ],
+    [
+     "power",
+     98
+    ],
+    [
+     "battery",
+     135
+    ],
+    [
+     "tape",
+     157
+    ],
+    [
+     "tape",
+     215
+    ],
+    [
+     "tape",
+     268
+    ],
+    [
+     "tape",
+     324
+    ],
+    [
+     "tape",
+     374
+    ],
+    [
+     "battery",
+     404
+    ],
+    [
+     "radio",
+     414
+    ],
+    [
+     "gate",
+     445
+    ],
+    [
+     "lab",
+     476
+    ],
+    [
+     "isolation",
+     535
+    ],
+    [
+     "west",
+     591
+    ],
+    [
+     "east",
+     636
+    ],
+    [
+     "bed",
+     670
+    ],
+    [
+     "receiver",
+     734
+    ],
+    [
+     "lift",
+     754
+    ]
+   ],
+   "modeTime": {
+    "vent": 215,
+    "emerge": 13,
+    "roam": 315,
+    "chase": 57,
+    "investigate": 39,
+    "search": 33,
+    "leave": 8
+   },
+   "heat": 0.06,
+   "why": [
+    "roam-C2",
+    "investigate-C6lamp",
+    "investigate-C10lamp",
+    "investigate-C9lamp",
+    "investigateLW18",
+    "search-C2",
+    "investigate-C2",
+    "search-C0lamp",
+    "investigate-C2",
+    "investigate-C9lamp",
+    "investigateLS19",
+    "search-S24"
+   ],
+   "stuckAt": [
+    [
+     "fuse:-12:-49.04",
+     2.3,
+     -32.2,
+     "roam"
+    ],
+    [
+     "radio:-34.09:-39",
+     25.4,
+     -40.9,
+     "roam"
+    ],
+    [
+     "radio:-34.09:-39",
+     25.4,
+     -40.9,
+     "roam"
+    ],
+    [
+     "creep-32.2-41.2",
+     -28,
+     -62.5,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 583,
+   "deaths": 4,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 1,
+    "lab": 1,
+    "bed": 1
+   },
+   "deathsIn": {
+    "chase": 4
+   },
+   "chases": 7,
+   "chaseTime": 33,
+   "sightings": 4,
+   "closest": 0.3,
+   "stuck": 1,
+   "hides": 1,
+   "hideTime": 11,
+   "lightTime": 208,
+   "darkBattery": 12,
+   "batteries": 4,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     37
+    ],
+    [
+     "fuse",
+     39
+    ],
+    [
+     "power",
+     72
+    ],
+    [
+     "battery",
+     121
+    ],
+    [
+     "tape",
+     137
+    ],
+    [
+     "tape",
+     185
+    ],
+    [
+     "radio",
+     240
+    ],
+    [
+     "gate",
+     267
+    ],
+    [
+     "battery",
+     319
+    ],
+    [
+     "lab",
+     360
+    ],
+    [
+     "battery",
+     389
+    ],
+    [
+     "isolation",
+     397
+    ],
+    [
+     "west",
+     448
+    ],
+    [
+     "east",
+     485
+    ],
+    [
+     "bed",
+     533
+    ],
+    [
+     "receiver",
+     563
+    ],
+    [
+     "lift",
+     583
+    ]
+   ],
+   "modeTime": {
+    "vent": 132,
+    "emerge": 8,
+    "roam": 266,
+    "investigate": 22,
+    "chase": 33,
+    "search": 51,
+    "leave": 0
+   },
+   "heat": 0.06,
+   "why": [
+    "investigate-C2",
+    "investigate-C2",
+    "investigateLW18",
+    "investigate-C2lamp",
+    "search-C0",
+    "investigateLS19",
+    "search-S24"
+   ],
+   "stuckAt": [
+    [
+     "radio:-34.09:-39",
+     18.7,
+     -39.6,
+     "search"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 489,
+   "deaths": 4,
+   "deathsAt": {
+    "tape": 1,
+    "west": 1,
+    "east": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 4
+   },
+   "chases": 7,
+   "chaseTime": 30,
+   "sightings": 5,
+   "closest": 0.4,
+   "stuck": 4,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 101,
+   "darkBattery": 14,
+   "batteries": 1,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     17
+    ],
+    [
+     "power",
+     31
+    ],
+    [
+     "tape",
+     92
+    ],
+    [
+     "battery",
+     114
+    ],
+    [
+     "radio",
+     121
+    ],
+    [
+     "gate",
+     184
+    ],
+    [
+     "lab",
+     219
+    ],
+    [
+     "isolation",
+     256
+    ],
+    [
+     "west",
+     316
+    ],
+    [
+     "east",
+     373
+    ],
+    [
+     "bed",
+     428
+    ],
+    [
+     "receiver",
+     469
+    ],
+    [
+     "lift",
+     489
+    ]
+   ],
+   "modeTime": {
+    "vent": 123,
+    "emerge": 9,
+    "roam": 197,
+    "investigate": 31,
+    "chase": 30,
+    "search": 22,
+    "leave": 5
+   },
+   "heat": 0.06,
+   "why": [
+    "investigate-C2",
+    "investigateLW19lamp",
+    "investigate-C2",
+    "investigate-C2",
+    "investigate-C8lamp",
+    "investigateLS19",
+    "search-W25lamp"
+   ],
+   "stuckAt": [
+    [
+     "gate:0:-46.5",
+     -14.3,
+     -39.4,
+     "roam"
+    ],
+    [
+     "east:31.27:-54",
+     -25.8,
+     -62.2,
+     "roam"
+    ],
+    [
+     "bed:-3.68:-1.2",
+     12.4,
+     -39.2,
+     "roam"
+    ],
+    [
+     "bed:-3.68:-1.2",
+     11.8,
+     -38.5,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 508,
+   "deaths": 4,
+   "deathsAt": {
+    "tape": 1,
+    "gate": 1,
+    "west": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 4
+   },
+   "chases": 7,
+   "chaseTime": 42,
+   "sightings": 3,
+   "closest": 0.7,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 287,
+   "darkBattery": 12,
+   "batteries": 4,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     21
+    ],
+    [
+     "battery",
+     39
+    ],
+    [
+     "power",
+     52
+    ],
+    [
+     "battery",
+     103
+    ],
+    [
+     "tape",
+     119
+    ],
+    [
+     "radio",
+     144
+    ],
+    [
+     "gate",
+     190
+    ],
+    [
+     "battery",
+     215
+    ],
+    [
+     "lab",
+     227
+    ],
+    [
+     "battery",
+     260
+    ],
+    [
+     "isolation",
+     268
+    ],
+    [
+     "west",
+     329
+    ],
+    [
+     "east",
+     394
+    ],
+    [
+     "bed",
+     429
+    ],
+    [
+     "receiver",
+     487
+    ],
+    [
+     "lift",
+     508
+    ]
+   ],
+   "modeTime": {
+    "vent": 112,
+    "emerge": 6,
+    "roam": 188,
+    "investigate": 35,
+    "chase": 42,
+    "search": 38,
+    "leave": 5
+   },
+   "heat": 0.13,
+   "why": [
+    "investigate-C2",
+    "investigate-C2",
+    "investigate-C2",
+    "investigateLC25",
+    "investigate-C10lamp",
+    "investigateLS19",
+    "search-S24"
+   ],
+   "stuckAt": [
+    [
+     "radio:-34.09:-39",
+     25.2,
+     -40.8,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 870,
+   "deaths": 10,
+   "deathsAt": {
+    "tape": 1,
+    "radio": 7,
+    "gate": 1,
+    "isolation": 1
+   },
+   "deathsIn": {
+    "chase": 9,
+    "investigate": 1
+   },
+   "chases": 12,
+   "chaseTime": 68,
+   "sightings": 10,
+   "closest": 0.2,
+   "stuck": 1,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 388,
+   "darkBattery": 12,
+   "batteries": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     37
+    ],
+    [
+     "fuse",
+     39
+    ],
+    [
+     "power",
+     71
+    ],
+    [
+     "battery",
+     105
+    ],
+    [
+     "tape",
+     127
+    ],
+    [
+     "tape",
+     176
+    ],
+    [
+     "tape",
+     225
+    ],
+    [
+     "tape",
+     271
+    ],
+    [
+     "tape",
+     316
+    ],
+    [
+     "tape",
+     366
+    ],
+    [
+     "tape",
+     415
+    ],
+    [
+     "tape",
+     465
+    ],
+    [
+     "battery",
+     520
+    ],
+    [
+     "radio",
+     527
+    ],
+    [
+     "gate",
+     554
+    ],
+    [
+     "gate",
+     578
+    ],
+    [
+     "lab",
+     617
+    ],
+    [
+     "isolation",
+     678
+    ],
+    [
+     "west",
+     737
+    ],
+    [
+     "east",
+     775
+    ],
+    [
+     "bed",
+     812
+    ],
+    [
+     "receiver",
+     850
+    ],
+    [
+     "lift",
+     870
+    ]
+   ],
+   "modeTime": {
+    "vent": 235,
+    "emerge": 14,
+    "roam": 368,
+    "investigate": 70,
+    "chase": 68,
+    "search": 26,
+    "leave": 4
+   },
+   "heat": 0.07,
+   "why": [
+    "investigate-C4lamp",
+    "investigate-C2",
+    "investigate-C2",
+    "investigateLW18",
+    "investigateLW18",
+    "investigate-C2",
+    "investigate-C2",
+    "investigate-C9lamp",
+    "investigateLW18",
+    "investigate-C2",
+    "investigateLS19",
+    "search-S24"
+   ],
+   "stuckAt": [
+    [
+     "battery:-22.04:-42",
+     -19.9,
+     -41.6,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 504,
+   "deaths": 5,
+   "deathsAt": {
+    "tape": 1,
+    "gate": 1,
+    "isolation": 1,
+    "west": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 5
+   },
+   "chases": 9,
+   "chaseTime": 49,
+   "sightings": 5,
+   "closest": 0.1,
+   "stuck": 3,
+   "hides": 1,
+   "hideTime": 10,
+   "lightTime": 214,
+   "darkBattery": 12,
+   "batteries": 3,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     15
+    ],
+    [
+     "fuse",
+     27
+    ],
+    [
+     "power",
+     34
+    ],
+    [
+     "battery",
+     96
+    ],
+    [
+     "tape",
+     112
+    ],
+    [
+     "radio",
+     140
+    ],
+    [
+     "gate",
+     183
+    ],
+    [
+     "battery",
+     213
+    ],
+    [
+     "lab",
+     224
+    ],
+    [
+     "isolation",
+     285
+    ],
+    [
+     "west",
+     334
+    ],
+    [
+     "east",
+     403
+    ],
+    [
+     "bed",
+     437
+    ],
+    [
+     "receiver",
+     484
+    ],
+    [
+     "lift",
+     504
+    ]
+   ],
+   "modeTime": {
+    "vent": 131,
+    "emerge": 7,
+    "roam": 148,
+    "investigate": 51,
+    "chase": 49,
+    "search": 26,
+    "leave": 10
+   },
+   "heat": 0.11,
+   "why": [
+    "investigate-C9lamp",
+    "investigate-C9lamp",
+    "investigate-C2",
+    "investigate-C2",
+    "investigate-C2",
+    "investigateLW25",
+    "investigate-C9lamp",
+    "investigateLS19",
+    "search-S24"
+   ],
+   "stuckAt": [
+    [
+     "creep-32.2-41.2",
+     -30.9,
+     -62.7,
+     "roam"
+    ],
+    [
+     "east:31.27:-54",
+     -30.7,
+     -62.5,
+     "roam"
+    ],
+    [
+     "creep-33.85-45",
+     -21.1,
+     -62.9,
+     "leave"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 441,
+   "deaths": 3,
+   "deathsAt": {
+    "tape": 1,
+    "isolation": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 3
+   },
+   "chases": 5,
+   "chaseTime": 25,
+   "sightings": 5,
+   "closest": 0.1,
+   "stuck": 0,
+   "hides": 0,
+   "hideTime": 0,
+   "lightTime": 147,
+   "darkBattery": 15,
+   "batteries": 2,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     13
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "power",
+     45
+    ],
+    [
+     "battery",
+     96
+    ],
+    [
+     "tape",
+     112
+    ],
+    [
+     "radio",
+     137
+    ],
+    [
+     "gate",
+     161
+    ],
+    [
+     "lab",
+     194
+    ],
+    [
+     "isolation",
+     244
+    ],
+    [
+     "west",
+     306
+    ],
+    [
+     "east",
+     342
+    ],
+    [
+     "bed",
+     376
+    ],
+    [
+     "receiver",
+     421
+    ],
+    [
+     "lift",
+     441
+    ]
+   ],
+   "modeTime": {
+    "vent": 96,
+    "emerge": 7,
+    "roam": 187,
+    "investigate": 25,
+    "chase": 25,
+    "search": 27,
+    "leave": 5
+   },
+   "heat": 0.09,
+   "why": [
+    "investigate-C2",
+    "investigate-C9lamp",
+    "investigate-C9lamp",
+    "investigateLS19",
+    "investigate-W25lamp"
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 770,
+   "deaths": 11,
+   "deathsAt": {
+    "fuse": 6,
+    "tape": 1,
+    "radio": 1,
+    "lab": 1,
+    "east": 1,
+    "bed": 1
+   },
+   "deathsIn": {
+    "chase": 9,
+    "roam": 1,
+    "locker": 1
+   },
+   "chases": 11,
+   "chaseTime": 50,
+   "sightings": 5,
+   "closest": 0,
+   "stuck": 6,
+   "hides": 1,
+   "hideTime": 3,
+   "lightTime": 370,
+   "darkBattery": 0,
+   "batteries": 5,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     213
+    ],
+    [
+     "battery",
+     224
+    ],
+    [
+     "power",
+     244
+    ],
+    [
+     "tape",
+     299
+    ],
+    [
+     "battery",
+     325
+    ],
+    [
+     "radio",
+     332
+    ],
+    [
+     "tape",
+     383
+    ],
+    [
+     "radio",
+     421
+    ],
+    [
+     "gate",
+     450
+    ],
+    [
+     "battery",
+     489
+    ],
+    [
+     "lab",
+     500
+    ],
+    [
+     "battery",
+     545
+    ],
+    [
+     "isolation",
+     553
+    ],
+    [
+     "west",
+     606
+    ],
+    [
+     "east",
+     656
+    ],
+    [
+     "bed",
+     712
+    ],
+    [
+     "battery",
+     738
+    ],
+    [
+     "receiver",
+     750
+    ],
+    [
+     "lift",
+     770
+    ]
+   ],
+   "modeTime": {
+    "vent": 249,
+    "emerge": 12,
+    "roam": 321,
+    "chase": 50,
+    "investigate": 22,
+    "search": 16,
+    "leave": 2,
+    "take": 3
+   },
+   "heat": 0.08,
+   "why": [
+    "roam-C2",
+    "search-C0",
+    "roam-C2",
+    "search-C0",
+    "roam-C3",
+    "search-C0",
+    "investigate-C5lamp",
+    "investigateLW10",
+    "investigateLC25",
+    "investigateLW24",
+    "investigateLS19"
+   ],
+   "stuckAt": [
+    [
+     "fuse:9:-46.04",
+     6.5,
+     -36.7,
+     "roam"
+    ],
+    [
+     "fuse:9:-46.04",
+     5.3,
+     -39.1,
+     "roam"
+    ],
+    [
+     "battery:-22.04:-42",
+     -20,
+     -41.6,
+     "roam"
+    ],
+    [
+     "isolation:28.11:-72",
+     -0.4,
+     -63.5,
+     "roam"
+    ],
+    [
+     "isolation:28.11:-72",
+     1,
+     -64,
+     "roam"
+    ],
+    [
+     "isolation:28.11:-72",
+     1,
+     -64,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 749,
+   "deaths": 7,
+   "deathsAt": {
+    "radio": 4,
+    "gate": 1,
+    "isolation": 1,
+    "receiver": 1
+   },
+   "deathsIn": {
+    "chase": 5,
+    "roam": 2
+   },
+   "chases": 8,
+   "chaseTime": 37,
+   "sightings": 11,
+   "closest": 0.4,
+   "stuck": 2,
+   "hides": 1,
+   "hideTime": 20,
+   "lightTime": 339,
+   "darkBattery": 12,
+   "batteries": 4,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "battery",
+     13
+    ],
+    [
+     "fuse",
+     20
+    ],
+    [
+     "power",
+     45
+    ],
+    [
+     "battery",
+     100
+    ],
+    [
+     "tape",
+     121
+    ],
+    [
+     "tape",
+     172
+    ],
+    [
+     "battery",
+     203
+    ],
+    [
+     "radio",
+     211
+    ],
+    [
+     "tape",
+     258
+    ],
+    [
+     "tape",
+     308
+    ],
+    [
+     "radio",
+     335
+    ],
+    [
+     "tape",
+     382
+    ],
+    [
+     "radio",
+     407
+    ],
+    [
+     "gate",
+     442
+    ],
+    [
+     "lab",
+     475
+    ],
+    [
+     "battery",
+     530
+    ],
+    [
+     "isolation",
+     538
+    ],
+    [
+     "west",
+     598
+    ],
+    [
+     "east",
+     650
+    ],
+    [
+     "bed",
+     684
+    ],
+    [
+     "receiver",
+     728
+    ],
+    [
+     "lift",
+     749
+    ]
+   ],
+   "modeTime": {
+    "vent": 176,
+    "emerge": 11,
+    "roam": 338,
+    "investigate": 57,
+    "chase": 37,
+    "search": 26,
+    "leave": 4
+   },
+   "heat": 0.07,
+   "why": [
+    "investigate-C9lamp",
+    "investigate-C2",
+    "investigate-C2",
+    "investigate-C2",
+    "investigate-C2",
+    "investigate-C9lamp",
+    "investigateLS19",
+    "search-S24"
+   ],
+   "stuckAt": [
+    [
+     "radio:-34.09:-39",
+     6.6,
+     -39.5,
+     "roam"
+    ],
+    [
+     "flee12.85-60.85",
+     7.4,
+     -39.6,
+     "chase"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  },
+  {
+   "style": "careful",
+   "won": true,
+   "time": 575,
+   "deaths": 2,
+   "deathsAt": {
+    "radio": 1,
+    "west": 1
+   },
+   "deathsIn": {
+    "chase": 2
+   },
+   "chases": 5,
+   "chaseTime": 30,
+   "sightings": 4,
+   "closest": 0.5,
+   "stuck": 6,
+   "hides": 1,
+   "hideTime": 15,
+   "lightTime": 147,
+   "darkBattery": 12,
+   "batteries": 2,
+   "progress": [
+    [
+     "card",
+     1
+    ],
+    [
+     "fuse",
+     17
+    ],
+    [
+     "power",
+     31
+    ],
+    [
+     "battery",
+     84
+    ],
+    [
+     "tape",
+     100
+    ],
+    [
+     "tape",
+     175
+    ],
+    [
+     "radio",
+     208
+    ],
+    [
+     "gate",
+     252
+    ],
+    [
+     "battery",
+     275
+    ],
+    [
+     "lab",
+     287
+    ],
+    [
+     "isolation",
+     348
+    ],
+    [
+     "west",
+     413
+    ],
+    [
+     "east",
+     470
+    ],
+    [
+     "bed",
+     504
+    ],
+    [
+     "receiver",
+     554
+    ],
+    [
+     "lift",
+     575
+    ]
+   ],
+   "modeTime": {
+    "vent": 104,
+    "emerge": 9,
+    "roam": 300,
+    "investigate": 19,
+    "chase": 30,
+    "search": 25,
+    "leave": 6
+   },
+   "heat": 0.07,
+   "why": [
+    "investigate-C10lamp",
+    "investigate-C8lamp",
+    "investigate-C2",
+    "investigateLS19",
+    "search-S25"
+   ],
+   "stuckAt": [
+    [
+     "creep27-21",
+     15.7,
+     -39.5,
+     "roam"
+    ],
+    [
+     "isolation:28.11:-72",
+     -23.6,
+     -68.1,
+     "roam"
+    ],
+    [
+     "isolation:28.11:-72",
+     -20.8,
+     -64.2,
+     "roam"
+    ],
+    [
+     "west:-34.27:-54",
+     26.3,
+     -71.1,
+     "investigate"
+    ],
+    [
+     "east:31.27:-54",
+     -33,
+     -57.6,
+     "roam"
+    ],
+    [
+     "creep-30-75",
+     -18.7,
+     -62.7,
+     "roam"
+    ]
+   ],
+   "flags": [
+    "card",
+    "fuse",
+    "power",
+    "tape",
+    "radio",
+    "gate",
+    "lab",
+    "isolation",
+    "west",
+    "east",
+    "bed",
+    "choice"
+   ]
+  }
+ ]
+}

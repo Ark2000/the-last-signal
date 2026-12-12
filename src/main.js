@@ -1,7 +1,8 @@
 import { artwork, icon } from './title.js'
 import { view } from './render.js'
 import { facility, rooms, roomAt } from './facility.js'
-import { Presence, Navigator } from './presence.js'
+import { Presence, Navigator, TUNE } from './presence.js'
+import { regions, center } from './layout.js'
 import { Soundscape } from './audio.js'
 import { puzzle } from './puzzles.js'
 const $ = (id) => document.getElementById(id),
@@ -23,13 +24,14 @@ let mode = 'title',
   last = 0,
   target = null,
   wasLocked = false,
-  grab = false
+  grab = false,
+  live = false
 let timers = {},
   previousRoom,
   fx = {},
   audio = new Soundscape(),
-  saveKey = 'tls-save-4',
-  prefKey = 'tls-options-2'
+  saveKey = 'tls-save-5',
+  prefKey = 'tls-options-3'
 const read = (k) => {
   try {
     return JSON.parse(localStorage.getItem(k))
@@ -54,6 +56,8 @@ const prefs = {
   ...read(prefKey),
 }
 const play = (name, value) => audio.play(name, undefined, undefined, value)
+// Survival economy. The harness overrides these while searching for balance.
+const GAME = { drain: 1 / 140, batteries: 7, refill: 0.5, battery: 0.6 }
 function button(action, text, primary = false) {
   return (
     '<button type="button" data-go="' +
@@ -80,8 +84,10 @@ const panel = (sub, title, body, footer = '', wide = false) =>
   '</div>'
 function show(html, ret = resume, state = 'modal') {
   mode = state
+  live = false
   keys = {}
-  grab = false
+  grab = false,
+  live = false
   back = ret
   wasLocked = false
   if (document.pointerLockElement) document.exitPointerLock()
@@ -213,7 +219,7 @@ function controls() {
         ['Move / look', 'W A S D', 'Mouse'],
         ['Turn / look up & down', '← ↑ ↓ →'],
         ['Sprint / crouch (hold)', 'Shift', 'C or Ctrl'],
-        ['Interact', 'E', 'Left click'],
+        ['Interact / hide in locker', 'E', 'Left click'],
         ['Flashlight', 'F'],
         ['Field log & map', 'Tab', 'M'],
         ['Pause / close', 'Esc', 'P'],
@@ -227,7 +233,7 @@ function controls() {
             '</span></div>',
         )
         .join('') +
-        '<p>Look for amber diamonds. Doors dampen sound. If the Listener sees you, hold the center of your beam on its face or run and break sight.</p><div class="minor">Headphones recommended · Contains flashing lights. Flicker can be reduced in settings.</div>',
+        '<p>Your light carries a long way, and it draws the Listener in. Batteries are scarce. In the dark it hunts by movement and sound: crouch, keep still, close doors behind you. Lockers hide you, unless it watched you climb in.</p><div class="minor">Headphones recommended · Contains flashing lights. Flicker can be reduced in settings.</div>',
       flat('back'),
     ),
     returnTo,
@@ -243,6 +249,7 @@ function resume() {
   if (!playing) return home()
   keys = {}
   mode = 'play'
+  live = false
   back = null
   modal.hidden = true
   modal.innerHTML = ''
@@ -298,10 +305,18 @@ function setup(saved) {
     init()
     playing = true
     menu.hidden = true
-    data = saved ?? { flags: {}, notes: [], sectors: [], elapsed: 0 }
+    data = saved ?? {
+      flags: {},
+      notes: [],
+      sectors: [],
+      elapsed: 0,
+      battery: GAME.battery,
+      taken: [],
+      layout: deal(),
+    }
     p = {
       x: 0,
-      z: 7.63,
+      z: 4.8,
       yaw: 0,
       pitch: -0.065,
       y: 1.6,
@@ -314,7 +329,11 @@ function setup(saved) {
       vz: 0,
       noise: 0,
       ...saved?.pos,
+      hidden: null,
     }
+    $('slats').classList.remove('on')
+    for (const L of world.lockers) L.open = L.swing = L.shut = 0
+    for (const h of world.hatches) h.open = h.swing = 0
     time = 0
     if (TESTING) window.qa.frames = 0
     timers = {}
@@ -339,6 +358,16 @@ function setup(saved) {
     if (saved) ramSave = JSON.stringify(saved)
     else save()
 }
+// Where this run's spare link and batteries ended up. Saved with the game.
+function deal() {
+  const pick = (list, n) =>
+    list
+      .map((v) => [Math.random(), v])
+      .sort((a, b) => a[0] - b[0])
+      .slice(0, n)
+      .map(([, v]) => v)
+  return { fuse: pick(world.fuseSlots, 1)[0], batteries: pick(world.batterySlots, GAME.batteries) }
+}
 function opening(saved) {
   let title = saved ? 'Signal restored' : 'Recovery ward',
     text = saved
@@ -350,7 +379,7 @@ function opening(saved) {
       title,
       '<p>' +
         text +
-        '</p><div class="keys">Move &amp; look <span><kbd>W A S D</kbd><kbd>Mouse</kbd></span></div><div class="keys">Interact &amp; flashlight <span><kbd>E</kbd><kbd>F</kbd></span></div><div class="keys">Field log &amp; map <kbd>Tab</kbd></div><div class="minor" style="margin-top:1em">Flickering lights · Adjust in settings</div>',
+        '</p><div class="keys">Move &amp; look <span><kbd>W A S D</kbd><kbd>Mouse</kbd></span></div><div class="keys">Crouch &amp; sprint <span><kbd>C</kbd><kbd>Shift</kbd></span></div><div class="keys">Interact &amp; flashlight <span><kbd>E</kbd><kbd>F</kbd></span></div><div class="keys">Field log &amp; map <kbd>Tab</kbd></div><p class="minor" style="margin-top:1em">Light draws it in. Batteries are limited. Hide in the dark, or in a locker.</p><div class="minor">Flickering lights · Adjust in settings</div>',
       button('settings', 'Settings') + button('enter', saved ? 'Resume' : 'Open eyes', true),
     ),
     home,
@@ -589,14 +618,14 @@ const documents = {
   memo: [
     'Maintenance slip',
     'Stores 02   /   Bus transfer',
-    'The lift trips whenever the antenna wakes up. I left a spare ceramic link <b>beyond the damaged shutter</b>. Crawl underneath.',
+    'The lift trips whenever the antenna wakes up. We had spare ceramic links in <b>Stores, the canteen, the atrium, staff quarters, the sealed annex and the west concourse</b>. Nobody went back for them.',
     'Run the panel in Power Plant at exactly <b>24 A</b>. Breaker <b>IV</b> arcs into the coolant return. Keep IV open, even if the sum looks right.',
-    'If you hear someone matching your steps in the service passage, stand still. Count how many more they take.',
+    'If you hear something moving in the ceiling ducts, turn your light off and stand still. It comes down where it hears you.',
   ],
   record: [
     'Listening log',
     'Records 04   /   Reel 6',
-    'The tape is in the far north corner, past the desk. Take it across the hall to Radio Relay.',
+    'The tape is on the east wall of this room. Radio Relay is on the far side of the atrium, west.',
     'Set carrier to <b>87.6 MHz</b>. Adjust the phase until the two traces lie on top of each other.',
     'We tried running the tape backward. She started crying before we touched the reel.',
   ],
@@ -612,7 +641,7 @@ const documents = {
     'Trial report',
     'Lab 05   /   Shift lead',
     'The subject in Isolation follows movement by sound. In darkness it will walk past a person who keeps low and still.',
-    'A steady light aimed at its face interrupts the response. Repeated exposure requires a recovery interval.',
+    'Light draws it. It crossed the whole atrium toward Okafor’s torch. He hid in a locker and it opened that locker first, because it had watched him close the door.',
     'We fed it four notes. It sent back my daughter singing in the bath. She was home, asleep, twelve kilometers above us.',
   ],
   letter: [
@@ -628,16 +657,16 @@ function task() {
   const f = data.flags
   if (f.choice) return 'Sprint south to the surface lift in Ward 00.'
   if (!f.card) return 'Collect the staff badge in the ward.'
-  if (!f.fuse) return 'Find a ceramic link in Stores 02.'
-  if (!f.power) return 'Restore the bus in Power Plant 01.'
-  if (!f.tape) return 'Recover the patient tape in Records 04.'
-  if (!f.radio) return 'Tune the receiver at Radio Relay 03.'
-  if (!f.gate) return 'Open the security gate north of Relay.'
+  if (!f.fuse) return 'Find a spare ceramic link. The maintenance slip in Power Plant 01 lists where.'
+  if (!f.power) return 'Fit the link and restore the bus in Power Plant 01, off the west concourse.'
+  if (!f.tape) return 'Recover the patient tape in Records 04, east of the atrium.'
+  if (!f.radio) return 'Play the tape at Radio Relay 03, west of the atrium.'
+  if (!f.gate) return 'Open the security gate on the north side of the atrium.'
   if (!f.lab && !f.isolation) return 'Release the locks in Lab 05 and Isolation 06.'
   if (!f.lab) return 'Complete the echo test in Lab 05.'
   if (!f.isolation) return 'Silence the array in Isolation 06.'
-  if (!f.west) return 'Trace loop A in the west tunnel between Lab and Relay.'
-  if (!f.east) return 'Trace loop B in the east tunnel between Records and Stores.'
+  if (!f.west) return 'Trace loop A in the west crawlway below the Lab.'
+  if (!f.east) return 'Trace loop B in the east crawlway below Isolation.'
   if (!f.bed) return 'Trace loop C inside Recovery Ward 00.'
   return 'Reach the deep receiver in Sector 07.'
 }
@@ -660,12 +689,7 @@ function stage() {
   p.finale = p.stage === 6
 }
 function locked(d) {
-  let f = data.flags
-  return (
-    { ward: !f.card, bus: !f.power, gate: !f.gate, bypass: !f.gate, vault: !f.bed, inner: !f.bed }[
-      d.id
-    ] || false
-  )
+  return !!d.lock && !data.flags[d.lock]
 }
 function signal() {
   let f = data.flags
@@ -674,6 +698,10 @@ function signal() {
 }
 function hidden(o) {
   if (o.type === 'speaker') return signal() !== o.id
+  if (o.type === 'fuse') return !!data.flags.fuse || o.slot !== data.layout.fuse || !!p.finale
+  if (o.type === 'battery')
+    return !data.layout.batteries.includes(o.slot) || data.taken.includes(o.slot) || !!p.finale
+  if (o.type === 'hide') return !!p.hidden || !!p.finale
   return (
     !!data.flags[o.id] ||
     (o.type === 'note' && data.notes.includes(o.id)) ||
@@ -689,14 +717,17 @@ function save() {
   store(saveKey, data)
 }
 function mapSVG() {
-  let X = (x) => 335 + x * 16,
-    Z = (z) => 660 + z * 7.8
-  const text = (x, z, s) =>
+  const S = 8.5,
+    X = (x) => 335 + (x + 3) * S,
+    Z = (z) => 381 + (z + 36) * S
+  const text = (x, z, s, size = 15) =>
     '<text text-anchor="middle" x="' +
     X(x) +
     '" y="' +
-    (Z(z) + 8) +
-    '" fill="#e3ede4" font-size="24" font-family="Barlow" letter-spacing="1">' +
+    (Z(z) + size / 3) +
+    '" fill="#e3ede4" font-size="' +
+    size +
+    '" font-family="Barlow" letter-spacing="1">' +
     s +
     '</text>'
   let a =
@@ -709,13 +740,17 @@ function mapSVG() {
       '" y="' +
       Z(b.z - b.d / 2) +
       '" width="' +
-      b.w * 16 +
+      b.w * S +
       '" height="' +
-      b.d * 7.8 +
+      b.d * S +
       '" fill="' +
       col +
-      '" stroke="#86ada8" stroke-width="1.5"/>'
-    if (b.no !== 'B6' && b.id !== 'Spine') a += text(b.x, b.z, b.no + ' ' + b.id.toUpperCase())
+      '" stroke="#86ada8" stroke-width="1"/>'
+  }
+  for (const id in regions) {
+    if (regions[id].corridor || id === 'Vault') continue
+    const c = center(id)
+    if (c) a += text(c.x, c.z, regions[id].no + ' ' + regions[id].name.toUpperCase(), 12)
   }
   for (let d of world.doors) {
     a +=
@@ -725,7 +760,7 @@ function mapSVG() {
       Z(d.z) +
       ') rotate(' +
       (-d.ry * 180) / Math.PI +
-      ')" d="M-13 0H13" stroke="' +
+      ')" d="M-7 0H7" stroke="' +
       (locked(d) ? '#ff673a' : d.open ? '#7ff8e2' : '#c4d6cf') +
       '" stroke-width="5"/>'
   }
@@ -735,8 +770,8 @@ function mapSVG() {
       '<circle cx="' +
       X(s.id === 'bed' ? 0 : s.x) +
       '" cy="' +
-      Z(s.id === 'bed' ? 5 : s.z) +
-      '" r="54" fill="#7be0d929" stroke="#8af7e1" stroke-width="2" stroke-dasharray="6 4"/>'
+      Z(s.id === 'bed' ? 3 : s.z) +
+      '" r="44" fill="#7be0d929" stroke="#8af7e1" stroke-width="2" stroke-dasharray="6 4"/>'
   }
   a +=
     '<g transform="translate(' +
@@ -745,8 +780,8 @@ function mapSVG() {
     Z(p.z) +
     ') rotate(' +
     (-p.yaw * 180) / Math.PI +
-    ')"><circle r="17" fill="#ffb43e29"/><path d="M0 -13L9 10L0 6L-9 10Z" fill="#ffb43e" stroke="#181510" stroke-width="2"/></g>'
-  return a + text(-15, -75, '↑ N') + '</svg>'
+    ')"><circle r="13" fill="#ffb43e29"/><path d="M0 -10L7 8L0 5L-7 8Z" fill="#ffb43e" stroke="#181510" stroke-width="2"/></g>'
+  return a + text(-33, -76, '↑ N', 20) + '</svg>'
 }
 function journal() {
   const f = data.flags,
@@ -757,8 +792,10 @@ function journal() {
       f.lab ? 'Voiceprint' : '',
       f.isolation ? 'Null key' : '',
       signal() ? 'Direction finder' : '',
+      'Flashlight ' + Math.round(data.battery * 100) + '%',
     ].filter(Boolean)
   play('paper')
+  const wasLive = mode === 'play' || live
   show(
     panel(
       'B6   /   ' + roomAt(p.x, p.z).name,
@@ -778,18 +815,18 @@ function journal() {
           )
           .join('') || '<p>No documents collected.</p>') +
         '</div></div>',
-      flat('resume', 'Return to station') + '<small class="minor">Autosave on progress</small>',
+      flat('resume', 'Return to station') + '<small class="minor">Time does not stop while you read</small>',
       true,
     ),
   )
+  live = wasLive
 }
 function note(id, ret = resume) {
   const [title, sub, ...pars] = documents[id]
+  const wasLive = mode === 'play' || live
   play('paper')
-  if (!data.notes.includes(id)) {
-    data.notes.push(id)
-    save()
-  }
+  // Filed in the log, but only kept at the next checkpoint.
+  if (!data.notes.includes(id)) data.notes.push(id)
   show(
     panel(
       sub,
@@ -799,6 +836,7 @@ function note(id, ret = resume) {
     ),
     ret,
   )
+  live = wasLive
 }
 function fade(id, t) {
   timers[id] = time + t
@@ -822,7 +860,12 @@ function solve(id) {
   stage()
   play('success')
   p.noise = 0.88
-  ai.grace = Math.max(ai.grace, 1.8)
+  // Machinery waking up is loud. It hears it from anywhere on the level.
+  const at = id === 'gate' ? world.doors.find((d) => d.id === 'gate') : world.things.find((o) => o.id === id)
+  if (at && ['power', 'radio', 'gate', 'lab', 'isolation'].includes(id)) {
+    audio.play('alarm', at.x, at.z)
+    ai.alarm(at.x, at.z, id === 'power' || id === 'gate' ? 1.4 : 1)
+  }
   if (id === 'gate') {
     let d = world.doors.find((d) => d.id === 'gate')
     d.open = true
@@ -865,10 +908,53 @@ function solve(id) {
 }
 function terminal(id) {
   play('terminal')
-  puzzle(id, { show: (html) => show(html), play, close: resume, solve, data })
+  puzzle(id, {
+    show: (html) => {
+      show(html)
+      live = true
+    },
+    play,
+    close: resume,
+    solve,
+    data,
+  })
+}
+// Climb into a locker: the door shuts, the light goes off, and you watch
+// through the slats. It cannot see or hear you in here, unless it saw you go in.
+function hide(o) {
+  const L = o.locker
+  if (L.open > 0.3 || Math.hypot(ai.x - L.x, ai.z - L.z) < 1.5) return
+  p.hidden = L
+  p.before = { x: p.x, z: p.z }
+  p.flash = false
+  Object.assign(p, { crouch: false, sprint: false, moving: false, step: false, vx: 0, vz: 0, pitch: 0 })
+  // Eye at the slats, just behind the door.
+  p.x = L.x + Math.sin(L.a) * 0.33
+  p.z = L.z + Math.cos(L.a) * 0.33
+  p.yaw = L.a + Math.PI
+  L.open = 1
+  L.shut = time + 0.5
+  audio.play('locker', L.x, L.z)
+  p.noise = 0.25
+  $('slats').classList.add('on')
+}
+function unhide() {
+  const L = p.hidden
+  let x = L.x + Math.sin(L.a) * 0.92,
+    z = L.z + Math.cos(L.a) * 0.92
+  if (!world.free(x, z, 0.317)) ({ x, z } = p.before)
+  p.x = x
+  p.z = z
+  p.hidden = null
+  L.open = 1
+  L.shut = time + 0.6
+  audio.play('locker', L.x, L.z)
+  p.noise = 0.32
+  $('slats').classList.remove('on')
 }
 function use() {
   if (mode !== 'play') return
+  if (p.hidden) return unhide()
   let o = (TESTING && window.qa.forced) || findTarget(),
     f = data.flags
   if (!o) return
@@ -896,7 +982,7 @@ function use() {
       return
     }
     o.open = !o.open
-    p.noise = 0.59
+    p.noise = 0.45
     audio.play('door', x, z)
     return
   }
@@ -907,11 +993,11 @@ function use() {
       return toast('Light interference · Press F to switch off.')
     }
     f[id] = true
-    p.noise = 0.73
-    ai.grace = Math.max(ai.grace, 3)
+    p.noise = 0.8
     play('terminal')
     voice(id, null)
     goal()
+    save()
     note(id)
     return
   }
@@ -922,12 +1008,23 @@ function use() {
     return
   }
   if (hidden(o)) return
+  if (o.type === 'hide') return hide(o)
+  if (o.type === 'battery') {
+    data.taken.push(o.slot)
+    data.battery = Math.min(1, data.battery + GAME.refill)
+    play('pickup')
+    p.noise = 0.25
+    toast('Battery   /   Flashlight ' + Math.round(data.battery * 100) + '%')
+    return
+  }
   if (id === 'card' || id === 'tape' || id === 'fuse') {
     play('pickup')
     f[id] = true
     stage()
     goal()
-    save()
+    // Only the badge is a checkpoint. Die carrying the link or the tape and
+    // you go back for it.
+    if (id === 'card') save()
     toast(o.label + '   /   Added to inventory')
     if (id === 'card') voice('badge')
     if (id === 'tape') voice('archive', 'MACHINE 04')
@@ -1007,7 +1104,7 @@ function finish() {
   hud.hidden = true
   Object.assign(p, { sprint: false, moving: false, step: false, crouch: false })
   const hunter = () => ai.actor.root.visible && !ai.ghost && ai.distance < 26
-  audio.play('door', 0, 9.3)
+  audio.play('door', 0, 7)
   cue('closing', 0.8, () => doors(true))
   cue('closing', 2.15, () => {
     if (!hunter()) return audio.play('impact', 0, 9.6, 0.5)
@@ -1022,6 +1119,14 @@ function finish() {
 function dying() {
   stopVoice()
   play('death')
+  $('slats').classList.remove('on')
+  // A document or terminal never protects you. It reaches you mid-sentence.
+  if (mode === 'modal' && live) {
+    modal.hidden = true
+    modal.innerHTML = ''
+    mode = 'play'
+  }
+  live = false
   if (mode !== 'play') return die()
   mode = 'dying'
   keys = {}
@@ -1046,7 +1151,7 @@ function cinematic(dt) {
     // Back into the car, facing out.
     const k = Math.min(1, dt * 3.2)
     p.x += (0 - p.x) * k
-    p.z += (8.95 - p.z) * k
+    p.z += (6.2 - p.z) * k
     look ||= { x: 0, z: 0, y: 1.5 }
   }
   if (look) {
@@ -1071,7 +1176,7 @@ function cinematic(dt) {
       ...p,
       ex: ai.x,
       ez: ai.z,
-      mode: ai.mode,
+      mode: ai.inVent ? 'dormant' : ai.mode,
       power: true,
       quiet: false,
       tension: 0.9,
@@ -1140,8 +1245,8 @@ function die() {
   show(
     '<div class="end"><span class="eyebrow">Transmission interrupted</span><h2>It heard you</h2><p>' +
       (p.finale
-        ? 'Run straight down the spine. Sprint in bursts and use the lift panel on the right of the doors.'
-        : 'Crouch in the dark. Close doors behind you. When it turns toward you, hold the light on its face until it recoils.') +
+        ? 'Run for the lift in Ward 00 and do not stop. Sprint in bursts. Close doors behind you.'
+        : 'Your light draws it in. Crouch in the dark, keep doors between you, and hide where it has not seen you go.') +
       '</p>' +
       button('home', 'Title screen') +
       button('checkpoint', 'Retry checkpoint', true) +
@@ -1262,7 +1367,7 @@ function event(name, x, z, value) {
     case 'screech':
       fx.pulse = 0.87
       if (!p.finale && !data.warned) {
-        toast('Hold your flashlight on its face.', 4)
+        toast('It has seen you. Break its line of sight.', 4)
         data.warned = true
       }
       break
@@ -1339,13 +1444,15 @@ function drawHud() {
     ? '<kbd>F</kbd> Light off to listen &nbsp; <kbd>Tab</kbd> Search area'
     : p.finale
       ? '<kbd>Shift</kbd> Sprint &nbsp; · &nbsp; South to Ward 00 &nbsp; · &nbsp; Use lift panel'
-      : p.zone === 'Stores' && Math.abs(p.x - 9) < 3.7
-        ? '<kbd>C</kbd> Hold to crouch under the shutter'
-        : !data.flags.card
-          ? '<kbd>W A S D</kbd> Move &nbsp; <kbd>E</kbd> Interact &nbsp; <kbd>F</kbd> Light &nbsp; <kbd>Tab</kbd> Map'
-          : data.elapsed < 45
-            ? '<kbd>Shift</kbd> Sprint &nbsp; <kbd>C</kbd> Crouch &nbsp; <kbd>Tab</kbd> Field log'
-            : ''
+      : p.hidden
+        ? '<kbd>E</kbd> Leave locker &nbsp; · &nbsp; It cannot see you in here'
+        : regions[p.zone]?.low
+          ? '<kbd>C</kbd> Hold to crawl'
+          : !data.flags.card
+            ? '<kbd>W A S D</kbd> Move &nbsp; <kbd>E</kbd> Interact &nbsp; <kbd>F</kbd> Light &nbsp; <kbd>Tab</kbd> Map'
+            : data.elapsed < 90
+              ? '<kbd>Shift</kbd> Sprint (loud) &nbsp; <kbd>C</kbd> Crouch (quiet) &nbsp; <kbd>F</kbd> Light (it sees it)'
+              : ''
   if (!document.pointerLockElement && !grab && time > 1)
     guide = 'Click to capture mouse &nbsp; / &nbsp; Drag or use arrow keys to look'
   if ($('guide').dataset.text !== guide) {
@@ -1354,6 +1461,10 @@ function drawHud() {
   }
   $('vitals').style.opacity = p.stamina < 0.997 ? 1 : 0
   $('vitals').firstElementChild.style.width = p.stamina * 100 + '%'
+  const cell = $('battery')
+  cell.style.opacity = p.flash || data.battery < 0.25 || time < (p.batteryShown || 0) ? 1 : 0.25
+  cell.firstElementChild.style.width = data.battery * 100 + '%'
+  cell.classList.toggle('low', data.battery < 0.2)
   for (let k in timers)
     if (time > timers[k]) {
       $(k).style.opacity = 0
@@ -1367,6 +1478,12 @@ function walk(dt) {
     length = Math.hypot(xx, zz)
   p.yaw += (+held('ArrowLeft') - held('ArrowRight')) * dt * 2.17
   p.pitch = Math.max(-1.38, Math.min(1.38, p.pitch + (+held('ArrowUp') - held('ArrowDown')) * dt * 1.58))
+  if (p.hidden) {
+    Object.assign(p, { moving: false, step: false, sprint: false, crouch: false })
+    p.y += (1.52 - p.y) * Math.min(1, dt * 8)
+    p.stamina = Math.min(1, p.stamina + dt * 0.214)
+    return
+  }
   p.crouch =
     held('KeyC', 'ControlLeft', 'ControlRight') ||
     (p.crouch &&
@@ -1398,30 +1515,6 @@ function walk(dt) {
     if (world.free(x, p.z, 0.317, !p.crouch)) p.x = x
     if (world.free(p.x, z, 0.317, !p.crouch)) p.z = z
   }
-  // Once, deep in the facility, a side door lets out into the wrong section of
-  // the spine. The lamps swap sides, the stencils change, the door shuts behind.
-  if (
-    !data.loop &&
-    p.stage >= 4 &&
-    !p.finale &&
-    ai.mode === 'dormant' &&
-    !ai.ghost &&
-    Math.abs(startX) >= 1.95 &&
-    Math.abs(p.x) < 1.95 &&
-    Math.sign(startX) === Math.sign(p.x) &&
-    (!TESTING || window.qa.loop)
-  ) {
-    const from = [-46, -28].find((z) => Math.abs(p.z - z) < 0.95)
-    if (from !== undefined && world.free(p.x, p.z + 18, 0.33, true)) {
-      const side = Math.sign(p.x)
-      p.z += 18
-      data.loop = true
-      fx.reclose = world.doors.find((d) => d.x === side * 2.5 && d.z === from + 18)
-      fx.recloseBy = time + 15
-      fx.whisperAt = time + 1.35
-      event('blink', p.x, p.z)
-    }
-  }
   let dist = Math.hypot(p.x - startX, p.z - startZ)
   p.moving = dist > dt * 0.12
   p.bob += (+p.moving - p.bob) * dt * 6
@@ -1433,14 +1526,12 @@ function walk(dt) {
   p.zone = b.id
   if (b !== previousRoom) {
     previousRoom = b
-    if (!data.sectors.includes(b.id)) data.sectors.push(b.id)
-    $('zone').innerHTML = '<small>Level B6 &nbsp; / &nbsp; ' + b.no + '</small>' + b.name
-    fade('zone', 3.7)
-    goal()
-  }
-  if (p.z < -3.7 && !data.warning && !p.finale) {
-    data.warning = true
-    voice('cross', 'UNKNOWN')
+    const fresh = !data.sectors.includes(b.id)
+    if (fresh) data.sectors.push(b.id)
+    if (!regions[b.id]?.corridor || fresh) {
+      $('zone').innerHTML = '<small>Level B6 &nbsp; / &nbsp; ' + b.no + '</small>' + b.name
+      fade('zone', 3.7)
+    }
   }
 }
 // Electrical tells: ballasts arc near the Listener, and the torch browns out
@@ -1456,7 +1547,7 @@ function interference(dt) {
   }
   fx.stutter = time < (fx.stutterUntil || 0)
   if (root.visible && !ai.quiet && time > (fx.buzzNext || 0)) {
-    const lamp = world.lights.find((l) => (l.x - fx.ex) ** 2 + (l.z - fx.ez) ** 2 < 25)
+    const lamp = world.lights.find((l) => l.on && (l.x - fx.ex) ** 2 + (l.z - fx.ez) ** 2 < 25)
     if (lamp) {
       audio.play('buzz', lamp.x, lamp.z, 0.75)
       fx.buzzNext = time + 1.4 + Math.random() * 2.8
@@ -1517,10 +1608,37 @@ function simulate(dt) {
   // Cosine of half the horizontal field of view: where peripheral vision starts.
   p.edge = Math.cos(Math.atan(Math.tan((engine.eye.fov * Math.PI) / 360) * engine.eye.aspect))
   walk(dt)
+  // The torch runs down. When it dies it stays dead until you find a cell.
+  if (p.flash) {
+    data.battery = Math.max(0, data.battery - dt * GAME.drain)
+    if (data.battery <= 0) {
+      p.flash = false
+      play('flash')
+      toast('Flashlight dead   /   Find a battery')
+    }
+  }
+  p.battery = data.battery
+  // Mains lamps only burn once the bus is up. Emergency beacons always glow red.
+  // Standing near a lit lamp makes you visible from across a room.
+  p.ambient = 0
+  const dark = fx.darkUntil > time
+  for (const l of world.lights) {
+    l.on =
+      l.kind === 'emergency' ||
+      (l.kind === 'mains' && !!data.flags.power && !dark && !(l.cutFrom <= time && time < l.cutUntil))
+    if (!l.on || l.kind === 'emergency') continue
+    const d = Math.hypot(l.x - p.x, l.z - p.z)
+    if (d < 7) p.ambient = Math.max(p.ambient, l.strength * (1 - d / 7))
+  }
+  for (const L of world.lockers)
+    if (L.shut && time > L.shut) {
+      L.open = 0
+      L.shut = 0
+    }
   world.tick(dt, p, time, locked, hidden)
   ai.update(dt, p)
   p.noise = 0
-  if (mode !== 'play') return false
+  if (mode !== 'play' && !(mode === 'modal' && live)) return false
   interference(dt)
   return true
 }
@@ -1531,7 +1649,10 @@ function animate(stamp) {
   last = stamp
   if (!playing) return
   if (mode === 'dying' || mode === 'closing') return cinematic(dt)
-  if (mode !== 'play') {
+  // Documents, terminals and the field log do not stop the world.
+  const reading = mode === 'modal' && live
+  modal.classList.toggle('live', reading)
+  if (mode !== 'play' && !reading) {
     if (mode === 'modal')
       audio.update(dt, {
         ...p,
@@ -1549,11 +1670,11 @@ function animate(stamp) {
     ...p,
     ex: ai.x,
     ez: ai.z,
-    mode: ai.mode,
+    mode: ai.inVent ? 'dormant' : ai.mode,
     power: data.flags.power,
     quiet: ai.quiet,
     tension: ai.tension,
-    occluded: ai.mode !== 'dormant' && !world.clear(p.x, p.z, ai.x, ai.z),
+    occluded: !ai.inVent && !world.clear(p.x, p.z, ai.x, ai.z),
   })
   fx.stress = ai.chasing ? 0.9 : ai.tension * 0.61
   fx.dark = fx.darkUntil > time
@@ -1561,7 +1682,7 @@ function animate(stamp) {
   fx.off = prefs.flashFX && fx.offUntil > time
   fx.pulse = Math.max(0, fx.pulse - dt * 0.87) * +!!prefs.flashFX
   fx.tilt = fx.pulse * 0.012 * Math.sin(28 * time) * prefs.motion
-  drawHud()
+  if (!reading) drawHud()
   engine.render(p, time, dt, world, fx)
   if (TESTING) window.qa.frames++
 }
@@ -1599,9 +1720,15 @@ document.addEventListener('keydown', (e) => {
   if (k === 'Escape' || k === 'KeyP') pause()
   if (k === 'KeyE') use()
   if (k === 'KeyF') {
-    p.flash = !p.flash
-    p.noise = 0.18
-    play('flash')
+    if (!p.flash && (data.battery <= 0 || p.hidden)) {
+      play('error')
+      if (!p.hidden) toast('Flashlight dead   /   Find a battery')
+    } else {
+      p.flash = !p.flash
+      p.noise = 0.12
+      p.batteryShown = time + 2.5
+      play('flash')
+    }
   }
   if (k === 'Tab' || k === 'KeyM' || k === 'KeyI') journal()
 })
@@ -1653,8 +1780,7 @@ if (TESTING)
         render: engine && [engine.c.width, engine.c.height],
       }
     },
-    // Diagnostics only. Ask the director for a sighting now, as it would.
-    glimpse: () => ai.apparition(p),
+
     // Diagnostics only. Fire a director event through the normal handler.
     event: (name, x, z, v) => event(name, x ?? p.x, z ?? p.z, v),
     // Diagnostics only. Would the creature at (x, z) try a door to reach (tx, tz)?
@@ -1723,7 +1849,11 @@ if (TESTING)
         thing = (id) => world.things.find((o) => o.id === id),
         door = (id) => world.doors.find((d) => d.id === id)
       if (f.choice) return { o: thing('lift') }
-      for (const id of ['card', 'fuse', 'power', 'tape', 'radio']) if (!f[id]) return { o: thing(id) }
+      for (const id of ['card', 'fuse', 'power', 'tape', 'radio'])
+        if (!f[id])
+          return {
+            o: id === 'fuse' ? world.things.find((o) => o.type === 'fuse' && o.slot === data.layout.fuse) : thing(id),
+          }
       if (!f.gate) return { o: door('gate') }
       for (const id of ['lab', 'isolation']) if (!f[id]) return { o: thing(id) }
       const s = signal()
@@ -1732,5 +1862,23 @@ if (TESTING)
     },
     liveTerminals: false,
     stepBusy: (dt) => simulate(dt),
+    // Draw one frame of the current state, for screenshots.
+    render(dt = 1 / 60) {
+      fx.stress = ai.chasing ? 0.9 : ai.tension * 0.61
+      hud.hidden = false
+      drawHud()
+      engine.render(p, time, dt, world, fx)
+    },
+    get fx() {
+      return fx
+    },
+    get engine() {
+      return engine
+    },
     Navigator,
+    TUNE,
+    GAME,
+    get live() {
+      return live
+    },
   }

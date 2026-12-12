@@ -667,3 +667,57 @@ output {
     margin: 0.7em 0 0.44em;
   }
 }
+
+/* Flashlight cell: a small battery outline that fills with charge. */
+#battery {
+  left: 4%;
+  bottom: calc(6% + 12px);
+  width: 2.6em;
+  height: 1em;
+  border: 2px solid #dfe8eb88;
+  border-radius: 2px;
+  padding: 2px;
+  transition: opacity 0.8s;
+}
+#battery::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 30%;
+  width: 3px;
+  height: 40%;
+  background: #dfe8eb88;
+}
+#battery span {
+  display: block;
+  height: 100%;
+  background: #cfe9d6;
+}
+#battery.low span {
+  background: #ff5a36;
+  animation: lowcell 0.9s steps(2) infinite;
+}
+@keyframes lowcell {
+  50% {
+    opacity: 0.2;
+  }
+}
+/* Inside a locker: the world through three steel slats. */
+#slats {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background:
+    radial-gradient(ellipse 75% 60% at 50% 48%, #0000 35%, #000c 80%),
+    repeating-linear-gradient(176deg, #070909f2 0 4.2vh, #0000 4.6vh 8.4vh, #070909f2 8.8vh 9.6vh);
+  -webkit-mask: linear-gradient(#000, #000);
+}
+#slats.on {
+  opacity: 1;
+}
+#overlay.live {
+  background: #05090a9c;
+  backdrop-filter: blur(1.5px);
+}

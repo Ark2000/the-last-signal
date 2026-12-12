@@ -574,10 +574,11 @@ export class Navigator {
     // corners of its swept area, including when it cuts across a prop.
     const r = this.r,
       s = (a.z - b.z) * (a.x - b.x) > 0 ? -r : r
+    const line = this.world.path || this.world.clear
     return (
-      this.world.clear(a.x, a.z, b.x, b.z) &&
-      this.world.clear(a.x + r, a.z + s, b.x + r, b.z + s) &&
-      this.world.clear(a.x - r, a.z - s, b.x - r, b.z - s)
+      line(a.x, a.z, b.x, b.z) &&
+      line(a.x + r, a.z + s, b.x + r, b.z + s) &&
+      line(a.x - r, a.z - s, b.x - r, b.z - s)
     )
   }
   route(start, goal, t) {
@@ -647,8 +648,54 @@ const lookDot = (p, n) =>
   (Math.sin(p.yaw) * (p.x - n.x) + Math.cos(p.yaw) * (p.z - n.z)) / Math.max(0.01, distance(p, n))
 const inSight = (w, p, n) => w.clear(p.x, p.z, n.x, n.z)
 
-// Environmental events and the physical stalker share a tension curve and
-// recovery period, so an encounter consumes the director's next scare.
+// Every number that decides how dangerous the Listener is. The headless
+// harness overrides these to search for a fair difficulty.
+export const TUNE = {
+  roamSpeed: 1.45,
+  investigateSpeed: 2.3,
+  searchSpeed: 1.25,
+  chaseSpeed: 5,
+  chaseStage: 0.06,
+  finaleSpeed: 3.55,
+  crawlFactor: 0.62,
+  // Sight ranges in metres for each way the player can be lit or moving.
+  visLight: 26,
+  visLamp: 10,
+  visWalk: 6.5,
+  visSprint: 11,
+  visStill: 4.2,
+  visCrouch: 2.6,
+  visCrouchStill: 1.6,
+  fovCos: 0.38,
+  beamCos: 0.93,
+  hearLos: 26,
+  hearWall: 14,
+  hearVent: 16,
+  alertRate: 2.4,
+  chaseNear: 5,
+  loseTime: 3,
+  searchTime: 13,
+  lockerCheck: 0.3,
+  roamNear: 8,
+  roamFar: 17,
+  menaceRate: 0.011,
+  respite: 34,
+  ventSpeed: 3.2,
+  firstEmerge: 55,
+  // Seconds of quiet after a checkpoint reload before it can come out.
+  respawn: [16, 24],
+  // Heat: sprinting and the torch draw it in over time, even unheard.
+  heatSprint: 0.1,
+  heatLight: 0.025,
+  heatDecay: 0.02,
+}
+const T = TUNE
+// Stage scales: how hard the director pushes the creature toward the player.
+const pressure = [0, 0.45, 0.85, 1, 1.1, 1.2, 1.3]
+
+// The Listener is one physical body. It never appears or disappears where the
+// player can see: it travels between rooms on foot or through the ceiling
+// ducts, entering and leaving them by hatches.
 export class Presence {
   constructor(scene, world, emit) {
     this.world = world
@@ -659,29 +706,18 @@ export class Presence {
     this.reset({})
   }
   reset(p = {}) {
-    this.mode = 'dormant'
-    this.elapsed = 0
     this.time = 0
-    this.actor.root.visible = false
-    this.x = this.z = 1000
-    this.yaw = 0
+    this.elapsed = 0
     this.distance = Infinity
     this.visible = this.chasing = this.quiet = this.dead = false
+    this.ghost = null
     this.zone = p.zone
     this.visits = new Map()
     this.visits.set(p.zone, 1)
     this.tension = 0.07
-    this.familiarity =
-      this.dwell =
-      this.still =
-      this.hurry =
-      this.movement =
-      this.scanning =
-      this.recent =
-        0
+    this.familiarity = this.dwell = this.still = this.hurry = this.movement = this.scanning = this.recent = 0
     this.lastYaw = p.yaw || 0
     this.trail = []
-    this.stepCount = 0
     this.echoes = 0
     this.echoQueue = []
     this.lastEvents = []
@@ -689,58 +725,47 @@ export class Presence {
     this.phaseTime = random(18, 32)
     this.eventTime = random(10, 17)
     this.silence = 0
-    this.spawnIn = random(8, 15)
     this.stage = p.stage || 0
     this.finale = false
-    this.launching = false
-    this.exposure = this.burn = this.contact = this.crawl = 0
+    this.alert = this.menace = this.crawl = this.burn = this.contact = this.heat = 0
     this.memory = null
     this.goal = null
-    this.repath =
-      this.remember =
-      this.grace =
-      this.noiseMemory =
-      this.beamCooldown =
-      this.revealCooldown =
-        0
     this.path = []
-    this.nextTurn = this.nextPick = 0
-    this.lastRetreat = null
-    this.ghost = null
-    this.ghosts = 0
-    this.nextGhost = random(16, 30)
+    this.repath = this.grace = this.lost = this.nextPick = 0
     this.nextMimic = random(30, 50)
     this.bangAt = 0
+    this.knownLocker = null
+    this.checked = new Set()
+    this.lastSeenAt = -99
+    this.seenAt = { x: 0, z: 0 }
+    this.lit = 0
+    this.hatch = null
+    // Start inside the ducts, far from the ward.
+    const far = this.world.hatches.slice().sort((a, b) => b.z - a.z)
+    this.enterVent(far[far.length - 1] || { x: 0, z: -60 }, true)
+    this.ventTimer = p.stage ? random(T.respawn[0], T.respawn[1]) : T.firstEmerge + random(0, 25)
     for (const edges of this.nav.graph) for (const { edge } of edges) edge.checked = -1
   }
-  change(mode) {
-    this.ghost = null
-    this.elapsed = this.repath = 0
-    this.nextPick = 0
+  get mode() {
+    return this.state
+  }
+  get inVent() {
+    return this.state === 'vent'
+  }
+  change(state) {
+    this.prev = this.state
+    this.state = state
+    this.elapsed = this.repath = this.nextPick = 0
     this.path = []
     this.goal = null
-    this.mode = mode
-    this.chasing = mode === 'chase'
-    if (mode === 'chase') {
+    const was = this.chasing
+    this.chasing = state === 'chase'
+    if (this.chasing && !was) {
       this.scare(1)
       this.emit('screech', this.x, this.z)
-      this.grace = Math.max(this.grace, 1.35)
-      this.pursuit = random(9, 15)
-    } else if (mode === 'watch') {
-      this.patience = random(1.35, 2.7)
-      this.silence = random(0.7, 1.5)
-    } else if (mode === 'retreat') {
-      this.rest = random(7, 14)
-      this.memory = null
-      this.remember = this.exposure = this.noiseMemory = this.contact = 0
-    } else if (mode === 'dormant') {
-      this.spawnIn = random(14, 29)
-      this.actor.root.visible = this.visible = false
-      this.x = this.z = 1000
-      this.distance = Infinity
-      this.memory = null
-      this.remember = this.contact = this.exposure = this.burn = this.noiseMemory = 0
+      this.chaseFor = 0
     }
+    if (state === 'search') this.searchLeft = T.searchTime * random(0.75, 1.25)
   }
   scare(strength) {
     this.recent = Math.max(strength, this.recent)
@@ -748,6 +773,95 @@ export class Presence {
     this.echoes = 0
     this.echoQueue.length = 0
   }
+  // ---- Ducts ----
+  enterVent(h, silent = false) {
+    this.state = 'vent'
+    this.chasing = false
+    this.visible = false
+    this.actor.root.visible = false
+    this.x = h.x
+    this.z = h.z
+    this.hatch = h
+    this.alert = 0
+    this.memory = null
+    this.knownLocker = null
+    if (!silent) {
+      h.open = 1
+      this.emit('crawl', h.x, h.z, 1.2)
+    }
+    this.crawlNext = this.time + random(0.3, 0.8)
+  }
+  // Pick the hatch to come out of. Close enough to matter, rarely in plain view.
+  exitHatch(p, near) {
+    const options = []
+    for (const h of this.world.hatches) {
+      const d = distance(h, p)
+      const aim = 12 - 6 * this.heat
+      const want = near ? (d < 3 ? 99 : Math.abs(d - aim) + (d > 24 ? 20 : 0)) : d > 30 ? 0 : 40 - d
+      const seen = inSight(this.world, p, h) && d < 18
+      options.push({ h, s: want + (seen ? 6 : 0) + random(0, 5) })
+    }
+    options.sort((a, b) => a.s - b.s)
+    return options[0]?.h
+  }
+  ventTravel(dt, p) {
+    const tgt = this.ventTarget
+    if (tgt) {
+      const d = distance(this, tgt),
+        step = Math.min(d, T.ventSpeed * dt)
+      if (d > 0.01) {
+        this.x += ((tgt.x - this.x) / d) * step
+        this.z += ((tgt.z - this.z) / d) * step
+      }
+      // The crawl overhead is the creature itself, moving through the ducts.
+      if (this.time > this.crawlNext && distance(this, p) < 26) {
+        this.emit('crawl', this.x, this.z, 0.95)
+        this.crawlNext = this.time + random(0.25, 0.55) + (Math.random() < 0.15 ? 0.8 : 0)
+      }
+    }
+    this.ventTimer -= dt
+    if (!p.stage) return
+    if (!tgt || this.ventTimer <= 0) {
+      if (!this.ventTarget) {
+        this.ventTarget = this.forced || this.exitHatch(p, !this.respite)
+        this.forced = null
+      }
+    }
+    if (this.ventTarget && distance(this, this.ventTarget) < 0.05 && this.ventTimer <= 0) this.emerge(p)
+  }
+  emerge(p) {
+    const h = this.ventTarget
+    this.ventTarget = null
+    this.forced = null
+    this.respite = false
+    // Drop to the floor under the grate, or the nearest open floor.
+    let spot = this.world.free(h.x, h.z, 0.36) ? h : null
+    if (!spot) {
+      let best = Infinity
+      for (const n of this.world.nodes) {
+        const d = distance(n, h)
+        if (d < best && d < 3) {
+          best = d
+          spot = n
+        }
+      }
+    }
+    if (!spot) {
+      this.ventTimer = 1
+      this.ventTarget = this.exitHatch(p, true)
+      return
+    }
+    h.open = 1
+    this.x = spot.x
+    this.z = spot.z
+    this.yaw = Math.atan2(p.x - this.x, p.z - this.z) + random(-1.2, 1.2)
+    this.actor.root.visible = true
+    this.emit('drop', h.x, h.z)
+    this.change('emerge')
+    this.grace = 1
+    this.roamUntil = this.time + random(45, 80)
+  }
+  // ---- The director ----
   direct(dt, p) {
     this.dwell += dt
     if (this.zone !== p.zone) {
@@ -768,6 +882,9 @@ export class Presence {
     )
     this.lastYaw = p.yaw
     this.recent = Math.max(0, this.recent - dt * 0.064)
+    this.heat = clamp(
+      this.heat + dt * ((p.sprint && p.moving ? T.heatSprint : 0) + (p.flash ? T.heatLight : 0) - T.heatDecay),
+    )
     this.phaseTime -= dt
     this.silence -= dt
     if (this.phaseTime <= 0) {
@@ -783,29 +900,29 @@ export class Presence {
         this.phaseTime = random(24, 44)
       }
     }
-    const closeness = clamp(1 - this.distance / 18)
+    const near = this.inVent ? 0 : clamp(1 - this.distance / 18)
+    // Menace: time spent close without contact. Too much and it backs off.
+    if (!this.inVent && !this.chasing && this.distance < 14) this.menace += dt * T.menaceRate * (1 + near)
+    else this.menace = Math.max(0, this.menace - dt * 0.004)
     const estimate =
-      0.052 +
+      0.06 +
       0.04 * p.stage +
       0.06 * this.hurry +
-      0.12 * this.scanning +
-      0.067 * clamp(this.still / 9) +
+      0.1 * this.scanning +
       0.17 * this.recent +
-      (this.phase === 'anticipation' ? 0.17 : this.phase === 'release' ? -0.155 : 0) +
-      0.46 * closeness +
-      (this.visible ? 0.14 : 0)
-    const target = this.chasing ? 0.97 : this.finale ? 0.82 : clamp(estimate, 0.032, 0.91)
+      (this.phase === 'anticipation' ? 0.15 : this.phase === 'release' ? -0.12 : 0) +
+      0.5 * near +
+      0.25 * this.alert +
+      (this.visible ? 0.14 : 0) +
+      (this.inVent && this.distance < 12 ? 0.15 : 0)
+    const target = this.chasing ? 0.97 : this.finale ? 0.85 : clamp(estimate, 0.032, 0.92)
     this.tension = approach(this.tension, target, target > this.tension ? 2.24 : 0.37, dt)
     this.quiet = this.silence > 0 && !this.chasing
     if (p.step) {
-      this.stepCount++
       this.trail.unshift(point(p))
       if (this.trail.length > 22) this.trail.pop()
       if (this.echoes > 0) {
-        this.echoQueue.push({
-          pos: this.trail[6] || this.trail.at(-1),
-          when: this.time + random(0.22, 0.55),
-        })
+        this.echoQueue.push({ pos: this.trail[6] || this.trail.at(-1), when: this.time + random(0.22, 0.55) })
         this.echoes--
       }
     }
@@ -814,122 +931,56 @@ export class Presence {
       this.emit('echo', pos.x, pos.z, 0.65)
     }
     this.eventTime -= dt
-    if (
-      this.eventTime > 0 ||
-      this.chasing ||
-      this.mode === 'watch' ||
-      this.phase === 'release' ||
-      this.finale
-    )
-      return
+    if (this.eventTime > 0 || this.chasing || this.phase === 'release' || this.finale || !p.stage) return
     const familiar = clamp(this.familiarity + this.dwell / 54)
     const choices = [
-      ['echo', this.movement * 3.7],
-      ['whisper', 0.62 + clamp(this.still / 6) * 3.3],
-      ['impact', 1.45 - this.movement],
-      ['flicker', 0.95 + this.hurry * 1.3],
-      ['shift', p.stage > 0 ? 0.48 + familiar * 3 + this.scanning : 0],
+      ['echo', this.movement * 3.2],
+      ['whisper', 0.5 + clamp(this.still / 6) * 3],
+      ['impact', 1.3 - this.movement],
+      ['flicker', 0.9 + this.hurry * 1.3],
+      ['shift', 0.4 + familiar * 2.6 + this.scanning],
       ['slam', p.stage > 1 ? 0.28 + this.hurry + this.familiarity * 0.8 : 0],
       ['blackout', p.stage > 1 && this.distance > 10 ? this.tension * 1.45 : 0],
-      ['cascade', p.stage > 1 && this.mode === 'dormant' ? 0.3 + this.tension * 1.2 : 0],
-      ['vent', p.stage > 0 ? 0.35 + this.movement * 0.8 + familiar * 0.4 : 0],
-      ['rumble', p.stage > 0 ? 0.45 + this.still / 20 : 0],
-      // The first sighting is all but guaranteed. Later ones grow with tension.
-      [
-        'glimpse',
-        p.stage > 0 && this.mode === 'dormant' && !this.ghost && this.time > this.nextGhost
-          ? this.ghosts
-            ? 0.55 + this.tension * 1.7 + familiar * 0.6
-            : 5
-          : 0,
-      ],
+      ['cascade', p.stage > 1 ? 0.3 + this.tension * 1.2 : 0],
+      ['rumble', 0.45 + this.still / 20],
     ].filter(([type, w]) => w > 0 && !this.lastEvents.includes(type))
     let roll = Math.random() * choices.reduce((total, [, w]) => total + w, 0)
     let type = choices.find(([, w]) => (roll -= w) <= 0)?.[0] || 'impact'
-    if (type === 'glimpse' && !this.apparition(p)) {
-      this.nextGhost = this.time + random(4, 9)
-      type = 'impact'
-    }
     this.lastEvents = [type, this.lastEvents[0]]
-    if (type === 'glimpse') {
-      this.eventTime = random(14, 24)
-      this.recent = 0.34
-      return
-    }
     const angle = p.yaw + (Math.random() < 0.5 ? -1 : 1) * random(0.35, 1.44)
     const dist = type === 'whisper' ? random(1.25, 2.9) : random(5, 10)
     if (type === 'echo') this.echoes = 2 + Math.floor(Math.random() * 4)
-    else if (['flicker', 'blackout', 'cascade', 'vent', 'rumble'].includes(type)) this.emit(type, p.x, p.z)
+    else if (['flicker', 'blackout', 'cascade', 'rumble'].includes(type)) this.emit(type, p.x, p.z)
     else this.emit(type, p.x + Math.sin(angle) * dist, p.z + Math.cos(angle) * dist)
-    // When the lights have gone out toward you, it is usually not far behind.
-    if (type === 'cascade') this.spawnIn = Math.min(this.spawnIn, random(5, 9))
-    this.eventTime = random(11, 23) - Math.min(p.stage, 5) * 0.7 + (type === 'blackout' ? 6 : 0)
+    this.eventTime = random(13, 26) - Math.min(p.stage, 5) * 0.7 + (type === 'blackout' ? 6 : 0)
     this.recent = type === 'blackout' ? 0.63 : 0.26
   }
-  // A sighting at the edge of the frame: under a lamp, in the open, never in
-  // the beam. It is gone the moment the player looks straight at it, taking
-  // the lights with it for a fraction of a second.
-  apparition(p) {
-    const edge = p.edge || 0.64,
-      far = Math.min(0.9, edge + 0.21)
-    const options = []
-    for (const n of this.world.nodes) {
-      const d = distance(p, n)
-      if (d < 6.5 || d > 16.5) continue
-      const dot = lookDot(p, n)
-      if (dot < edge + 0.035 || dot > far) continue
-      let lamp = Infinity
-      for (const l of this.world.lights) lamp = Math.min(lamp, Math.hypot(l.x - n.x, l.z - n.z))
-      if (lamp > 4.2) continue
-      options.push({ n, score: Math.abs(d - 10) * 0.24 + lamp * 0.55 + random(0, 1.7) })
-    }
-    options.sort((a, b) => a.score - b.score)
-    for (const { n } of options.slice(0, 12)) {
-      if (!this.world.free(n.x, n.z, 0.34) || !inSight(this.world, p, n)) continue
-      const yaw = Math.atan2(p.x - n.x, p.z - n.z)
-      this.ghost = { x: n.x, z: n.z, yaw, age: 0, life: random(1.5, 2.7) }
-      const root = this.actor.root
-      root.position.set(n.x, 0, n.z)
-      root.rotation.y = yaw
-      root.visible = true
-      this.actor.pose(0.016, this.time, 'watch', 0, 0, 0, 0)
-      this.ghosts++
-      this.nextGhost = this.time + random(70, 125)
-      this.spawnIn = Math.max(this.spawnIn, 10)
-      this.scare(0.32)
-      return true
-    }
-    return false
-  }
-  haunt(dt, p) {
-    const g = this.ghost
-    g.age += dt
-    const d = distance(p, g),
-      dot = lookDot(p, g),
-      los = inSight(this.world, p, g),
-      stared = los && dot > 0.93
-    const gone =
-      stared ||
-      d < 4.4 ||
-      g.age > 7 ||
-      (!los && g.age > 0.35) ||
-      (g.age > g.life && dot < (p.edge || 0.64) - 0.03)
-    if (gone) {
-      this.ghost = null
-      this.actor.root.visible = false
-      if (los && (stared || d < 4.4 || g.age > 7)) {
-        this.emit('blink', g.x, g.z)
-        this.scare(0.55)
+  // A loud event somewhere (an alarm, a broadcast). It comes to look.
+  alarm(x, z, strength = 1) {
+    if (this.finale || this.dead) return
+    if (this.inVent) {
+      let best = null,
+        bd = Infinity
+      for (const h of this.world.hatches) {
+        const d = Math.hypot(h.x - x, h.z - z)
+        if (d > 4 && d < bd) {
+          bd = d
+          best = h
+        }
       }
-      return
+      this.forced = best
+      this.ventTarget = best
+      this.respite = false
+      this.ventTimer = Math.min(this.ventTimer, random(4, 8) / strength)
+    } else if (!this.chasing) {
+      this.memory = { x, z }
+      this.change('investigate')
     }
-    const gaze = difference(Math.atan2(p.x - g.x, p.z - g.z), g.yaw)
-    this.actor.pose(dt, this.time, 'watch', 0, gaze, 0, 0)
   }
   // Scripted beats after the simulation has stopped: the lunge before a
   // capture, or the pursuit up to the lift doors.
   pursue(dt, p, stop) {
-    if (!this.actor.root.visible || this.ghost) return
+    if (!this.actor.root.visible) return
     this.time += dt
     const d = (this.distance = distance(this, p))
     const velocity = d > stop ? this.move(dt, p, 3.6) : 0
@@ -939,91 +990,19 @@ export class Presence {
     this.actor.root.rotation.y = this.yaw
     this.actor.pose(dt, this.time, 'chase', velocity, difference(bearing, this.yaw), 0, 0)
   }
-  // Rank corners by occlusion, proximity, last search and the player's
-  // habitual speed. An apparition can only enter an unobserved location.
-  destination(p, kind) {
-    const spawn = kind === 'spawn',
-      evade = kind === 'evade'
-    const options = []
-    const range = spawn ? (this.finale ? 11 : 15) : evade ? 16 : 8 - this.hurry * 2
-    for (const n of this.world.nodes) {
-      const d = distance(p, n)
-      if (d < (spawn ? 8 : evade ? 9 : 3.85) || d > (spawn ? 30 : 23)) continue
-      const travel = spawn ? 0 : distance(this, n)
-      if (!spawn && (travel < 2 || travel > 25)) continue
-      const dot = lookDot(p, n)
-      if (
-        evade &&
-        (n.x - this.x) * (p.x - this.x) + (n.z - this.z) * (p.z - this.z) > 0 &&
-        this.distance < 6
-      )
-        continue
-      let score = Math.abs(d - range) * 0.67 + travel * 0.25 + random(0, 3.6)
-      if (spawn) score += dot * (this.finale ? 3 : 1.2)
-      if (!evade && this.lastRetreat && distance(n, this.lastRetreat) < 5) score += 4
-      if (kind === 'stalk') score += Math.abs(dot - 0.36) * 1.75
-      options.push({ score, n, dot })
-    }
-    options.sort((a, b) => a.score - b.score)
-    let tries = 0
-    for (const { n, dot } of options) {
-      if (!this.world.free(n.x, n.z, 0.34)) continue
-      const exposed = inSight(this.world, p, n)
-      if (spawn && dot > 0 && exposed) continue
-      if (evade && exposed && tries < 1 && Math.random() < 0.74) continue
-      const route = this.nav.route(spawn ? p : this, n, this.time)
-      if (route.complete) return n
-      if (++tries >= 7) break
-    }
-    return null
-  }
-  materialize(p) {
-    let spot
-    // The final console is on the north wall. Approach from its left or
-    // right in the darkness, leaving the southern exit open.
-    if (this.launching && p.z < -63) {
-      const side = Math.random() < 0.5 ? -1 : 1
-      for (const x of [side * 1.55, -side * 1.55, side * 2.25, -side * 2.25]) {
-        const candidate = { x, z: -75.28 }
-        if (
-          this.world.free(x, candidate.z, 0.4) &&
-          lookDot(p, candidate) < 0.14 &&
-          this.nav.route(candidate, p, this.time).complete
-        ) {
-          spot = candidate
-          break
-        }
-      }
-    }
-    spot ||= this.destination(p, 'spawn')
-    if (!spot) {
-      this.spawnIn = this.finale ? 0.47 : 2.7
-      return false
-    }
-    this.x = spot.x
-    this.z = spot.z
-    this.yaw = Math.atan2(p.x - this.x, p.z - this.z)
-    this.memory = point(p)
-    this.remember = 3
-    this.change(this.finale ? 'chase' : 'stalk')
-    this.grace = this.finale ? 2.8 : 4
-    this.launching = false
-    this.actor.root.visible = true
-    return true
-  }
   move(dt, goal, speed) {
     if (!goal || speed <= 0) return 0
     this.repath -= dt
     if (this.repath <= 0 || !this.goal || distance(this.goal, goal) > 1.4) {
       this.goal = point(goal)
       this.path = this.nav.route(this, goal, this.time).path
-      this.repath = this.chasing ? 0.28 : 0.87
+      this.repath = this.chasing ? 0.3 : 0.9
     }
     while (this.path.length && distance(this, this.path[0]) < 0.005) this.path.shift()
     if (!this.path.length) return 0
     const n = this.path[0]
     const aim = Math.atan2(n.x - this.x, n.z - this.z)
-    const amount = Math.min(speed * dt, distance(this, n))
+    const amount = Math.min(speed * (1 - this.crawl * (1 - T.crawlFactor)) * dt, distance(this, n))
     this.yaw += difference(aim, this.yaw) * clamp(dt * (this.chasing ? 13 : 7))
     const x = this.x + Math.sin(aim) * amount,
       z = this.z + Math.cos(aim) * amount
@@ -1035,166 +1014,306 @@ export class Presence {
     this.repath = 0
     return 0
   }
+  // Somewhere to walk to near the player, out of their line of sight.
+  prowl(p) {
+    const push = pressure[Math.min(6, p.stage)] || 0
+    const near = T.roamNear / Math.max(0.5, push) / (1 + this.heat),
+      far = T.roamFar / Math.max(0.5, push) / (1 + this.heat)
+    const options = []
+    for (const n of this.world.nodes) {
+      const d = distance(n, p)
+      if (d < near * 0.6 || d > far * 1.4) continue
+      const travel = distance(this, n)
+      if (travel < 3 || travel > 30) continue
+      let s = Math.abs(d - (near + far) / 2) * 0.5 + travel * 0.15 + random(0, 4)
+      if (inSight(this.world, p, n)) s += 2.5
+      options.push({ n, s })
+    }
+    options.sort((a, b) => a.s - b.s)
+    // Unaware, it does not walk straight over the player on the way.
+    for (const { n } of options.slice(0, 8)) {
+      const r = this.nav.route(this, n, this.time)
+      let close = false,
+        prev = this
+      for (const q of r.path) {
+        const dx = q.x - prev.x,
+          dz = q.z - prev.z,
+          L = dx * dx + dz * dz || 1e-6,
+          u = clamp(((p.x - prev.x) * dx + (p.z - prev.z) * dz) / L)
+        if (Math.hypot(prev.x + dx * u - p.x, prev.z + dz * u - p.z) < 4) close = true
+        prev = q
+      }
+      if (r.complete && !close) return n
+    }
+    return options[0]?.n || null
+  }
+  // The nearest hatch it can reach. Used to leave, out of sight.
+  exitTo(p) {
+    const list = this.world.hatches
+      .filter((h) => !this.bad?.has(h))
+      .map((h) => [distance(h, this), h])
+      .filter(([d]) => d < 40)
+      .sort((a, b) => a[0] - b[0])
+    for (const [, h] of list.slice(0, 4)) {
+      const r = this.nav.route(this, h, this.time)
+      if (r.complete || (r.path.length && distance(r.path.at(-1), h) < 1.4)) return h
+    }
+    return list[0]?.[1] || null
+  }
   update(dt, p) {
     if (this.dead || dt <= 0) return
     this.time += dt
     this.elapsed += dt
     this.grace -= dt
-    this.remember -= dt
-    this.beamCooldown -= dt
-    this.revealCooldown -= dt
-    this.noiseMemory = Math.max(0, this.noiseMemory - dt * 0.28)
     if (p.stage !== this.stage) {
       this.stage = p.stage
-      this.spawnIn = Math.min(this.spawnIn, random(6, 10))
+      if (this.inVent) this.ventTimer = Math.min(this.ventTimer, random(8, 16))
     }
     if ((p.finale || p.stage >= 6) && !this.finale) {
+      // The receiver wakes it. It comes out of the duct over the console.
       this.finale = true
-      this.change('dormant')
-      this.launching = true
-      this.spawnIn = 0.62
+      if (!this.inVent) this.enterVent({ x: this.x, z: this.z }, true)
+      let near = null,
+        bd = Infinity
+      for (const h of this.world.hatches) {
+        const d = distance(h, p)
+        if (d < bd) {
+          bd = d
+          near = h
+        }
+      }
+      this.ventTarget = near
+      this.x = near.x
+      this.z = near.z
+      this.ventTimer = 2.4
     }
     this.direct(dt, p)
-    if (this.mode === 'dormant') {
-      if (this.ghost) return this.haunt(dt, p)
-      if (!p.stage || (!this.finale && this.phase === 'release')) return
-      this.spawnIn -= dt
-      if (this.spawnIn > 0 || !this.materialize(p)) return
+    this.distance = distance(this, p)
+    if (this.inVent) {
+      this.visible = false
+      // Running footsteps carry up into the ducts. It drops toward them.
+      const loud = Math.max(p.noise || 0, p.step ? (p.sprint ? 1 : p.crouch ? 0.07 : 0.4) : 0)
+      if (p.stage >= 1 && !this.finale && !p.hidden && loud > 0 && this.distance < T.hearVent * loud && !this.forced) {
+        this.alarm(p.x, p.z, 0.8)
+      }
+      this.ventTravel(dt, p)
+      return
     }
-    const d = (this.distance = distance(this, p))
-    const dot = lookDot(p, this)
+    const d = this.distance
     const bearing = Math.atan2(p.x - this.x, p.z - this.z)
-    const los = d < 39 && inSight(this.world, p, this)
+    const los = !p.hidden && d < 40 && inSight(this.world, p, this)
     const facing = Math.cos(bearing - this.yaw)
-    const attention = Math.abs(
-      (p.pitch || 0) - Math.atan2((p.crouch ? 0.89 : 0.39) - 1.11 * this.crawl, d),
-    )
-    const seen = los && dot > 0.53 && attention < 0.85
-    const beam =
-      p.flash && los && dot > (d < 2 ? 0.822 : 0.951) && d < 13.8 && attention < (d < 2 ? 0.76 : 0.43)
-    this.burn = clamp(
-      this.burn + dt * (beam && this.beamCooldown <= 0 && this.mode !== 'retreat' ? 1 : -2.8),
-      0,
-      1.7,
-    )
-    const visibleRange = p.flash ? 19 : p.crouch ? (p.moving ? 4.8 : 2.9) : p.moving ? 13 : 8
-    const sees = los && (d < 1.8 || (d < visibleRange && (facing > 0.19 || beam)))
-    const loud = Math.max(p.noise || 0, p.step ? (p.sprint ? 0.94 : p.crouch ? 0.082 : 0.43) : 0)
-    const heard = loud > 0 && d < (los ? 24 : 11.5) * loud
-    if (this.mode !== 'retreat' && (sees || heard || this.finale)) {
+    const dot = lookDot(p, this)
+    // What the player can see of it: in their view, and lit or close.
+    this.visible = los && dot > (p.edge || 0.6) && (this.lit > 0.25 || d < 3.2 || (p.flash && dot > 0.9 && d < 16))
+    // What it can see of the player.
+    const range = p.flash
+      ? T.visLight
+      : p.ambient > 0.45
+        ? T.visLamp
+        : p.crouch
+          ? p.moving
+            ? T.visCrouch
+            : T.visCrouchStill
+          : p.moving
+            ? p.sprint
+              ? T.visSprint
+              : T.visWalk
+            : T.visStill
+    const beam = p.flash && los && dot > T.beamCos && d < 17
+    // Right on top of it, it notices anyone, unless they are crouched and still.
+    const touch = p.crouch && !p.moving ? 0.8 : 1.3
+    const sees = los && (d < touch || beam || (d < range && facing > T.fovCos))
+    const loud = Math.max(p.noise || 0, p.step ? (p.sprint ? 1 : p.crouch ? 0.07 : 0.4) : 0)
+    const heard = !p.hidden && loud > 0 && d < (los ? T.hearLos : T.hearWall) * loud
+    if (sees) {
+      this.alert = Math.min(1.5, this.alert + dt * T.alertRate * (1 + 8 / (d + 2)) * (beam ? 2 : 1))
+      this.lastSeenAt = this.time
+      this.seenAt = point(p)
+    } else this.alert = Math.max(0, this.alert - dt * 0.25)
+    const canChase = p.stage >= 1 && this.grace <= 0
+    // It saw the player climb into a locker.
+    if (p.hidden && !this.knownLocker && this.time - this.lastSeenAt < 0.9 && distance(this, p) < 15 && (this.chasing || this.alert > 0.6))
+      this.knownLocker = p.hidden
+    if (this.knownLocker && this.state !== 'kill') {
+      if (this.state !== 'take') this.change('take')
+    } else if (this.state !== 'chase' && canChase && sees && (this.alert >= 1 || (d < T.chaseNear && this.alert > 0.25))) {
       this.memory = point(p)
-      this.remember = sees ? 4.85 : 3.5
-      if (heard) this.noiseMemory = clamp(this.noiseMemory + loud, 0, 2)
+      this.change('chase')
+    } else if (this.state === 'chase') {
+      this.chaseFor += dt
+      if (sees || (los && d < 8)) {
+        this.memory = point(p)
+        this.lost = 0
+      } else this.lost += dt
+      if (this.lost > T.loseTime && (!this.memory || distance(this, this.memory) < 1.2)) {
+        this.memory = this.memory || this.seenAt
+        this.change('search')
+      }
+      if (!this.finale && this.chaseFor > 30 && this.lost > 1) this.change('search')
+    } else if (heard && !['chase', 'take'].includes(this.state)) {
+      this.memory = point(p)
+      if (this.state !== 'investigate') this.change('investigate')
+      this.alert = Math.min(1, this.alert + loud * 0.35)
+    } else if (sees && this.alert > 0.3 && ['roam', 'search', 'emerge', 'leave'].includes(this.state)) {
+      this.memory = point(p)
+      this.change('investigate')
     }
-    this.exposure = clamp(this.exposure + dt * (sees ? 1 : -1.2), 0, 8)
-    if (
-      seen &&
-      !this.visible &&
-      d < 12 &&
-      this.revealCooldown <= 0 &&
-      !this.chasing &&
-      this.mode !== 'retreat'
-    ) {
-      this.emit('stinger', this.x, this.z)
-      this.revealCooldown = 20
-      this.scare(0.68)
+    if (this.finale && this.state !== 'take' && this.state !== 'chase' && this.elapsed > 0.8) {
+      this.memory = point(p)
+      this.change('chase')
     }
-    this.visible = seen
-    const repelTime = this.chasing ? (this.finale ? 1.18 : 1.03) : 0.72
-    if (this.burn >= repelTime && this.mode !== 'retreat') {
-      this.emit('repel', this.x, this.z)
-      this.beamCooldown = this.finale ? 4.35 : 7
-      this.scare(0.73)
-      this.change('retreat')
-      if (this.finale) this.rest = 2.45
-    }
-    const eligible =
-      p.stage >= 2 && this.grace <= 0 && (this.phase !== 'release' || d < 3.8 || this.noiseMemory > 1.5)
-    if (this.mode === 'stalk' || this.mode === 'investigate') {
-      if ((seen && d < 14) || (sees && (d < 6.6 || this.noiseMemory > 0.9))) {
-        this.change('watch')
-      } else if ((heard || sees) && this.mode === 'stalk') this.change('investigate')
-      else if (this.mode === 'investigate' && this.remember <= 0) this.change('stalk')
-      else if (!seen && (d > 33 || this.elapsed > 31)) this.change('dormant')
-    } else if (this.mode === 'watch') {
-      if (
-        eligible &&
-        sees &&
-        this.elapsed > 0.65 &&
-        (d < 4.85 || this.noiseMemory > 1.18 || this.exposure > this.patience + 1.26)
-      ) {
-        this.change('chase')
-      } else if (
-        this.elapsed > this.patience &&
-        (!eligible || !sees || (p.crouch && !p.flash && d > 3))
-      ) {
-        this.change('retreat')
-      } else if (!los && this.elapsed > 1.1) this.change('investigate')
-    } else if (this.chasing) {
-      if (!this.finale && (this.remember <= 0 || this.elapsed > this.pursuit || d > 23))
-        this.change('retreat')
-      else if (this.finale && !los && d > 25) {
-        this.change('dormant')
-        this.spawnIn = 0.5
-      } else if (los && d < 1.09 && this.grace <= 0 && !beam) {
-        this.contact += dt
-        if (this.contact > 0.21) {
-          this.dead = true
-          this.emit('death', this.x, this.z)
-          return
+    let goal = null,
+      speed = 0
+    switch (this.state) {
+      case 'emerge':
+        // Unfold from the drop before doing anything else.
+        if (this.elapsed > 1.1) this.change('roam')
+        break
+      case 'roam':
+        if (this.time > this.roamUntil || this.menace > 1) {
+          this.respite = this.menace > 1
+          this.menace = 0
+          this.change('leave')
+          break
         }
-      } else this.contact = 0
-    } else if (this.mode === 'retreat') {
-      if (this.finale && this.elapsed > this.rest) this.change('chase')
-      else if (!this.finale && ((!seen && this.elapsed > this.rest) || (!los && this.elapsed > 2.65))) {
-        this.lastRetreat = point(this)
-        this.change('dormant')
+        if (!this.goal || distance(this, this.goal) < 0.6 || this.time > this.nextPick || this.stall > 2) {
+          this.stall = 0
+          this.goal = this.prowl(p)
+          this.nextPick = this.time + random(5, 9)
+        }
+        goal = this.goal
+        speed = T.roamSpeed * (1 + 0.5 * this.heat)
+        // Hot enough and it simply heads for where you are, give or take.
+        if (this.heat > 0.6 && Math.random() < dt * 0.12) {
+          this.memory = { x: p.x + random(-4, 4), z: p.z + random(-4, 4) }
+          this.change('investigate')
+        }
+        break
+      case 'investigate':
+        goal = this.memory
+        speed = T.investigateSpeed
+        if (!goal || distance(this, goal) < 0.9 || this.elapsed > 20 || this.stall > 3) this.change('search')
+        break
+      case 'search': {
+        this.searchLeft -= dt
+        if (this.searchLeft <= 0) {
+          this.change('roam')
+          break
+        }
+        // Look around the last place it knew. Lockers within reach get opened.
+        if (!this.goal || distance(this, this.goal) < 0.6 || this.time > this.nextPick) {
+          const c = this.memory || this
+          const locker = this.world.lockers.find(
+            (L) => !this.checked.has(L) && Math.hypot(L.x - c.x, L.z - c.z) < 4.5,
+          )
+          if (locker && Math.random() < T.lockerCheck * (p.hidden === locker ? 1.6 : 1)) {
+            this.checked.add(locker)
+            this.target = locker
+            this.goal = { x: locker.x + Math.sin(locker.a) * 0.95, z: locker.z + Math.cos(locker.a) * 0.95 }
+          } else {
+            if (locker) this.checked.add(locker)
+            this.target = null
+            const around = this.world.nodes.filter((n) => Math.hypot(n.x - c.x, n.z - c.z) < 7 && !n.low)
+            this.goal = around[Math.floor(Math.random() * around.length)] || null
+          }
+          this.nextPick = this.time + random(3.5, 6)
+        }
+        goal = this.goal
+        speed = T.searchSpeed
+        if (this.target && this.goal && distance(this, this.goal) < 0.7) {
+          const L = this.target
+          this.target = null
+          L.open = 1
+          this.emit('locker', L.x, L.z)
+          if (p.hidden === L) {
+            this.knownLocker = L
+            this.change('take')
+          }
+          this.closeLocker = { L, at: this.time + 1.2 }
+        }
+        break
+      }
+      case 'leave': {
+        // Walk to a hatch and climb in, but only where the player cannot see.
+        if (!this.goal) {
+          this.hatch = this.exitTo(p)
+          this.goal = this.hatch ? point(this.hatch) : null
+          if (!this.goal) this.change('roam')
+        }
+        goal = this.goal
+        speed = 2.2
+        if (this.hatch && distance(this, this.hatch) < 1.5) {
+          const watched = inSight(this.world, p, this) && dot > (p.edge || 0.6) - 0.1 && d < 30
+          if (!watched) {
+            this.enterVent(this.hatch)
+            this.ventTimer = this.respite ? T.respite * random(0.8, 1.3) : random(3, 9) * (1 - 0.6 * this.heat)
+            this.ventTarget = null
+            return
+          }
+          if (this.elapsed > 12) this.change('roam')
+        } else if (this.stall > 3) {
+          ;(this.bad ||= new Set()).add(this.hatch)
+          this.goal = null
+          this.stall = 0
+          if (this.elapsed > 25) this.change('roam')
+        }
+        break
+      }
+      case 'chase':
+        goal = this.memory
+        speed = this.finale ? T.finaleSpeed : T.chaseSpeed + T.chaseStage * p.stage
+        if (this.chaseFor < 0.5) speed *= 0.35
+        if (d < 0.9 && los) speed = 0
+        if (los && d < 1.05 && this.grace <= 0) {
+          this.contact += dt
+          if (this.contact > 0.2) return this.kill()
+        } else this.contact = 0
+        break
+      case 'take': {
+        // It knows exactly which locker. It walks up and opens it.
+        const L = this.knownLocker
+        goal = { x: L.x + Math.sin(L.a) * 0.9, z: L.z + Math.cos(L.a) * 0.9 }
+        speed = T.investigateSpeed + 0.6
+        if (p.hidden !== L || this.stall > 6) {
+          this.knownLocker = null
+          this.memory = point(p)
+          this.change(sees ? 'chase' : 'search')
+        } else if (distance(this, goal) < 0.5) {
+          L.open = 1
+          this.emit('locker', L.x, L.z)
+          return this.kill()
+        }
+        break
       }
     }
-    if (this.mode === 'dormant') return
-    let speed = 0,
-      goal = null
-    if (this.mode === 'watch') {
-      this.yaw += difference(bearing, this.yaw) * clamp(dt * 4.5)
-    } else if (this.mode === 'stalk' || this.mode === 'retreat') {
-      const retreat = this.mode === 'retreat'
-      if (
-        this.time >= this.nextPick &&
-        (!this.goal || distance(this, this.goal) < 0.46 || this.time > this.nextTurn)
-      ) {
-        goal =
-          this.destination(p, retreat ? 'evade' : 'stalk') ||
-          (!retreat && this.remember > 0 && this.memory)
-        this.goal = null
-        this.nextTurn = this.time + random(3.2, 6.1)
-        this.nextPick = this.time + 1.2
-      } else goal = this.goal
-      speed = retreat ? 3.5 : 1.32 + 0.34 * this.hurry
-    } else {
-      goal = this.memory
-      speed = this.chasing ? (this.finale ? 3.42 : 3.69 + 0.054 * p.stage) : 1.99
-      if (this.chasing && this.elapsed < (this.finale ? 1.17 : 0.55)) speed *= 0.21
-      if (beam && this.beamCooldown <= 0) speed *= 0.39
-      if (this.chasing && d < 0.88 && los) speed = 0
+    if (this.closeLocker && this.time > this.closeLocker.at) {
+      this.closeLocker.L.open = 0
+      this.closeLocker = null
     }
     const velocity = this.move(dt, goal, speed)
+    // Going nowhere toward a goal it cannot reach.
+    this.stall = goal && speed > 0 && velocity < 0.05 ? (this.stall || 0) + dt : 0
+    if (this.state === 'emerge' || (!goal && this.state !== 'chase')) {
+      this.yaw += difference(bearing, this.yaw) * clamp(dt * 1.5)
+    }
     this.actor.root.position.set(this.x, 0, this.z)
     this.actor.root.rotation.y = this.yaw
-    const gaze =
-      los && this.mode !== 'retreat' ? difference(bearing, this.yaw) : Math.sin(this.time * 2.1) * 0.46
+    const gaze = los ? difference(bearing, this.yaw) : Math.sin(this.time * 2.1) * 0.46
     let crawl = 0
     for (const b of this.world.low || []) {
       const gap = Math.hypot(this.x - clamp(this.x, b.l, b.r), this.z - clamp(this.z, b.t, b.b))
-      crawl = Math.max(crawl, clamp((2.2 - gap) / 0.87))
+      crawl = Math.max(crawl, clamp((1.4 - gap) / 0.87))
     }
+    if (this.state === 'emerge') crawl = Math.max(crawl, clamp(1 - this.elapsed / 1.1))
     this.crawl = crawl
-    this.actor.pose(dt, this.time, this.mode, velocity, gaze, this.burn, crawl)
+    this.actor.pose(dt, this.time, this.chasing ? 'chase' : 'stalk', velocity, gaze, 0, crawl)
     // It has learned voices. Close and unseen, it tries them on.
     if (
-      (this.mode === 'stalk' || this.mode === 'investigate') &&
+      ['roam', 'search', 'investigate'].includes(this.state) &&
       p.stage >= 2 &&
       !this.quiet &&
-      !seen &&
+      !this.visible &&
       d > 4.5 &&
       d < 17 &&
       this.time > this.nextMimic
@@ -1203,13 +1322,17 @@ export class Presence {
       this.emit('mimic', this.x, this.z, los ? 1 : 0)
     }
     // A closed door stands between it and where it last placed you: it tries the door.
-    if ((this.mode === 'investigate' || this.chasing) && this.memory && this.time > this.bangAt) {
+    if ((this.state === 'investigate' || this.chasing) && this.memory && this.time > this.bangAt) {
       const door = this.blocking(this.memory)
       if (door) {
         this.bangAt = this.time + random(0.8, 1.35)
         this.emit('bang', door.x, door.z, this.world.doors.indexOf(door))
       }
     }
+  }
+  kill() {
+    this.dead = true
+    this.emit('death', this.x, this.z)
   }
   blocking(t) {
     for (const door of this.world.doors) {

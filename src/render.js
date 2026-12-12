@@ -25,7 +25,7 @@ void main(){
  vec2 offset=pixel*f*(.28+.74*r2+stress*1.4+tear*6.);
  col.r=texture2D(film,uv+offset).r;
  col.b=texture2D(film,uv-offset).b;
- vec3 fog=vec3(.013,.031,.034)*(1.-exp(-.075*dist));
+ vec3 fog=vec3(.004,.009,.010)*(1.-exp(-.075*dist));
  for(int i=0;i<5;i++){
    vec3 l=lamps[i];float t=clamp(dot(ray,l),0.,dist);
    vec3 d=ray*t-l;
@@ -44,8 +44,8 @@ void main(){
  col+=bloom*.26;
  col*=gain*(1.-.29*r2);
  col=col/(.89+col);
- col=pow(max(col,vec3(0.)),vec3(.49));
- col=(col-.16)*1.09+.143;
+ col=pow(max(col,vec3(0.)),vec3(.6));
+ col=(col-.06)*1.07+.05;
  col+=vec3(-.006,.004,.009);
  col*=1.-stress*r2*.23;
  col+=stress*vec3(.092,.006,0.)*r2*r2;
@@ -64,9 +64,11 @@ export function view(container, prefs) {
   container.appendChild(c)
   const scene = new T.Scene(),
     eye = new T.PerspectiveCamera(69, 1, 0.055, 36)
-  scene.background = new T.Color(0x071012)
-  scene.fog = new T.FogExp2(0x142527, 0.054)
-  let hemi = new T.HemisphereLight(0xc7ecef, 0x6e706c, 0.46)
+  scene.background = new T.Color(0x020405)
+  scene.fog = new T.FogExp2(0x050a0b, 0.06)
+  let hemi = new T.HemisphereLight(0xa9c4cc, 0x4a4c48, 0.05)
+  // Pupils open in the dark. Switching the torch off is blind for a moment.
+  let adapt = 1
   scene.add(hemi)
   let lights = Array.from({ length: 5 }, () => new T.PointLight(0xffffff, 1, 10.6, 1.8))
   scene.add(...lights)
@@ -280,10 +282,17 @@ export function view(container, prefs) {
       flash.target.position.copy(tmp)
     flash.target.position.lerp(tmp, Math.min(1, dt * 17))
     let on = p.flash && !fx.off
-    flash.intensity = on ? (fx.stutter ? 5 : 45) : 0
+    // A weak cell browns the beam out and makes it gutter.
+    const cell = p.battery ?? 1,
+      weak = Math.min(1, 0.3 + cell / 0.25),
+      gutter = cell < 0.12 && Math.sin(t * 23) + Math.sin(t * 7.7) > 1.2 + cell * 6
+    flash.intensity = on ? (fx.stutter || gutter ? 4 : 45 * weak) : 0
+    flash.distance = 11 + 8 * weak
     flash.castShadow = true
     renderer.shadowMap.autoUpdate = on
-    hemi.intensity = fx.dark ? 0.105 : p.stage < 2 ? 0.305 : 0.41
+    const powered = world.lights.some((l) => l.kind === 'mains' && l.on)
+    hemi.intensity = fx.dark ? 0.012 : powered ? 0.075 : 0.042
+    adapt += ((on ? 1 : p.hidden ? 1.5 : 1.75) - adapt) * Math.min(1, dt * (on ? 2.5 : 0.35))
     motes.position.set(
       p.x + Math.sin(t * 0.36),
       1.58 + Math.sin(t * 0.22) * 0.41,
@@ -293,9 +302,11 @@ export function view(container, prefs) {
       let dist = (l.x - p.x) ** 2 + (l.z - p.z) ** 2
       l.dist = dist
       l.glow.visible = dist < 440
-      l.level = fx.dark
-        ? 0.012
-        : (p.finale && l.warm ? 1 + 0.6 * Math.sin(6 * t) : 1) * (!l.warm && p.stage === 1 ? 0.52 : 1)
+      l.level = !l.on
+        ? 0
+        : l.kind === 'emergency'
+          ? 0.75 + 0.25 * Math.sin(t * 1.9 + l.x)
+          : (p.finale && l.warm ? 1 + 0.6 * Math.sin(6 * t) : 1)
       if (fx.flick && dist < 100) l.level *= Math.sin(t * 38) > 0.14 ? 0.1 : 1
       // Ballasts fail as the night goes on. More of them each stage, never in the ward at first.
       l.fault ??= (Math.sin(l.x * 12.9898 + l.z * 78.233) * 43758.5453) % 1
@@ -313,15 +324,17 @@ export function view(container, prefs) {
         l.level *= Math.sin(t * 41 + l.x) > 0.15 ? 0.08 : 1
       // Ballasts within a few metres of the Listener sag and arc. Learn the pattern.
       let near = (l.x - (fx.ex ?? 1e4)) ** 2 + (l.z - (fx.ez ?? 1e4)) ** 2
-      if (near < 30 && !fx.dark) {
+      if (near < 30 && !fx.dark && l.on) {
         near = 1 - Math.sqrt(near) / 5.48
         const arc = Math.sin(t * 47 + l.x * 3.1) + Math.sin(t * 29.3 + l.z * 1.7) + Math.sin(t * 7.1)
         l.level *= prefs.flashFX && arc > 2.25 - near * 2.5 ? 0.05 : 1 - 0.55 * near
       }
       l.glow.material.opacity = l.level * 0.32
-      l.lit.color.copy(l.col).multiplyScalar(l.level * 3.8)
+      l.lit.color.copy(l.col).multiplyScalar(Math.max(0.012, l.level) * 3.8)
+      l.rank = l.level > 0.02 ? dist : dist + 1e6
     }
-    world.lights.sort((a, b) => a.dist - b.dist)
+    // Only burning lamps get one of the five real lights.
+    world.lights.sort((a, b) => a.rank - b.rank)
     for (let i = 0; i < 5; i++) {
       let l = world.lights[i],
         point = lights[i]
@@ -336,7 +349,7 @@ export function view(container, prefs) {
     uniforms.time.value = t
     uniforms.stress.value = fx.stress
     uniforms.beam.value = on ? 1 : 0
-    uniforms.gain.value = prefs.gain
+    uniforms.gain.value = prefs.gain * adapt
     uniforms.pulse.value = fx.pulse
     renderer.setRenderTarget(rt)
     renderer.render(scene, eye)

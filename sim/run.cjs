@@ -37,17 +37,23 @@ if (!process.argv.includes('--nobuild'))
     await tab.waitForFunction(() => window.qa && window.runBot)
     while (jobs.length) {
       const job = jobs.shift()
-      const r = await tab.evaluate((cfg) => window.runBot(cfg), { style: job.style, limit, ...extra })
+      const own = extra[job.style] || {}
+      const r = await tab.evaluate((cfg) => window.runBot(cfg), { style: job.style, limit, ...extra, ...own })
       results.push(r)
       console.log(
         job.style.padEnd(8),
         (r.won ? 'WIN ' : 'FAIL') + ' t=' + r.time + 's deaths=' + r.deaths,
         'chases=' + r.chases,
-        'repels=' + r.repels,
+        'hides=' + r.hides,
+        'light=' + r.lightTime + 's',
+        'cells=' + r.batteries,
+        JSON.stringify(r.deathsIn),
+        JSON.stringify(r.modeTime),
+        'why=' + (r.why || []).join(' '),
         'closest=' + r.closest,
         'stuck=' + r.stuck,
         JSON.stringify(r.deathsAt),
-        r.won ? '' : 'flags=' + r.flags.join(','),
+        r.won ? '' : 'flags=' + r.flags.join(',') + ' stuckAt=' + JSON.stringify(r.stuckAt || []) + ' last=' + JSON.stringify(r.progress.slice(-4)),
       )
     }
     await ctx.close()
@@ -58,7 +64,7 @@ if (!process.argv.includes('--nobuild'))
     const s = [...a].sort((x, y) => x - y)
     return s.length ? s[Math.floor(s.length / 2)] : 0
   }
-  console.log('\nstyle     runs  win%  median-time  deaths/run  chases/run  repels/run  median-closest')
+  console.log('\nstyle     runs  win%  median-time  deaths/run  chases/run   hides/run  median-closest')
   const summary = {}
   for (const style of styles) {
     const r = results.filter((x) => x.style === style)
@@ -69,7 +75,8 @@ if (!process.argv.includes('--nobuild'))
       time: median(won.map((x) => x.time)),
       deaths: +(r.reduce((a, x) => a + x.deaths, 0) / r.length).toFixed(2),
       chases: +(r.reduce((a, x) => a + x.chases, 0) / r.length).toFixed(1),
-      repels: +(r.reduce((a, x) => a + x.repels, 0) / r.length).toFixed(1),
+      hides: +(r.reduce((a, x) => a + x.hides, 0) / r.length).toFixed(1),
+      deathsMedian: median(r.map((x) => x.deaths)),
       closest: median(r.map((x) => x.closest)),
     })
     console.log(
@@ -79,7 +86,7 @@ if (!process.argv.includes('--nobuild'))
       String(s.time).padStart(12),
       String(s.deaths).padStart(11),
       String(s.chases).padStart(11),
-      String(s.repels).padStart(11),
+      String(s.hides).padStart(11),
       String(s.closest).padStart(15),
     )
   }
