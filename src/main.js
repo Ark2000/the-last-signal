@@ -1,0 +1,1652 @@
+import { artwork, icon } from './title.js'
+import { view } from './render.js'
+import { facility, rooms, roomAt } from './facility.js'
+import { Presence } from './presence.js'
+import { Soundscape } from './audio.js'
+import { puzzle } from './puzzles.js'
+const $ = (id) => document.getElementById(id),
+  wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
+  menu = $('menu'),
+  modal = $('overlay'),
+  hud = $('hud')
+let mode = 'title',
+  back = null,
+  playing = false,
+  loading = false,
+  world,
+  engine,
+  ai,
+  p = {},
+  data = {},
+  keys = {},
+  time = 0,
+  last = 0,
+  target = null,
+  wasLocked = false,
+  grab = false
+let timers = {},
+  previousRoom,
+  fx = {},
+  audio = new Soundscape(),
+  saveKey = 'tls-save-4',
+  prefKey = 'tls-options-2'
+const read = (k) => {
+  try {
+    return JSON.parse(localStorage.getItem(k))
+  } catch {
+    return null
+  }
+}
+const store = (k, v) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(v))
+  } catch {}
+}
+const prefs = {
+  gain: 1.15,
+  vol: 0.76,
+  sens: 1,
+  fov: 69,
+  motion: 1,
+  res: 1,
+  auto: true,
+  flashFX: true,
+  ...read(prefKey),
+}
+const play = (name, value) => audio.play(name, undefined, undefined, value)
+function button(action, text, primary = false) {
+  return (
+    '<button type="button" data-go="' +
+    action +
+    '" class="btn ' +
+    (primary ? 'primary' : '') +
+    '">' +
+    text +
+    '</button>'
+  )
+}
+const flat = (action, text = 'Back') =>
+  '<button class="flat" data-go="' + action + '">‹ &nbsp; ' + text + '</button>'
+const panel = (sub, title, body, footer = '', wide = false) =>
+  '<div class="panel ' +
+  (wide ? 'wide' : '') +
+  '"><div class="eyebrow">' +
+  sub +
+  '</div><h2>' +
+  title +
+  '</h2>' +
+  body +
+  (footer ? '<footer>' + footer + '</footer>' : '') +
+  '</div>'
+function show(html, ret = resume, state = 'modal') {
+  mode = state
+  keys = {}
+  grab = false
+  back = ret
+  wasLocked = false
+  if (document.pointerLockElement) document.exitPointerLock()
+  hud.hidden = true
+  modal.innerHTML = html
+  modal.hidden = false
+}
+function home() {
+  stopVoice()
+  back = null
+  mode = 'title'
+  playing = false
+  menu.hidden = false
+  modal.hidden = hud.hidden = true
+  $('black').style.opacity = 0
+  doors(false)
+  audio.pause(true)
+  let save = read(saveKey)
+  let options = [
+    ['start', 'play', 'New game'],
+    ['settings', 'settings', 'Settings'],
+    ['controls', 'controls', 'Controls'],
+  ]
+  if (save?.flags) {
+    options[0][1] = 'new'
+    options.unshift(['continue', 'play', 'Continue'])
+  }
+  $('menuBtns').innerHTML = options
+    .map(
+      ([act, sym, label], i) =>
+        '<button data-go="' +
+        act +
+        '" class="' +
+        (i ? '' : 'primary') +
+        '">' +
+        icon(sym) +
+        label +
+        '</button>',
+    )
+    .join('')
+}
+function pause() {
+  if (!playing) return
+  audio.pause(true)
+  show(
+    panel(
+      'Station 06 &nbsp; / &nbsp; Signal held',
+      'Paused',
+      '<p>' +
+        task() +
+        '</p><nav>' +
+        [
+          ['resume', 'play', 'Resume'],
+          ['journal', 'book', 'Field log'],
+          ['settings', 'settings', 'Settings'],
+          ['controls', 'controls', 'Controls'],
+        ]
+          .map(
+            ([a, i, t], k) =>
+              '<button data-go="' +
+              a +
+              '" class="' +
+              (k ? '' : 'primary') +
+              '">' +
+              icon(i) +
+              t +
+              '</button>',
+          )
+          .join('') +
+        '</nav>',
+      flat('home', 'Title screen') + button('checkpoint', 'Load checkpoint'),
+    ),
+    resume,
+    'pause',
+  )
+}
+let returnTo = home
+function settings() {
+  const range = (name, text, min, max, inc = 1, factor = 1) =>
+    '<div class="row"><label for="' +
+    name +
+    '">' +
+    text +
+    '</label><input id="' +
+    name +
+    '" data-pref="' +
+    name +
+    '" type="range" min="' +
+    min +
+    '" max="' +
+    max +
+    '" step="' +
+    inc +
+    '" value="' +
+    Math.round(prefs[name] * factor) +
+    '"><output>' +
+    Math.round(prefs[name] * factor) +
+    (factor > 1 ? '%' : '°') +
+    '</output></div>'
+  const toggle = (name, text) =>
+    '<div class="row"><label>' +
+    text +
+    '</label>' +
+    button('toggle-' + name, prefs[name] ? 'On' : 'Off') +
+    '</div>'
+  show(
+    panel(
+      'Receiver setup',
+      'Settings',
+      range('vol', 'Master volume', 0, 100, 1, 100) +
+        range('gain', 'Brightness', 60, 220, 5, 100) +
+        range('sens', 'Mouse sensitivity', 15, 250, 5, 100) +
+        range('fov', 'Field of view', 55, 90) +
+        range('res', 'Render scale', 50, 125, 5, 100) +
+        toggle('auto', 'Adaptive resolution') +
+        toggle('motion', 'Head motion') +
+        toggle('flashFX', 'Flickering lights'),
+      flat('back') + button('full', document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen'),
+    ),
+    returnTo,
+  )
+}
+function controls() {
+  show(
+    panel(
+      'Field manual &nbsp; / &nbsp; 01',
+      'Controls',
+      [
+        ['Move / look', 'W A S D', 'Mouse'],
+        ['Turn / look up & down', '← ↑ ↓ →'],
+        ['Sprint / crouch (hold)', 'Shift', 'C or Ctrl'],
+        ['Interact', 'E', 'Left click'],
+        ['Flashlight', 'F'],
+        ['Field log & map', 'Tab', 'M'],
+        ['Pause / close', 'Esc', 'P'],
+      ]
+        .map(
+          ([name, ...keys]) =>
+            '<div class="keys"><span>' +
+            name +
+            '</span><span>' +
+            keys.map((k) => '<kbd>' + k + '</kbd>').join('') +
+            '</span></div>',
+        )
+        .join('') +
+        '<p>Look for amber diamonds. Doors dampen sound. If the Listener sees you, hold the center of your beam on its face or run and break sight.</p><div class="minor">Headphones recommended · Contains flashing lights. Flicker can be reduced in settings.</div>',
+      flat('back'),
+    ),
+    returnTo,
+  )
+}
+function lockPointer() {
+  if (document.pointerLockElement || !engine) return
+  try {
+    engine.c.requestPointerLock()?.catch(() => {})
+  } catch {}
+}
+function resume() {
+  if (!playing) return home()
+  keys = {}
+  mode = 'play'
+  back = null
+  modal.hidden = true
+  modal.innerHTML = ''
+  hud.hidden = false
+  last = performance.now()
+  audio.pause(false)
+  lockPointer()
+}
+function init() {
+  if (world) return
+  engine = view($('screen'), prefs)
+  world = facility(engine.scene)
+  ai = new Presence(engine.scene, world, event)
+}
+async function boot(saved) {
+  if (loading) return
+  stopVoice()
+  loading = true
+  mode = 'loading'
+  audio.start()
+  audio.volume(prefs.vol)
+  play('terminal')
+  show(
+    '<div class="end"><span class="eyebrow">B6 &nbsp; / &nbsp; RECOVERY LINK</span><h2>Acquiring signal</h2><p>Use headphones to locate sounds behind you.</p></div>',
+    null,
+    'loading',
+  )
+  try {
+    await document.fonts.load('64px Barlow')
+    await new Promise((r) => setTimeout(r, 80))
+    init()
+    playing = true
+    menu.hidden = true
+    data = saved ?? { flags: {}, notes: [], sectors: [], elapsed: 0 }
+    p = {
+      x: 0,
+      z: 7.63,
+      yaw: 0,
+      pitch: -0.065,
+      y: 1.6,
+      crouch: false,
+      flash: true,
+      stamina: 1,
+      bob: 0,
+      pace: 0,
+      vx: 0,
+      vz: 0,
+      noise: 0,
+      ...saved?.pos,
+    }
+    time = 0
+    if (TESTING) window.qa.frames = 0
+    timers = {}
+    fx = { stress: 0, tilt: 0, pulse: 0, ex: 1e4, ez: 1e4 }
+    doors(false)
+    previousRoom = null
+    target = null
+    delete $('guide').dataset.text
+    $('pip').className = ''
+    for (let id of ['use', 'guide', 'caption', 'toast', 'zone', 'objective']) $(id).textContent = ''
+    for (let d of world.doors) {
+      d.open = saved?.open?.includes(d.id + ':' + d.x) || false
+      d.f = +d.open
+      d.hits = d.need = d.rattle = 0
+    }
+    for (let l of world.lights) l.cutFrom = l.cutUntil = -9
+    p.zone = roomAt(p.x, p.z).id
+    stage()
+    ai.reset(p)
+    world.tick(0, p, time, locked, hidden)
+    engine.render(p, 0, 0.016, world, fx)
+    if (saved) ramSave = JSON.stringify(saved)
+    else save()
+    loading = false
+    opening(saved)
+  } catch (e) {
+    loading = false
+    console.error(e)
+    show(
+      panel(
+        'Display error',
+        'Signal lost',
+        '<p>' +
+          e.message +
+          '</p><p>Enable WebGL 2 and hardware acceleration in a current desktop browser.</p>',
+        flat('home'),
+      ),
+      home,
+    )
+  }
+}
+function opening(saved) {
+  let title = saved ? 'Signal restored' : 'Recovery ward',
+    text = saved
+      ? task()
+      : 'You wake to the click of a tape machine. A voice on the ward intercom is reading your name. It has been reading it for nineteen hours.'
+  show(
+    panel(
+      'Orpheus Research &nbsp; / &nbsp; Level B6',
+      title,
+      '<p>' +
+        text +
+        '</p><div class="keys">Move &amp; look <span><kbd>W A S D</kbd><kbd>Mouse</kbd></span></div><div class="keys">Interact &amp; flashlight <span><kbd>E</kbd><kbd>F</kbd></span></div><div class="keys">Field log &amp; map <kbd>Tab</kbd></div><div class="minor" style="margin-top:1em">Flickering lights · Adjust in settings</div>',
+      button('settings', 'Settings') + button('enter', saved ? 'Resume' : 'Open eyes', true),
+    ),
+    home,
+    'opening',
+  )
+}
+function enter() {
+  resume()
+  $('black').style.transition = 'none'
+  $('black').style.opacity = 1
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      $('black').style.transition = 'opacity 1.45s'
+      $('black').style.opacity = 0
+    }),
+  )
+  if (!data.flags.card) {
+    play('heart')
+    voice('wake')
+  }
+  if (p.finale) escapeStart()
+}
+modal.addEventListener('input', (e) => {
+  let k = e.target.dataset.pref
+  if (!k) return
+  prefs[k] = +e.target.value / (k === 'fov' ? 1 : 100)
+  e.target.nextElementSibling.textContent = e.target.value + (k === 'fov' ? '°' : '%')
+  audio.volume(prefs.vol)
+  if (k === 'res') engine?.quality()
+  store(prefKey, prefs)
+})
+document.addEventListener('click', (e) => {
+  let go = e.target.closest('[data-go]')?.dataset.go
+  if (!go) return
+  if (go === 'start' && read(saveKey)?.flags && mode === 'title') {
+    show(
+      panel(
+        'New game',
+        'Restart the shift?',
+        '<p>Your current checkpoint will be replaced when you begin.</p>',
+        flat('home', 'Cancel') + button('restart', 'New game', true),
+      ),
+      home,
+    )
+    return
+  }
+  if (go === 'start' || go === 'restart') return boot(null)
+  if (go === 'continue' || go === 'checkpoint')
+    return boot(go === 'checkpoint' && ramSave ? JSON.parse(ramSave) : read(saveKey))
+  if (go === 'replay') {
+    let old = JSON.parse(ramSave)
+    delete old.flags.choice
+    old.pos = { x: 0, z: -73, yaw: 0, pitch: 0, flash: true }
+    store(saveKey, old)
+    ramSave = JSON.stringify(old)
+    return boot(old)
+  }
+  if (go === 'back') return back?.()
+  if (go === 'home') return home()
+  if (go === 'enter') return enter()
+  if (go === 'resume') return resume()
+  if (go === 'settings' || go === 'controls') {
+    returnTo = mode === 'opening' ? () => opening(data.elapsed > 0) : playing ? pause : home
+    return go === 'settings' ? settings() : controls()
+  }
+  if (go.startsWith('toggle-')) {
+    let k = go.slice(7)
+    prefs[k] = +!prefs[k]
+    store(prefKey, prefs)
+    engine?.quality()
+    return settings()
+  }
+  if (go === 'full') {
+    ;(document.fullscreenElement
+      ? document.exitFullscreen()
+      : document.documentElement.requestFullscreen()
+    )
+      .then(settings)
+      .catch(() => {})
+    return
+  }
+  if (go === 'journal') {
+    audio.pause(false)
+    return journal()
+  }
+  if (go.startsWith('read-')) return note(go.slice(5), journal)
+  if (go === 'send' || go === 'cut') return decision(go)
+})
+artwork()
+queueMicrotask(home)
+
+// Recorded fragments and the physical papers deliberately disagree about who survived.
+const lines = {
+  west: 'We moved all six beds into the ward. This morning there were twelve. The new ones are on the ceiling.',
+  east: 'June, I still have the little blue box. The one we buried at the foot of the apple tree. Please take me home.',
+  bed: 'Emergency call from the recovery ward. This is June Vale. The thing in my bed has my voice. What do I sound like now?',
+  wake: 'Patient Six. If you can hear me, pick up your badge.',
+  badge: 'The surface lift is out of service. Check the Stores for a ceramic link.',
+  cross: 'If it turns its head, keep your light on its face.',
+  power: 'Bus online. Six patients present. Seven heartbeats.',
+  radio: 'June, it’s me. I can hear you through the walls. One. Nine. Zero. Four. Open the door.',
+  archive: 'We did not record a voice. We gave it one.',
+  lab: 'Voiceprint accepted. Welcome back, June.',
+  isolation: 'Isolation empty. You may now remove the restraints.',
+  return: 'June, come back. Please. Please let me go home.',
+  run: 'Surface lift unlocked. Run. Do not look back.',
+  send: 'We have your signal. How many of you are down there?',
+  cut: 'Patient Six discharged. Good night, June.',
+}
+let speech,
+  serial = 0,
+  mimicry = null
+const decoded = new Map()
+function clip(id) {
+  if (!decoded.has(id))
+    decoded.set(
+      id,
+      audio.ctx.decodeAudioData(Uint8Array.from(atob(CLIPS[id]), (x) => x.charCodeAt(0)).buffer),
+    )
+  return decoded.get(id)
+}
+function stopVoice() {
+  serial++
+  if (speech) speech.stop()
+  if (mimicry) mimicry.stop()
+  speech = mimicry = null
+}
+// The Listener replays pieces of voices you have already heard, slowed and
+// filtered by whatever stands between you, from where it actually is.
+async function mimic(x, z, clear) {
+  if (speech || mimicry || !audio.ctx || audio.paused) return
+  const f = data.flags
+  const heard = [
+    'wake',
+    f.card && 'badge',
+    f.power && 'power',
+    f.radio && 'radio',
+    f.radio && 'radio',
+    f.tape && 'archive',
+    f.lab && 'lab',
+    f.east && 'east',
+    f.east && 'east',
+    f.bed && 'bed',
+  ].filter(Boolean)
+  const id = heard[Math.floor(Math.random() * heard.length)],
+    ctx = audio.ctx,
+    buf = await clip(id)
+  if (mode !== 'play' || speech || mimicry) return
+  const rate = 0.83 + Math.random() * 0.1,
+    span = Math.min(buf.duration / rate - 0.2, 1.3 + Math.random() * 1.3),
+    from = Math.random() * Math.max(0, buf.duration - span * rate),
+    now = ctx.currentTime
+  const src = (mimicry = ctx.createBufferSource()),
+    low = ctx.createBiquadFilter(),
+    high = ctx.createBiquadFilter(),
+    env = ctx.createGain(),
+    send = ctx.createGain()
+  src.buffer = buf
+  src.playbackRate.value = rate
+  src.detune.setValueAtTime(0, now)
+  src.detune.linearRampToValueAtTime(-90 - Math.random() * 120, now + span)
+  low.type = 'lowpass'
+  low.frequency.value = clear ? 2300 : 640
+  high.type = 'highpass'
+  high.frequency.value = 210
+  env.gain.setValueAtTime(0, now)
+  env.gain.linearRampToValueAtTime(clear ? 0.62 : 0.95, now + 0.09)
+  env.gain.setValueAtTime(clear ? 0.62 : 0.95, now + span - 0.3)
+  env.gain.linearRampToValueAtTime(0, now + span)
+  send.gain.value = 0.55
+  src.connect(high).connect(low).connect(env).connect(audio._pan(audio.bus, x, 1.95, z))
+  env.connect(send).connect(audio.room)
+  src.onended = () => mimicry === src && (mimicry = null)
+  src.start(now, from, span * rate + 0.05)
+  // Caption the fragment that is actually audible.
+  const words = lines[id].split(' '),
+    a = Math.floor((from / buf.duration) * words.length),
+    b = Math.max(a + 1, Math.round(((from + span * rate) / buf.duration) * words.length))
+  say(clear ? 'NEARBY' : 'THROUGH THE WALL', '…' + words.slice(a, b).join(' ').replace(/[.,]$/, '') + '…', span + 1.4)
+}
+async function voice(id, speaker = 'INTERCOM') {
+  stopVoice()
+  const token = serial
+  if (speaker) say(speaker, lines[id], id === 'radio' ? 12 : 6)
+  if (!audio.ctx) return
+  const ctx = audio.ctx,
+    buf = await clip(id)
+  if (token !== serial) return
+  const src = (speech = ctx.createBufferSource()),
+    level = ctx.createGain(),
+    delay = ctx.createDelay(),
+    wet = ctx.createGain()
+  src.buffer = buf
+  level.gain.value = 0.9
+  wet.gain.value = 0.24
+  delay.delayTime.value = 0.139
+  src.connect(level)
+  level.connect(audio.bus)
+  level.connect(delay)
+  delay.connect(wet)
+  wet.connect(audio.return)
+  wet.connect(audio.bus)
+  src.start()
+  if (speaker) timers.caption = time + buf.duration + 0.32
+}
+const documents = {
+  west: [
+    'Loop A · Orderly',
+    'Emergency network   /   West tunnel',
+    '“We moved all six beds into the ward. This morning there were twelve. The new ones are on the ceiling.”',
+    'The same message is playing on a second line, three seconds ahead.',
+    '<b>Loop B</b> is bleeding through the east passage between Records and Stores.',
+  ],
+  east: [
+    'Loop B · Mara',
+    'Emergency network   /   East tunnel',
+    '“June, I still have the little blue box. The one we buried at the foot of the apple tree. Please take me home.”',
+    'A high, thin note sounds underneath the voice. You can feel it in the roots of your teeth.',
+    '<b>Loop C</b> is coming from the ward where you woke up.',
+  ],
+  bed: [
+    'Loop C · Patient Six',
+    'Emergency network   /   Ward 00',
+    '“Emergency call from the recovery ward. This is June Vale. The thing in my bed has my voice. What do I sound like now?”',
+    'The call is still connected. At the other end, something knocks twice on the glass of the receiver.',
+    '<b>All loops closed.</b> Follow the spine north to Deep Receiver 07.',
+  ],
+  wardnote: [
+    'Intake sheet',
+    'Ward 00   /   19 April 1986',
+    'PATIENT 06 &nbsp; — &nbsp; June Vale, 32<br>Next of kin &nbsp; — &nbsp; Mara Vale, sister',
+    'June identified her sister’s voice in a blank reel. She begged us to lower a microphone into the borehole.',
+    'Mara died in the first survey, twelve years before the borehole was drilled.',
+    'At 03:10 June began answering questions a second before I asked them.',
+  ],
+  memo: [
+    'Maintenance slip',
+    'Stores 02   /   Bus transfer',
+    'The lift trips whenever the antenna wakes up. I left a spare ceramic link <b>beyond the damaged shutter</b>. Crawl underneath.',
+    'Run the panel in Power Plant at exactly <b>24 A</b>. Breaker <b>IV</b> arcs into the coolant return. Keep IV open, even if the sum looks right.',
+    'If you hear someone matching your steps in the service passage, stand still. Count how many more they take.',
+  ],
+  record: [
+    'Listening log',
+    'Records 04   /   Reel 6',
+    'The tape is in the far north corner, past the desk. Take it across the hall to Radio Relay.',
+    'Set carrier to <b>87.6 MHz</b>. Adjust the phase until the two traces lie on top of each other.',
+    'We tried running the tape backward. She started crying before we touched the reel.',
+  ],
+  radio: [
+    'Voice on tape',
+    'Relay 03   /   Transcript',
+    'MARA &nbsp; “June, it’s me. I can hear you through the walls.”',
+    'A chair scrapes across concrete. The recording picks up the sound of you sitting down.',
+    '“<b>One. Nine. Zero. Four.</b> Open the door.”',
+    'The recording date on the box is tomorrow.',
+  ],
+  labnote: [
+    'Trial report',
+    'Lab 05   /   Shift lead',
+    'The subject in Isolation follows movement by sound. In darkness it will walk past a person who keeps low and still.',
+    'A steady light aimed at its face interrupts the response. Repeated exposure requires a recovery interval.',
+    'We fed it four notes. It sent back my daughter singing in the bath. She was home, asleep, twelve kilometers above us.',
+  ],
+  letter: [
+    'Folded letter',
+    'Isolation 06   /   In your handwriting',
+    'Dear June,',
+    'I know what she sounds like when she’s scared too. Before you send that signal up, ask her what we buried at the foot of the apple tree.',
+    'She’ll tell you it was a little blue box. She’ll tell you what was inside.',
+    'We never had an apple tree.',
+  ],
+}
+function task() {
+  const f = data.flags
+  if (f.choice) return 'Sprint south to the surface lift in Ward 00.'
+  if (!f.card) return 'Collect the staff badge in the ward.'
+  if (!f.fuse) return 'Find a ceramic link in Stores 02.'
+  if (!f.power) return 'Restore the bus in Power Plant 01.'
+  if (!f.tape) return 'Recover the patient tape in Records 04.'
+  if (!f.radio) return 'Tune the receiver at Radio Relay 03.'
+  if (!f.gate) return 'Open the security gate north of Relay.'
+  if (!f.lab && !f.isolation) return 'Release the locks in Lab 05 and Isolation 06.'
+  if (!f.lab) return 'Complete the echo test in Lab 05.'
+  if (!f.isolation) return 'Silence the array in Isolation 06.'
+  if (!f.west) return 'Trace loop A in the west tunnel between Lab and Relay.'
+  if (!f.east) return 'Trace loop B in the east tunnel between Records and Stores.'
+  if (!f.bed) return 'Trace loop C inside Recovery Ward 00.'
+  return 'Reach the deep receiver in Sector 07.'
+}
+
+function stage() {
+  let f = data.flags
+  p.stage = f.choice
+    ? 6
+    : f.lab && f.isolation
+      ? 5
+      : f.lab || f.isolation
+        ? 4
+        : f.gate || f.radio
+          ? 3
+          : f.power
+            ? 2
+            : f.card
+              ? 1
+              : 0
+  p.finale = p.stage === 6
+}
+function locked(d) {
+  let f = data.flags
+  return (
+    { ward: !f.card, bus: !f.power, gate: !f.gate, bypass: !f.gate, vault: !f.bed, inner: !f.bed }[
+      d.id
+    ] || false
+  )
+}
+function signal() {
+  let f = data.flags
+  if (!f.lab || !f.isolation || f.bed) return null
+  return !f.west ? 'west' : !f.east ? 'east' : 'bed'
+}
+function hidden(o) {
+  if (o.type === 'speaker') return signal() !== o.id
+  return (
+    !!data.flags[o.id] ||
+    (o.type === 'note' && data.notes.includes(o.id)) ||
+    (o.id === 'lift' && !p.finale) ||
+    (p.finale && o.id !== 'lift')
+  )
+}
+let ramSave
+function save() {
+  data.pos = { x: p.x, z: p.z, yaw: p.yaw, pitch: p.pitch, flash: p.flash, crouch: p.crouch, y: p.y }
+  data.open = world.doors.filter((d) => d.open).map((d) => d.id + ':' + d.x)
+  ramSave = JSON.stringify(data)
+  store(saveKey, data)
+}
+function mapSVG() {
+  let X = (x) => 335 + x * 16,
+    Z = (z) => 660 + z * 7.8
+  const text = (x, z, s) =>
+    '<text text-anchor="middle" x="' +
+    X(x) +
+    '" y="' +
+    (Z(z) + 8) +
+    '" fill="#e3ede4" font-size="24" font-family="Barlow" letter-spacing="1">' +
+    s +
+    '</text>'
+  let a =
+    '<svg viewBox="0 0 670 762" class="map"><defs><pattern id="grid" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" fill="none" stroke="#88e3d41a"/></pattern></defs><rect width="670" height="762" fill="url(#grid)"/>'
+  for (let b of rooms) {
+    let col = data.sectors.includes(b.id) ? '#264540' : '#101919'
+    a +=
+      '<rect x="' +
+      X(b.x - b.w / 2) +
+      '" y="' +
+      Z(b.z - b.d / 2) +
+      '" width="' +
+      b.w * 16 +
+      '" height="' +
+      b.d * 7.8 +
+      '" fill="' +
+      col +
+      '" stroke="#86ada8" stroke-width="1.5"/>'
+    if (b.no !== 'B6' && b.id !== 'Spine') a += text(b.x, b.z, b.no + ' ' + b.id.toUpperCase())
+  }
+  for (let d of world.doors) {
+    a +=
+      '<path transform="translate(' +
+      X(d.x) +
+      ' ' +
+      Z(d.z) +
+      ') rotate(' +
+      (-d.ry * 180) / Math.PI +
+      ')" d="M-13 0H13" stroke="' +
+      (locked(d) ? '#ff673a' : d.open ? '#7ff8e2' : '#c4d6cf') +
+      '" stroke-width="5"/>'
+  }
+  if (signal()) {
+    let s = world.things.find((o) => o.id === signal())
+    a +=
+      '<circle cx="' +
+      X(s.id === 'bed' ? 0 : s.x) +
+      '" cy="' +
+      Z(s.id === 'bed' ? 5 : s.z) +
+      '" r="54" fill="#7be0d929" stroke="#8af7e1" stroke-width="2" stroke-dasharray="6 4"/>'
+  }
+  a +=
+    '<g transform="translate(' +
+    X(p.x) +
+    ' ' +
+    Z(p.z) +
+    ') rotate(' +
+    (-p.yaw * 180) / Math.PI +
+    ')"><circle r="17" fill="#ffb43e29"/><path d="M0 -13L9 10L0 6L-9 10Z" fill="#ffb43e" stroke="#181510" stroke-width="2"/></g>'
+  return a + text(-15, -75, '↑ N') + '</svg>'
+}
+function journal() {
+  const f = data.flags,
+    inv = [
+      f.card ? 'Staff badge' : '',
+      f.fuse && !f.power ? 'Ceramic link' : '',
+      f.tape ? 'Patient tape' : '',
+      f.lab ? 'Voiceprint' : '',
+      f.isolation ? 'Null key' : '',
+      signal() ? 'Direction finder' : '',
+    ].filter(Boolean)
+  play('paper')
+  show(
+    panel(
+      'B6   /   ' + roomAt(p.x, p.z).name,
+      'Field log',
+      '<div class="columns"><div>' +
+        mapSVG() +
+        '<div class="minor" style="text-align:center">Amber · You &nbsp; / &nbsp; Red · Sealed</div></div><div><h3>Current objective</h3><p>' +
+        task() +
+        '</p><h3>Inventory</h3>' +
+        (inv.join(' &nbsp; / &nbsp; ') || 'Empty') +
+        '<h3>Documents &nbsp; ' +
+        data.notes.length +
+        ' / 9</h3>' +
+        (data.notes
+          .map(
+            (id) => '<button class="entry" data-go="read-' + id + '">' + documents[id][0] + '</button>',
+          )
+          .join('') || '<p>No documents collected.</p>') +
+        '</div></div>',
+      flat('resume', 'Return to station') + '<small class="minor">Autosave on progress</small>',
+      true,
+    ),
+  )
+}
+function note(id, ret = resume) {
+  const [title, sub, ...pars] = documents[id]
+  play('paper')
+  if (!data.notes.includes(id)) {
+    data.notes.push(id)
+    save()
+  }
+  show(
+    panel(
+      sub,
+      title,
+      pars.map((t) => '<p>' + t + '</p>').join(''),
+      flat('back', ret === journal ? 'Field log' : 'Close') + '<span class="minor">Filed in log</span>',
+    ),
+    ret,
+  )
+}
+function fade(id, t) {
+  timers[id] = time + t
+  $(id).style.opacity = 1
+}
+function toast(s, t = 3.4) {
+  $('toast').textContent = s
+  fade('toast', t)
+}
+function say(who, s, t) {
+  $('caption').innerHTML = '<small>' + who + '</small>' + s
+  fade('caption', t)
+}
+function goal() {
+  $('objective').innerHTML = '<small>Objective &nbsp; / &nbsp; Tab</small>' + task()
+  fade('objective', 7)
+}
+function solve(id) {
+  let f = data.flags
+  f[id] = true
+  stage()
+  play('success')
+  p.noise = 0.88
+  ai.grace = Math.max(ai.grace, 1.8)
+  if (id === 'gate') {
+    let d = world.doors.find((d) => d.id === 'gate')
+    d.open = true
+    audio.play('door', d.x, d.z)
+  }
+  save()
+  goal()
+  if (id === 'power') {
+    play('power')
+    fx.flickUntil = time + 2.6
+    voice('power')
+  }
+  if (id === 'radio') {
+    voice('radio', 'TAPE 06')
+    note('radio')
+    return
+  }
+  if (id === 'lab' || id === 'isolation') voice(id)
+  if (signal()) {
+    show(
+      panel(
+        'Handset   /   Direction finder',
+        'Three open loops',
+        '<p>Someone is holding the emergency channel open. Your badge vibrates with each pulse. It gets faster as you approach the active intercom.</p><p><b>Follow the stereo ping</b> and check the signal meter. Switch off your flashlight with <b>F</b> before you use a speaker.</p><p>Start in the west service tunnel between the Lab and Radio Relay. The map marks the active region.</p>',
+        button('journal', 'View map') + button('resume', 'Begin trace', true),
+      ),
+    )
+    return
+  }
+  resume()
+  toast(
+    'Checkpoint saved   /   ' +
+      {
+        power: 'Bus energized',
+        gate: 'Security released',
+        lab: 'Voiceprint recorded',
+        isolation: 'Null key acquired',
+      }[id],
+  )
+}
+function terminal(id) {
+  play('terminal')
+  puzzle(id, { show: (html) => show(html), play, close: resume, solve, data })
+}
+function use() {
+  if (mode !== 'play') return
+  let o = findTarget(),
+    f = data.flags
+  if (!o) return
+  const { id, x, z } = o
+  if (o.parts) {
+    if (locked(o)) {
+      if (id === 'gate' && f.radio) return terminal('gate')
+      audio.play('locked', x, z)
+      p.noise = 0.56
+      toast(
+        {
+          ward: 'Staff badge required',
+          bus: 'No power · Restore the bus',
+          gate: 'Passcode needed · Tune the Relay',
+          bypass: 'Interlocked with central security gate',
+          vault: signal() ? 'Voice loop active · Follow the tracker' : 'Two locks · Lab and Isolation',
+        }[id] || 'Sealed',
+      )
+      goal()
+      return
+    }
+    if (p.finale && o.open) return
+    if (o.open && (Math.hypot(p.x - x, p.z - z) < 1 || Math.hypot(ai.x - x, ai.z - z) < 0.64)) {
+      toast('Step away from the threshold.')
+      return
+    }
+    o.open = !o.open
+    p.noise = 0.59
+    audio.play('door', x, z)
+    return
+  }
+  if (o.type === 'note') return note(id)
+  if (o.type === 'speaker') {
+    if (p.flash) {
+      play('error')
+      return toast('Light interference · Press F to switch off.')
+    }
+    f[id] = true
+    p.noise = 0.73
+    ai.grace = Math.max(ai.grace, 3)
+    play('terminal')
+    voice(id, null)
+    goal()
+    note(id)
+    return
+  }
+  if (id === 'lift') {
+    if (p.finale) return finish()
+    play('locked')
+    toast('Surface lift held by the deep receiver.')
+    return
+  }
+  if (hidden(o)) return
+  if (id === 'card' || id === 'tape' || id === 'fuse') {
+    play('pickup')
+    f[id] = true
+    stage()
+    goal()
+    save()
+    toast(o.label + '   /   Added to inventory')
+    if (id === 'card') voice('badge')
+    if (id === 'tape') voice('archive', 'MACHINE 04')
+    return
+  }
+  if (id === 'power' && !f.fuse) {
+    play('error')
+    toast('Empty socket · Find a ceramic link in Stores.')
+    return
+  }
+  if (id === 'radio' && !f.tape) {
+    play('error')
+    toast('Reel missing · Find the patient tape in Records.')
+    return
+  }
+  if (id === 'receiver') {
+    play('terminal')
+    voice('return', null)
+    show(
+      panel(
+        'Deep receiver   /   Uplink ready',
+        'One voice remains',
+        '<div class="readout">87.6 MHz &nbsp; / &nbsp; MARA VALE</div><p>“June, come back. Please. Please let me go home.”</p><p>You recognize your sister’s voice. Behind it, thousands of voices take a breath at the same time.</p><p>Sending the carrier will open the channel to the surface. Cutting the link will erase the only remaining copy of Mara’s voice.</p><p class="minor">Either action releases the surface lift. Run south through the spine to Ward 00.</p>',
+        button('cut', 'Erase carrier') + button('send', 'Transmit signal', true),
+      ),
+    )
+    return
+  }
+  terminal(id)
+}
+function decision(choice) {
+  data.flags.choice = choice
+  for (let d of world.doors) d.open = d.gate
+  Object.assign(p, {
+    x: 0,
+    z: -70.5,
+    yaw: Math.PI,
+    pitch: 0,
+    y: 1.6,
+    flash: true,
+    stamina: 1,
+    crouch: false,
+    vx: 0,
+    vz: 0,
+  })
+  stage()
+  ai.reset(p)
+  save()
+  resume()
+  escapeStart()
+}
+function escapeStart() {
+  play('broadcast')
+  goal()
+  voice('run')
+  fx.pulse = 1
+  fx.flickUntil = time + 1.75
+}
+// The lift beat: turn in the car, watch the ward, let the doors meet.
+function doors(shut) {
+  const d = $('doors')
+  if (shut) return d.classList.add('shut')
+  d.style.transition = 'none'
+  d.classList.remove('shut')
+  void d.offsetWidth
+  d.style.transition = ''
+}
+function cue(state, seconds, f) {
+  setTimeout(() => mode === state && f(), seconds * 1000)
+}
+function finish() {
+  if (mode !== 'play') return
+  stopVoice()
+  mode = 'closing'
+  keys = {}
+  back = null
+  hud.hidden = true
+  Object.assign(p, { sprint: false, moving: false, step: false, crouch: false })
+  const hunter = () => ai.actor.root.visible && !ai.ghost && ai.distance < 26
+  audio.play('door', 0, 9.3)
+  cue('closing', 0.8, () => doors(true))
+  cue('closing', 2.15, () => {
+    if (!hunter()) return audio.play('impact', 0, 9.6, 0.5)
+    audio.play('impact', p.x, p.z - 0.9, 1.5)
+    fx.pulse = prefs.flashFX ? 0.75 : 0
+    fx.shake = 1.2
+  })
+  cue('closing', 2.7, () => hunter() && audio.play('impact', p.x - 0.4, p.z - 0.9, 1.1))
+  cue('closing', 3.15, () => audio.play('lift'))
+  cue('closing', 5.6, ending)
+}
+function dying() {
+  stopVoice()
+  play('death')
+  if (mode !== 'play') return die()
+  mode = 'dying'
+  keys = {}
+  back = null
+  hud.hidden = true
+  Object.assign(p, { sprint: false, moving: false, step: false })
+  fx.pulse = prefs.flashFX ? 1 : 0
+  const b = $('black')
+  b.style.transition = 'opacity .45s ease-in .55s'
+  b.style.opacity = 1
+  cue('dying', 1.15, die)
+}
+// Both beats keep the scene alive after the simulation stops.
+function cinematic(dt) {
+  time += dt
+  const dying = mode === 'dying',
+    root = ai.actor.root
+  ai.pursue(dt, p, dying ? 0.78 : 1.45)
+  let look = null
+  if (root.visible && !ai.ghost && (dying || ai.distance < 26)) look = { x: ai.x, z: ai.z, y: 1.98 }
+  if (!dying) {
+    // Back into the car, facing out.
+    const k = Math.min(1, dt * 3.2)
+    p.x += (0 - p.x) * k
+    p.z += (8.95 - p.z) * k
+    look ||= { x: 0, z: 0, y: 1.5 }
+  }
+  if (look) {
+    const d = Math.max(0.35, Math.hypot(look.x - p.x, look.z - p.z))
+    p.yaw += wrap(Math.atan2(p.x - look.x, p.z - look.z) - p.yaw) * Math.min(1, dt * (dying ? 13 : 4))
+    p.pitch += (Math.atan2(look.y - p.y, d) * (dying ? 1 : 0.4) - p.pitch) * Math.min(1, dt * 8)
+  }
+  p.y += (1.63 - p.y) * Math.min(1, dt * 8)
+  p.bob += (0 - p.bob) * Math.min(1, dt * 5)
+  fx.stress = dying ? 1 : Math.min(1, fx.stress + dt * 0.4)
+  fx.pulse = prefs.flashFX ? Math.max(fx.pulse - dt * 0.7, dying ? 0.4 : 0) : 0
+  fx.tilt = (dying ? 0.03 : 0.006) * Math.sin(time * 31) * prefs.motion
+  fx.shake = Math.max(0, (fx.shake || 0) - dt * 0.8)
+  fx.dark = fx.darkUntil > time
+  fx.off = prefs.flashFX && fx.offUntil > time
+  fx.flick = false
+  fx.stutter = false
+  fx.ex = root.visible ? root.position.x : 1e4
+  fx.ez = root.visible ? root.position.z : 1e4
+  if (!dying)
+    audio.update(dt, {
+      ...p,
+      ex: ai.x,
+      ez: ai.z,
+      mode: ai.mode,
+      power: true,
+      quiet: false,
+      tension: 0.9,
+    })
+  engine.render(p, time, dt, world, fx)
+}
+function ending() {
+  let send = data.flags.choice === 'send'
+  play('ending')
+  voice(data.flags.choice, null)
+  show(
+    '<div class="end"><span class="eyebrow">Ending ' +
+      (send ? '01' : '02') +
+      ' &nbsp; / &nbsp; The Last Signal</span><h2>' +
+      (send ? 'Open channel' : 'Dead air') +
+      '</h2><canvas id="coda" width="840" height="128" style="width:95%;height:4.7em"></canvas>' +
+      (send
+        ? '<p>The lift stops just below the surface.</p><p>“We have your signal. How many of you are down there?”</p><p>You open your mouth. Every radio in the city answers in your sister’s voice.</p>'
+        : '<p>For the first time in twelve years, the lift plays music. There is nobody waiting when the doors open.</p><p>In the silence between two notes you hear your own heart, beating alone.</p>') +
+      (data.notes.length === 9
+        ? '<p class="amber">' +
+          (send
+            ? 'On the pavement, a little blue box.'
+            : 'On the pavement, a freshly planted apple tree.') +
+          '</p>'
+        : '') +
+      '<p class="minor">' +
+      data.notes.length +
+      ' / 9 documents recovered</p>' +
+      button('home', 'Title screen') +
+      button('replay', 'Revisit choice', true) +
+      '</div>',
+    home,
+    'ending',
+  )
+  const osc = $('coda').getContext('2d'),
+    started = performance.now()
+  // The signal either self-replicates or decays into a level line.
+  function coda(now) {
+    if (mode !== 'ending' || !osc.canvas.isConnected) return
+    let t = (now - started) * 0.001
+    osc.clearRect(0, 0, 840, 128)
+    osc.lineWidth = 2.2
+    osc.strokeStyle = send ? '#ffb248' : '#85e5d5'
+    osc.shadowColor = osc.strokeStyle
+    osc.shadowBlur = 9
+    osc.beginPath()
+    for (let i = 0; i < 840; i++) {
+      let u = i / 840,
+        amp = send ? 0.62 + 0.38 * Math.cos(t * 1.7) : Math.exp(-t * 1.44)
+      const window = Math.sin(Math.PI * u) ** 2,
+        carrier =
+          Math.sin(i * 0.117 - t * 3) * 0.6 +
+          Math.sin(i * 0.67 + t * 11) * 0.27 +
+          Math.cos(i * 0.37 + t * 17) * 0.13
+      let hum = amp * carrier * window
+      osc.lineTo(i, 64 + 58 * hum + Math.sin(t * 5 + u * 77) * 0.8)
+    }
+    osc.stroke()
+    requestAnimationFrame(coda)
+  }
+  requestAnimationFrame(coda)
+}
+function die() {
+  stopVoice()
+  show(
+    '<div class="end"><span class="eyebrow">Transmission interrupted</span><h2>It heard you</h2><p>' +
+      (p.finale
+        ? 'Run straight down the spine. Sprint in bursts and use the lift panel on the right of the doors.'
+        : 'Crouch in the dark. Close doors behind you. When it turns toward you, hold the light on its face until it recoils.') +
+      '</p>' +
+      button('home', 'Title screen') +
+      button('checkpoint', 'Retry checkpoint', true) +
+      '</div>',
+    home,
+    'death',
+  )
+}
+
+function event(name, x, z, value) {
+  if (TESTING) window.qa.events.push([name, x, z])
+  switch (name) {
+    case 'death':
+      return dying()
+    case 'blink':
+      // Lamps and torch drop out together for a few frames.
+      if (prefs.flashFX) fx.darkUntil = fx.offUntil = time + 0.14
+      value = 0.85
+      break
+    case 'mimic':
+      return mimic(x, z, value)
+    case 'bang': {
+      // Each blow shakes the leaves. Enough of them and an unlocked door gives.
+      const door = world.doors[value]
+      door.rattle = 0.4
+      door.hits = (door.hits || 0) + 1
+      door.need ||= 3 + Math.floor(Math.random() * 3)
+      if (Math.hypot(x - p.x, z - p.z) < 9) {
+        fx.pulse = Math.max(fx.pulse, prefs.flashFX ? 0.3 : 0)
+        fx.shake = Math.max(fx.shake || 0, 0.45)
+      }
+      if (door.hits >= door.need && !locked(door)) {
+        door.open = true
+        door.hits = door.need = 0
+        audio.play('door', x, z)
+        value = 1.6
+      } else value = 1
+      break
+    }
+    case 'cascade': {
+      // Tubes fail one after another, from the far end toward you, and stop just short.
+      const list = world.lights
+        .map((l) => [Math.hypot(l.x - p.x, l.z - p.z), l])
+        .filter(([d]) => d > 2.6 && d < 21)
+        .sort((a, b) => b[0] - a[0])
+        .map(([, l]) => l)
+      if (list.length < 3) {
+        fx.flickUntil = time + 1.7
+        name = 'flicker'
+        break
+      }
+      fx.pops = []
+      list.forEach((l, i) => {
+        l.cutFrom = time + 0.3 + i * 0.38
+        l.cutUntil = time + 0.3 + list.length * 0.38 + 3.2 + i * 0.3 + Math.random() * 0.4
+        fx.pops.push([l.cutFrom, l, 'pop'], [l.cutUntil, l, 'blink'])
+      })
+      fx.pops.sort((a, b) => a[0] - b[0])
+      return
+    }
+    case 'rumble': {
+      // Something enormous settles in the rock. Grit sifts out of the ceiling.
+      const a = Math.random() * Math.PI * 2
+      audio.play('rumble', p.x + Math.cos(a) * 11, p.z + Math.sin(a) * 11, 1.8)
+      fx.shake = 1
+      engine.dust(p.x, p.z)
+      return
+    }
+    case 'vent': {
+      // Something heavy shifting along the ducting overhead, passing over you.
+      const a = p.yaw + (Math.random() - 0.5) * 0.7,
+        dir = Math.random() < 0.65 ? 1 : -1,
+        side = (Math.random() - 0.5) * 1.6,
+        n = 8 + Math.floor(Math.random() * 5),
+        pts = []
+      for (let i = 0; i < n; i++) {
+        const u = (i / (n - 1) - 0.5) * 12 * dir
+        pts.push([p.x - Math.sin(a) * u + Math.cos(a) * side, p.z - Math.cos(a) * u - Math.sin(a) * side])
+      }
+      fx.vent = { pts, i: 0, next: time + 0.1, still: 0 }
+      return
+    }
+    case 'shift': {
+      const o = world.shift(p)
+      if (o) {
+        x = o.x
+        z = o.z
+      }
+      name = 'impact'
+      break
+    }
+    case 'blackout':
+      fx.darkUntil = time + 2.3
+      fx.offUntil = time + 0.36
+      fx.pulse = 0.51
+      name = 'flicker'
+      break
+    case 'flicker':
+      fx.flickUntil = time + 1.7
+      break
+    case 'slam': {
+      let near = world.doors
+        .filter(
+          (d) =>
+            d.open && Math.hypot(d.x - p.x, d.z - p.z) > 2 && Math.hypot(d.x - ai.x, d.z - ai.z) > 1.7,
+        )
+        .sort((a, b) => Math.hypot(x - a.x, z - a.z) - Math.hypot(x - b.x, z - b.z))[0]
+      if (near && Math.hypot(near.x - p.x, near.z - p.z) < 14) {
+        near.open = false
+        x = near.x
+        z = near.z
+        audio.play('door', x, z)
+      }
+      name = 'impact'
+      break
+    }
+    case 'stinger':
+    case 'screech':
+      fx.pulse = 0.87
+      if (!p.finale && !data.warned) {
+        toast('Hold your flashlight on its face.', 4)
+        data.warned = true
+      }
+      break
+    case 'repel':
+      fx.pulse = 0.5
+      break
+  }
+  audio.play(name, x, z, value)
+}
+function findTarget() {
+  let result = null,
+    best = 0
+  const dx = -Math.sin(p.yaw),
+    dz = -Math.cos(p.yaw)
+  for (let o of [...world.things, ...world.doors]) {
+    if ((o.parts && p.finale) || (!o.parts && hidden(o) && o.id !== 'lift')) continue
+    let x = o.x - p.x,
+      z = o.z - p.z,
+      d = Math.hypot(x, z)
+    if (d > (o.parts ? 2.65 : 2.5) || d < 0.08) continue
+    let facing = (dx * x + dz * z) / d
+    let vertical = Math.abs(Math.atan2((o.y || 1.45) - p.y, d) - p.pitch)
+    if (facing < (o.parts ? 0.59 : 0.74) || vertical > 1.06) continue
+    let factor = Math.max(0, 1 - (o.parts ? 0.44 : 0.79) / d)
+    if (!world.clear(p.x, p.z, p.x + x * factor, p.z + z * factor)) continue
+    let score = facing - d * 0.062 - vertical * 0.099
+    if (score > best) {
+      best = score
+      result = o
+    }
+  }
+  return result
+}
+function drawHud() {
+  let o = findTarget()
+  if (target !== o || o?.parts) {
+    target = o
+    $('pip').className = o ? 'on' : ''
+    let label = o?.label || ''
+    if (o?.parts)
+      label = o.open
+        ? 'Close door'
+        : o.id === 'gate' && !data.flags.gate
+          ? 'Security keypad'
+          : locked(o)
+            ? 'Inspect seal'
+            : 'Open door'
+    $('use').innerHTML = o ? '<kbd>E</kbd>' + label : ''
+  }
+  let channel = signal(),
+    meter = $('tracker')
+  meter.hidden = !channel
+  if (channel) {
+    let sender = world.things.find((o) => o.id === channel)
+    let dist = Math.hypot(p.x - sender.x, p.z - sender.z)
+    let n = Math.max(1, Math.floor(16 - 16 * Math.min(1, dist / 42)))
+    let text = 'RX &nbsp; ' + '▰'.repeat(n) + '<span>' + '▰'.repeat(16 - n) + '</span>'
+    if (meter.dataset.text !== text) {
+      meter.dataset.text = text
+      meter.innerHTML = text
+    }
+    if (time > (p.ping || 0) && !ai.quiet) {
+      p.ping = time + Math.min(1.65, 0.31 + dist * 0.048)
+      const gain = Math.min(1, 7 / (dist + 0.01))
+      audio.play(
+        'tone',
+        p.x + (sender.x - p.x) * gain,
+        p.z + (sender.z - p.z) * gain,
+        channel === 'west' ? 431 : channel === 'east' ? 523 : 673,
+      )
+    }
+  }
+  let guide = channel
+    ? '<kbd>F</kbd> Light off to listen &nbsp; <kbd>Tab</kbd> Search area'
+    : p.finale
+      ? '<kbd>Shift</kbd> Sprint &nbsp; · &nbsp; South to Ward 00 &nbsp; · &nbsp; Use lift panel'
+      : p.zone === 'Stores' && Math.abs(p.x - 9) < 3.7
+        ? '<kbd>C</kbd> Hold to crouch under the shutter'
+        : !data.flags.card
+          ? '<kbd>W A S D</kbd> Move &nbsp; <kbd>E</kbd> Interact &nbsp; <kbd>F</kbd> Light &nbsp; <kbd>Tab</kbd> Map'
+          : data.elapsed < 45
+            ? '<kbd>Shift</kbd> Sprint &nbsp; <kbd>C</kbd> Crouch &nbsp; <kbd>Tab</kbd> Field log'
+            : ''
+  if (!document.pointerLockElement && !grab && time > 1)
+    guide = 'Click to capture mouse &nbsp; / &nbsp; Drag or use arrow keys to look'
+  if ($('guide').dataset.text !== guide) {
+    $('guide').dataset.text = guide
+    $('guide').innerHTML = guide
+  }
+  $('vitals').style.opacity = p.stamina < 0.997 ? 1 : 0
+  $('vitals').firstElementChild.style.width = p.stamina * 100 + '%'
+  for (let k in timers)
+    if (time > timers[k]) {
+      $(k).style.opacity = 0
+      delete timers[k]
+    }
+}
+function walk(dt) {
+  const held = (...codes) => codes.some((k) => keys[k])
+  let xx = +held('KeyD') - held('KeyA'),
+    zz = +held('KeyW') - held('KeyS'),
+    length = Math.hypot(xx, zz)
+  p.yaw += (+held('ArrowLeft') - held('ArrowRight')) * dt * 2.17
+  p.pitch = Math.max(-1.38, Math.min(1.38, p.pitch + (+held('ArrowUp') - held('ArrowDown')) * dt * 1.58))
+  p.crouch =
+    held('KeyC', 'ControlLeft', 'ControlRight') ||
+    (p.crouch &&
+      world.low.some((b) => p.x > b.l - 0.33 && p.x < b.r + 0.33 && p.z > b.t - 0.33 && p.z < b.b + 0.33))
+  p.y += ((p.crouch ? 0.97 : 1.63) - p.y) * Math.min(1, dt * 11)
+  p.sprint = !!length && !p.crouch && held('ShiftLeft', 'ShiftRight') && p.stamina > 0 && !p.spent
+  let speed = p.sprint ? 5.1 : p.crouch ? 1.3 : 2.65
+  if (p.sprint) {
+    p.stamina = Math.max(0, p.stamina - dt / 6)
+    p.recover = time + 0.88
+    if (!p.stamina) p.spent = true
+  } else if (time > (p.recover || 0)) {
+    p.stamina = Math.min(1, p.stamina + dt * 0.214)
+    if (p.stamina > 0.37) p.spent = false
+  }
+  let a = p.yaw,
+    k = speed / (length || 1),
+    s = Math.sin(a),
+    c = Math.cos(a),
+    smooth = 1 - Math.exp(-dt * 18)
+  p.vx += ((c * xx - s * zz) * k - p.vx) * smooth
+  p.vz += ((-c * zz - s * xx) * k - p.vz) * smooth
+  let startX = p.x,
+    startZ = p.z,
+    parts = Math.ceil((dt * speed) / 0.11)
+  for (let i = 0; i < parts; i++) {
+    let x = p.x + (p.vx * dt) / parts,
+      z = p.z + (p.vz * dt) / parts
+    if (world.free(x, p.z, 0.317, !p.crouch)) p.x = x
+    if (world.free(p.x, z, 0.317, !p.crouch)) p.z = z
+  }
+  // Once, deep in the facility, a side door lets out into the wrong section of
+  // the spine. The lamps swap sides, the stencils change, the door shuts behind.
+  if (
+    !data.loop &&
+    p.stage >= 4 &&
+    !p.finale &&
+    ai.mode === 'dormant' &&
+    !ai.ghost &&
+    Math.abs(startX) >= 1.95 &&
+    Math.abs(p.x) < 1.95 &&
+    Math.sign(startX) === Math.sign(p.x) &&
+    (!TESTING || window.qa.loop)
+  ) {
+    const from = [-46, -28].find((z) => Math.abs(p.z - z) < 0.95)
+    if (from !== undefined && world.free(p.x, p.z + 18, 0.33, true)) {
+      const side = Math.sign(p.x)
+      p.z += 18
+      data.loop = true
+      fx.reclose = world.doors.find((d) => d.x === side * 2.5 && d.z === from + 18)
+      fx.recloseBy = time + 15
+      fx.whisperAt = time + 1.35
+      event('blink', p.x, p.z)
+    }
+  }
+  let dist = Math.hypot(p.x - startX, p.z - startZ)
+  p.moving = dist > dt * 0.12
+  p.bob += (+p.moving - p.bob) * dt * 6
+  let pace = p.pace
+  p.pace += dist * (p.sprint ? 2.32 : p.crouch ? 4.48 : 3.36)
+  p.step = Math.floor(pace / Math.PI) !== Math.floor(p.pace / Math.PI)
+  if (p.step) play('step', p.sprint ? 1.35 : p.crouch ? 0.42 : 1)
+  let b = roomAt(p.x, p.z)
+  p.zone = b.id
+  if (b !== previousRoom) {
+    previousRoom = b
+    if (!data.sectors.includes(b.id)) data.sectors.push(b.id)
+    $('zone').innerHTML = '<small>Level B6 &nbsp; / &nbsp; ' + b.no + '</small>' + b.name
+    fade('zone', 3.7)
+    goal()
+  }
+  if (p.z < -3.7 && !data.warning && !p.finale) {
+    data.warning = true
+    voice('cross', 'UNKNOWN')
+  }
+}
+// Electrical tells: ballasts arc near the Listener, and the torch browns out
+// when it is close. Never during a pursuit, when the beam matters most.
+function interference(dt) {
+  const root = ai.actor.root
+  fx.ex = root.visible ? root.position.x : 1e4
+  fx.ez = root.visible ? root.position.z : 1e4
+  const near = Math.hypot(fx.ex - p.x, fx.ez - p.z)
+  if (!ai.chasing && near < 7.5 && prefs.flashFX && p.flash && time > (fx.stutterNext || 0)) {
+    fx.stutterUntil = time + 0.06 + Math.random() * 0.16
+    fx.stutterNext = time + (0.7 + Math.random() * 2.2) * (0.45 + near / 7.5)
+  }
+  fx.stutter = time < (fx.stutterUntil || 0)
+  if (root.visible && !ai.quiet && time > (fx.buzzNext || 0)) {
+    const lamp = world.lights.find((l) => (l.x - fx.ex) ** 2 + (l.z - fx.ez) ** 2 < 25)
+    if (lamp) {
+      audio.play('buzz', lamp.x, lamp.z, 0.75)
+      fx.buzzNext = time + 1.4 + Math.random() * 2.8
+    }
+  }
+  fx.shake = Math.max(0, (fx.shake || 0) - dt * 0.55)
+  // A failing tube overhead buzzes while it stutters, and now and then spits.
+  const lamp = world.lights[0]
+  if (lamp?.arcing && lamp.dist < 20 && time > (fx.arcNext || 0)) {
+    audio.play('buzz', lamp.x, lamp.z, 0.4)
+    if (Math.random() < 0.18) engine.sparks(lamp.x, lamp.y + 0.1, lamp.z)
+    fx.arcNext = time + 0.45 + Math.random() * 0.9
+  }
+  while (fx.pops?.length && fx.pops[0][0] <= time) {
+    const [, l, kind] = fx.pops.shift()
+    audio.play(kind, l.x, l.z, kind === 'pop' ? 1 : 0.4)
+    if (kind === 'pop') engine.sparks(l.x, l.y + 0.1, l.z)
+  }
+  // The crawl overhead keeps pace with you. Stand still and it waits, then
+  // settles directly above your head.
+  const v = fx.vent
+  if (v && time > v.next) {
+    if (!p.moving && v.i > 1) {
+      v.still ||= time
+      if (time - v.still > 3.4) {
+        audio.play('crawl', p.x, p.z, 1.35)
+        fx.vent = null
+      } else v.next = time + 0.1
+    } else {
+      v.still = 0
+      const [x, z] = v.pts[v.i++]
+      audio.play('crawl', x, z, 0.95)
+      v.next = time + 0.22 + Math.random() * 0.26 + (Math.random() < 0.16 ? 0.8 : 0)
+      if (v.i >= v.pts.length) fx.vent = null
+    }
+  }
+  // Aftermath of the wrong door: a breath behind you, then the door you came
+  // through closes on a room you never entered.
+  if (fx.whisperAt && time > fx.whisperAt) {
+    fx.whisperAt = 0
+    audio.play('whisper', p.x + Math.sin(p.yaw) * 1.7, p.z + Math.cos(p.yaw) * 1.7)
+  }
+  const d = fx.reclose
+  if (d && (time > fx.recloseBy || (Math.hypot(p.x - d.x, p.z - d.z) > 1.4 && Math.hypot(ai.x - d.x, ai.z - d.z) > 1.5))) {
+    fx.reclose = null
+    if (d.open && time <= fx.recloseBy) {
+      d.open = false
+      audio.play('door', d.x, d.z)
+    }
+  }
+}
+function animate(stamp) {
+  requestAnimationFrame(animate)
+  let dt = Math.max(0.001, Math.min(0.086, (stamp - last) * 0.001))
+  last = stamp
+  if (!playing) return
+  if (mode === 'dying' || mode === 'closing') return cinematic(dt)
+  if (mode !== 'play') {
+    if (mode === 'modal')
+      audio.update(dt, {
+        ...p,
+        tension: 0.07,
+        moving: false,
+        stamina: 1,
+        power: data.flags.power,
+        mode: 'dormant',
+      })
+    return
+  }
+  time += dt
+  data.elapsed += dt
+  // Cosine of half the horizontal field of view: where peripheral vision starts.
+  p.edge = Math.cos(Math.atan(Math.tan((engine.eye.fov * Math.PI) / 360) * engine.eye.aspect))
+  walk(dt)
+  world.tick(dt, p, time, locked, hidden)
+  ai.update(dt, p)
+  p.noise = 0
+  if (mode !== 'play') return
+  interference(dt)
+  audio.update(dt, {
+    ...p,
+    ex: ai.x,
+    ez: ai.z,
+    mode: ai.mode,
+    power: data.flags.power,
+    quiet: ai.quiet,
+    tension: ai.tension,
+    occluded: ai.mode !== 'dormant' && !world.clear(p.x, p.z, ai.x, ai.z),
+  })
+  fx.stress = ai.chasing ? 0.9 : ai.tension * 0.61
+  fx.dark = fx.darkUntil > time
+  fx.flick = prefs.flashFX && fx.flickUntil > time
+  fx.off = prefs.flashFX && fx.offUntil > time
+  fx.pulse = Math.max(0, fx.pulse - dt * 0.87) * +!!prefs.flashFX
+  fx.tilt = fx.pulse * 0.012 * Math.sin(28 * time) * prefs.motion
+  drawHud()
+  engine.render(p, time, dt, world, fx)
+  if (TESTING) window.qa.frames++
+}
+requestAnimationFrame(animate)
+document.addEventListener('keydown', (e) => {
+  let k = e.code
+  if (e.repeat && mode !== 'play') return
+  if (mode !== 'play') {
+    if (
+      k === 'Escape' ||
+      (mode === 'pause' && k === 'KeyP') ||
+      (['KeyM', 'Tab'].includes(k) && modal.querySelector('.map'))
+    ) {
+      e.preventDefault()
+      back?.()
+    } else if (k === 'Enter' && mode === 'opening') enter()
+    return
+  }
+  if (e.ctrlKey && k === 'KeyW') e.preventDefault()
+  if (
+    [
+      'Tab',
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowUp',
+      'ArrowDown',
+      'ControlLeft',
+      'ControlRight',
+      'Space',
+    ].includes(k)
+  )
+    e.preventDefault()
+  if (e.repeat) return
+  keys[k] = true
+  if (k === 'Escape' || k === 'KeyP') pause()
+  if (k === 'KeyE') use()
+  if (k === 'KeyF') {
+    p.flash = !p.flash
+    p.noise = 0.18
+    play('flash')
+  }
+  if (k === 'Tab' || k === 'KeyM' || k === 'KeyI') journal()
+})
+document.addEventListener('keyup', (e) => {
+  keys[e.code] = false
+})
+window.addEventListener('blur', () => {
+  keys = {}
+  if (mode === 'play') pause()
+})
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement) {
+    wasLocked = true
+    return
+  }
+  if (wasLocked && mode === 'play') pause()
+  wasLocked = false
+})
+document.addEventListener('mousemove', (e) => {
+  if (mode !== 'play' || (!document.pointerLockElement && !grab)) return
+  p.yaw -= e.movementX * 0.0021 * prefs.sens
+  p.pitch = Math.max(-1.38, Math.min(1.38, p.pitch - e.movementY * 0.0021 * prefs.sens))
+})
+document.addEventListener('mousedown', (e) => {
+  if (mode !== 'play' || e.button !== 0) return
+  if (document.pointerLockElement) use()
+  else {
+    grab = true
+    lockPointer()
+  }
+})
+document.addEventListener('mouseup', () => (grab = false))
+if (TESTING)
+  window.qa = {
+    events: [],
+    frames: 0,
+    get state() {
+      return {
+        mode,
+        time,
+        p,
+        flags: data.flags,
+        doors: world?.doors.map((d) => [d.id, d.x, d.z, d.f]),
+        target: target?.id,
+        ai: ai && [ai.mode, ai.x, ai.z, ai.tension],
+        ghost: ai?.ghost && [ai.ghost.x, ai.ghost.z, ai.ghost.age],
+        fx: { dark: fx.dark, off: fx.off, stutter: fx.stutter, loop: !!data.loop },
+        audio: audio.ctx?.state,
+        render: engine && [engine.c.width, engine.c.height],
+      }
+    },
+    // Diagnostics only. Ask the director for a sighting now, as it would.
+    glimpse: () => ai.apparition(p),
+    // Diagnostics only. Fire a director event through the normal handler.
+    event: (name, x, z, v) => event(name, x ?? p.x, z ?? p.z, v),
+    // Diagnostics only. Would the creature at (x, z) try a door to reach (tx, tz)?
+    blocking(x, z, tx, tz) {
+      const d = ai.blocking.call({ x, z, world }, { x: tx, z: tz })
+      return d && d.id
+    },
+    lights: () => world.lights.filter((l) => l.cutFrom <= time && time < l.cutUntil).length,
+  }

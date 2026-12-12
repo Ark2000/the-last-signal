@@ -1,0 +1,27 @@
+const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict'),path=require('path')
+;(async()=>{
+let b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+let p=await b.newPage({viewport:{width:1600,height:900},offline:true})
+let bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('request',e=>{if(e.url().startsWith('http'))bad.push(e.url())})
+let click=act=>p.click('[data-go='+act+']'),wait=n=>p.waitForTimeout(n)
+await p.goto(pathToFileURL(path.resolve('../outputs/The Last Signal.html')).href)
+await wait(690);await p.screenshot({path:'title-final.png'})
+assert(await p.evaluate(()=>!window.qa))
+await click('start')
+await click('enter')
+await wait(2250)
+await p.screenshot({path:'opening-final.png'})
+await p.keyboard.down('w');await wait(1510);await p.keyboard.up('w')
+await p.keyboard.down('ArrowRight');await wait(505);await p.keyboard.up('ArrowRight');await wait(110)
+console.log(await p.locator('#use').textContent())
+await p.keyboard.press('e');await wait(780)
+let picked=await p.locator('#toast').innerText();console.log('toast',picked);assert(picked.includes('Staff badge'))
+await p.reload();await click('continue');await click('enter');await wait(1770)
+await p.keyboard.press('Tab');await wait(390)
+let text=await p.locator('#overlay').innerText();assert(text.includes('Staff badge'));await p.screenshot({path:'log-final.png'})
+assert.equal(bad.length,0)
+console.log('PASS offline production page, new game, pickup, reload, inventory, errors',bad)
+}finally{await b.close()}
+})()
+

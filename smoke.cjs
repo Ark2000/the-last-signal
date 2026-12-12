@@ -1,0 +1,21 @@
+const {chromium}=require('playwright-core'),{pathToFileURL}=require('url')
+;(async()=>{
+const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+const p=await b.newPage({viewport:{width:1366,height:768}});p.setDefaultTimeout(12000)
+p.on('pageerror',e=>console.error('PAGEERROR',e));p.on('console',m=>console.log(m.text().slice(0,500)))
+await p.goto(pathToFileURL(process.cwd()+'/dist/The Last Signal.html').href)
+await p.click('[data-go="settings"]')
+await p.waitForTimeout(400);await p.screenshot({path:'settings.png'})
+await p.click('[data-go="back"]')
+let t=Date.now();await p.click('[data-go="start"]');await p.waitForSelector('[data-go="enter"]');console.log('load',Date.now()-t)
+await p.click('[data-go="enter"]');await p.waitForTimeout(3200);await p.screenshot({path:'first.png'})
+let read=()=>p.evaluate(()=>[window.qa?.state,qa.frames,!!document.pointerLockElement])
+console.log(await read())
+await p.keyboard.down('w');await p.waitForTimeout(1500);await p.keyboard.up('w')
+await p.mouse.move(1000,400,{steps:5})
+console.log(await read());await p.screenshot({path:'near.png'})
+await p.keyboard.press('Tab');await p.waitForTimeout(420);await p.screenshot({path:'map.png'})
+await p.keyboard.press('Tab');await p.waitForTimeout(1100);console.log(await read())
+}finally{await b.close()}
+})()

@@ -1,0 +1,20 @@
+{
+  "name": "the-last-signal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A first-person psychological horror game for desktop WebGL 2",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node build.cjs --test && node checks.cjs && node polish.cjs && node journey.cjs && node build.cjs"
+  },
+  "dependencies":{
+    "@fontsource/anton": "5.3.1",
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "three": "0.174.0"
+  },
+  "devDependencies":{
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0"
+  }
+}

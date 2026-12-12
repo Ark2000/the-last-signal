@@ -1,0 +1,20 @@
+node_modules/
+dist/
+rebuild/
+release-v1/
+release-v2-src/
+polish-shots/
+shots/
+sim/game-test.html
+sim/smoke.json
+sim/last.json
+*.png
+!assets/*.png
+*.log
+*.wav
+src/preview.js
+# One-off patch scripts from earlier sessions; they no longer apply.
+trace.py
+rework.py
+qaedit.py
+finalPolish.py
