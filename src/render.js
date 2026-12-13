@@ -4,16 +4,16 @@ import { tierOf } from './quality.js'
 const V = T.Vector3
 const vert = `varying vec2 uv0; void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`
 // Analytic integral of a lamp's Gaussian scattering volume along a depth-clipped ray.
-// With 'cam' set, the picture is what a cheap camcorder would record: a wide
-// lens that bows the edges, a rolling shutter that leans on fast pans, smear,
-// edge sharpening, and sensor noise that climbs as the auto-gain digs into the dark.
+// With 'footage' set, the picture is what a cheap camcorder would record: edge
+// sharpening and sensor noise that climbs as the auto-gain digs into the dark.
+// Nothing here moves or warps the image when the view turns: that made players sick.
 const post = (lamps, aberration, cam) => `
 #define LAMPS ${lamps}
 #define CAM ${cam ? 1 : 0}
 varying vec2 uv0;
 uniform sampler2D film,zmap,glare;
 uniform float time,stress,gain,beam,pulse,bloom,footage;
-uniform vec2 pixel,pan;
+uniform vec2 pixel;
 uniform vec3 lamps[5], tint[5];
 uniform mat4 invProj;
 float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -24,19 +24,12 @@ void main(){
  float gn=rand(gl_FragCoord.xy+mod(time,16.)*100.);
  float tear=step(.932,rand(vec2(floor(uv.y*213.),floor(time*12.))))*pulse;
  uv.x+=tear*.023*(gn-.5);
- // Lens bow, and the rows of a rolling shutter read out while the camera turns.
- float k=.05*footage;
- uv=.5+(uv-.5)*(1.+k*r2)/(1.+k*1.6);
- uv.x+=footage*pan.x*(.5-uv.y)*.014;
- uv.y+=footage*pan.y*(.5-uv.x)*.006;
  vec4 p=invProj*vec4(uv*2.-1.,texture2D(zmap,uv).r*2.-1.,1.);
  vec3 pos=p.xyz/p.w;
  float dist=length(pos);vec3 ray=pos/max(.0001,dist);
  vec3 col=texture2D(film,uv).rgb;
 #if CAM
- // Smear along the pan, then the camcorder's edge enhancement.
- vec2 sm=pan*vec2(-.0045,.0045)*footage;
- col=(col*2.+texture2D(film,uv+sm*.5).rgb+texture2D(film,uv+sm).rgb+texture2D(film,uv-sm*.5).rgb)/5.;
+ // The camcorder's edge enhancement.
  vec3 nb=texture2D(film,uv+vec2(pixel.x*1.5,0.)).rgb+texture2D(film,uv-vec2(pixel.x*1.5,0.)).rgb
    +texture2D(film,uv+vec2(0.,pixel.y*1.5)).rgb+texture2D(film,uv-vec2(0.,pixel.y*1.5)).rgb;
  col=max(col+(col-nb*.25)*.55*footage,vec3(0.));
@@ -226,7 +219,6 @@ export function view(container, prefs) {
     pulse: 0,
     bloom: 0.5,
     footage: 1,
-    pan: new T.Vector2(),
     pixel: new T.Vector2(),
     lamps: lights.map(() => new V()),
     tint: lights.map(() => new V()),
@@ -426,56 +418,30 @@ export function view(container, prefs) {
     tmp = new V(),
     now = 0,
     frames = 0
-  // Hand-held camera: how fast the view is turning (for the shutter and the
-  // smear), the jolt of each footfall, and the roll into a turn.
-  let lastYaw = 0,
-    lastPitch = 0,
-    panX = 0,
-    panY = 0,
-    kick = 0,
-    lean = 0
-  // Smooth wander from a few incommensurate sines: no two seconds alike.
-  const wander = (t, f, a, b) =>
-    Math.sin(t * f + a) * 0.5 + Math.sin(t * f * 2.13 + b) * 0.3 + Math.sin(t * f * 4.71 + a + b) * 0.2
+  // The jolt of each footfall: a small drop of the camera, never a turn.
+  let kick = 0
   function render(p, t, dt, world, fx) {
     let sway = p.sprint ? 1.7 : p.crouch ? 0.37 : 1,
       bob = p.bob * prefs.motion,
       pace = p.pace,
       run = p.sprint ? 1 : 0
-    const camcorder = prefs.footage ? 1 : 0,
-      held = camcorder * prefs.motion
-    if (dt > 0) {
-      let dy = p.yaw - lastYaw
-      dy = Math.atan2(Math.sin(dy), Math.cos(dy))
-      // A jump larger than any hand can turn in one frame is a cut, not a pan.
-      if (Math.abs(dy) > 0.5 || Math.abs(p.pitch - lastPitch) > 0.5) {
-        dy = 0
-        lastPitch = p.pitch
-      }
-      const k = Math.min(1, dt * 14)
-      panX += (Math.max(-8, Math.min(8, dy / dt)) - panX) * k
-      panY += (Math.max(-8, Math.min(8, (p.pitch - lastPitch) / dt)) - panY) * k
-      lean += (Math.max(-0.05, Math.min(0.05, -panX * 0.014)) - lean) * Math.min(1, dt * 5)
-    }
-    lastYaw = p.yaw
-    lastPitch = p.pitch
-    if (p.step) kick = p.sprint ? 1.5 : p.crouch ? 0.35 : 1
+    const held = (prefs.footage ? 1 : 0) * prefs.motion
+    if (p.step) kick = p.sprint ? 1.3 : p.crouch ? 0.3 : 1
     kick *= Math.exp(-dt * 10)
-    const shake = held * (0.0024 + 0.0035 * p.bob * sway + 0.006 * fx.stress)
     const quake = (fx.shake || 0) * prefs.motion * 0.014
     eye.position.set(
       p.x + (Math.random() - 0.5) * quake,
       p.y +
         Math.sin(pace * 2) * 0.026 * bob * sway +
         Math.sin(t * 1.8) * 0.008 * prefs.motion -
-        kick * 0.014 * held +
+        kick * 0.008 * held +
         (Math.random() - 0.5) * quake,
       p.z + (Math.random() - 0.5) * quake,
     )
     eye.rotation.set(
-      p.pitch + Math.sin(pace * 2 + 0.7) * 0.004 * bob + wander(t, 1.13, 4, 7) * shake + kick * 0.007 * held,
-      p.yaw + wander(t, 0.91, 1, 2) * shake,
-      Math.cos(pace) * 0.008 * bob * sway + fx.tilt + wander(t, 0.67, 3, 5) * shake * 1.5 + lean * held,
+      p.pitch + Math.sin(pace * 2 + 0.7) * 0.004 * bob,
+      p.yaw,
+      Math.cos(pace) * 0.008 * bob * sway + fx.tilt,
       'YXZ',
     )
     let fov = prefs.fov + run * 6 * prefs.motion
@@ -581,8 +547,7 @@ export function view(container, prefs) {
     uniforms.beam.value = on ? 1 : 0
     uniforms.gain.value = prefs.gain * adapt
     uniforms.pulse.value = fx.pulse
-    uniforms.footage.value = camcorder
-    uniforms.pan.value.set(panX, panY).multiplyScalar(camcorder)
+    uniforms.footage.value = prefs.footage ? 1 : 0
     renderer.setRenderTarget(rt)
     renderer.render(scene, eye)
     glare()
