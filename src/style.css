@@ -1,15 +1,3 @@
-@font-face {
-  font-family: Anton;
-  src: url('$file:node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2');
-}
-@font-face {
-  font-family: Plex;
-  src: url('$file:node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2');
-}
-@font-face {
-  font-family: Barlow;
-  src: url('$file:node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2');
-}
 :root {
   --amber: #ffb248;
   --mint: #87e3d4;
@@ -54,7 +42,9 @@ body {
   display: block;
 }
 #scene {
-  background: url('$file:assets/station.png') 66% center/cover;
+  background-position: 66% center;
+  background-size: cover;
+  background-repeat: no-repeat;
   animation: drift 38s ease-in-out infinite alternate;
 }
 @keyframes drift {

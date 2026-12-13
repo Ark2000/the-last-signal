@@ -16,6 +16,10 @@ const check = (ok, what) => {
   const b = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--mute-audio'] })
   try {
     const p = await b.newPage({ viewport: { width: 1366, height: 768 } })
+    await p.addInitScript(() => {
+      Element.prototype.requestPointerLock = () =>
+        Promise.reject(new DOMException('Pointer lock disabled in automated test', 'NotAllowedError'))
+    })
     p.setDefaultTimeout(15000)
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))

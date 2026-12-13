@@ -4,8 +4,12 @@ const { chromium } = require('playwright-core'),
   fs = require('fs'),
   path = require('path')
 ;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--mute-audio'] })
+  const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader', '--mute-audio'] })
   const tab = await browser.newPage({ viewport: { width: 640, height: 360 } })
+  await tab.addInitScript(() => {
+    const refuse = () => Promise.reject(new DOMException('Disabled in automated test', 'NotAllowedError'))
+    try { Element.prototype.requestPointerLock = refuse; Element.prototype.requestFullscreen = refuse } catch {}
+  })
   tab.on('pageerror', (e) => console.error('PAGEERROR', e.message))
   await tab.addInitScript(fs.readFileSync(path.join(__dirname, 'bot.js'), 'utf8'))
   await tab.goto(pathToFileURL(path.join(__dirname, 'game-test.html')).href)

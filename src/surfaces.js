@@ -8,137 +8,174 @@ export function canvas(w, h = w) {
   a.height = h
   return a.getContext('2d')
 }
+const createdTextures = []
 export function texture(g, tile = false, color = true) {
   let t = new T.CanvasTexture(g.canvas)
   if (color) t.colorSpace = T.SRGBColorSpace
   if (tile) t.wrapS = t.wrapT = T.RepeatWrapping
   t.anisotropy = 4
+  createdTextures.push(t)
   return t
 }
-const lerp = (a, b, t) => a + (b - a) * t
-export function surfaces() {
-  const rand = seed(2077)
-  // Periodic gradient fields at seven scales for peeling paint, corrosion and damp.
-  const N = 512,
-    n = N * N,
-    fields = []
-  for (let scale = 4; scale <= 256; scale *= 2) {
-    let a = Float32Array.from({ length: scale ** 2 }, rand),
-      f = new Float32Array(n)
-    for (let i = 0; i < n; i++) {
-      let u = ((i % N) * scale) / N,
-        v = ((i >> 9) * scale) / N,
-        x = u | 0,
-        y = v | 0,
-        x1 = (x + 1) % scale,
-        y1 = (y + 1) % scale
-      u -= x
-      v -= y
-      u *= u * (3 - 2 * u)
-      v *= v * (3 - 2 * v)
-      f[i] =
-        lerp(
-          lerp(a[x + scale * y], a[x1 + scale * y], u),
-          lerp(a[x + scale * y1], a[x1 + scale * y1], u),
-          v,
-        ) - 0.5
-    }
-    fields.push(f)
+function dataTex(buf, N, color = false) {
+  const arr = buf instanceof Uint8Array ? buf : new Uint8Array(buf)
+  const t = new T.DataTexture(arr, N, N, T.RGBAFormat)
+  if (color) t.colorSpace = T.SRGBColorSpace
+  t.wrapS = t.wrapT = T.RepeatWrapping
+  t.anisotropy = 4
+  t.flipY = true
+  t.generateMipmaps = true
+  t.minFilter = T.LinearMipmapLinearFilter
+  t.magFilter = T.LinearFilter
+  t.needsUpdate = true
+  createdTextures.push(t)
+  return t
+}
+export function restoreTextures() {
+  for (let i = 0; i < createdTextures.length; i++) createdTextures[i].needsUpdate = true
+  for (let i = 0; i < signs.length; i++) {
+    const e = signs[i]
+    if (e.tex) e.tex.needsUpdate = true
+    if (e.glowTex) e.glowTex.needsUpdate = true
   }
-  let [a, b, c, d, e, f, k] = fields
+}
+const lerp = (a, b, t) => a + (b - a) * t
+export function surfaces(baked = null) {
+  const rand = seed(2077)
+  const N = 512,
+    n = N * N
+  let fields = null
+  if (!baked) {
+    // Sync fallback (headless / test)
+    fields = []
+    for (let scale = 4; scale <= 256; scale *= 2) {
+      let a = Float32Array.from({ length: scale ** 2 }, rand),
+        f = new Float32Array(n)
+      for (let i = 0; i < n; i++) {
+        let u = ((i % N) * scale) / N,
+          v = ((i >> 9) * scale) / N,
+          x = u | 0,
+          y = v | 0,
+          x1 = (x + 1) % scale,
+          y1 = (y + 1) % scale
+        u -= x
+        v -= y
+        u *= u * (3 - 2 * u)
+        v *= v * (3 - 2 * v)
+        f[i] =
+          lerp(
+            lerp(a[x + scale * y], a[x1 + scale * y], u),
+            lerp(a[x + scale * y1], a[x1 + scale * y1], u),
+            v,
+          ) - 0.5
+      }
+      fields.push(f)
+    }
+  }
+  const [a, b, c, d, e, f, k] = fields || []
   function skin(type) {
-    const albedo = canvas(N),
-      rr = canvas(N),
-      nn = canvas(N),
-      v = albedo.createImageData(N, N),
-      q = rr.createImageData(N, N),
-      h = new Float32Array(n)
     const floor = type === 'floor',
       wall = type === 'wall',
       steel = type === 'steel'
-    for (let i = 0; i < n; i++) {
-      let x = i % N,
-        y = i >> 9,
-        edge = Math.min(x, 511 - x, y, 511 - y),
-        dust = rand() - 0.5
-      let weather =
-        a[i] +
-        0.62 * b[i] +
-        0.4 * c[i] +
-        0.28 * d[i] +
-        e[i] * 0.24 +
-        0.17 * f[i] +
-        0.14 * k[i] +
-        dust * 0.14
-      let chips = Math.max(0, weather - 0.31),
-        black = 0.95 - Math.max(0, -weather - 0.24) * 0.65
-      let r, g, bl, z, rough
-      if (wall) {
-        let paint = (y > 292 && y < 483) || (y > 264 && y < 278)
-        let crust = weather + e[i] * 0.4 + f[i] * 0.22 + dust * 0.14
-        let line = paint && crust < 0.48,
-          dirt = y > 370 ? (y - 370) * 0.002 : 0
-        r = line ? 60 : 161
-        g = line ? 92 : 160
-        bl = line ? 91 : 142
-        if (crust > 0.61) {
-          r = 102
-          g = 74
-          bl = 52
+    const albedo = canvas(N)
+    let roughTex, normTex
+    if (baked && baked[type]) {
+      const bData = baked[type]
+      albedo.putImageData(new ImageData(new Uint8ClampedArray(bData.albedo), N, N), 0, 0)
+      roughTex = dataTex(bData.rough, N, false)
+      normTex = dataTex(bData.norm, N, false)
+    } else {
+      const rr = canvas(N),
+        nn = canvas(N),
+        v = albedo.createImageData(N, N),
+        q = rr.createImageData(N, N),
+        h = new Float32Array(n)
+      for (let i = 0; i < n; i++) {
+        let x = i % N,
+          y = i >> 9,
+          edge = Math.min(x, 511 - x, y, 511 - y),
+          dust = rand() - 0.5
+        let weather =
+          a[i] +
+          0.62 * b[i] +
+          0.4 * c[i] +
+          0.28 * d[i] +
+          e[i] * 0.24 +
+          0.17 * f[i] +
+          0.14 * k[i] +
+          dust * 0.14
+        let chips = Math.max(0, weather - 0.31),
+          black = 0.95 - Math.max(0, -weather - 0.24) * 0.65
+        let r, g, bl, z, rough
+        if (wall) {
+          let paint = (y > 292 && y < 483) || (y > 264 && y < 278)
+          let crust = weather + e[i] * 0.4 + f[i] * 0.22 + dust * 0.14
+          let line = paint && crust < 0.48,
+            dirt = y > 370 ? (y - 370) * 0.002 : 0
+          r = line ? 60 : 161
+          g = line ? 92 : 160
+          bl = line ? 91 : 142
+          if (crust > 0.61) {
+            r = 102
+            g = 74
+            bl = 52
+          }
+          if (y >= 483) {
+            r = 43
+            g = 46
+            bl = 43
+          }
+          z = weather * 27 + e[i] * 7 + k[i] * 7 + dust * 6 + (line ? 4 : 0)
+          rough = 181 + weather * 55
+          black *= 1 - dirt
+          if (x % 256 < 2 || edge <= 1) {
+            black *= 0.48
+            z -= 7
+          }
+          if (Math.hypot(Math.abs((x % 256) - 128) - 93, Math.abs(y - 253) - 181) < 5) {
+            z -= 10
+            black *= 0.45
+          }
+        } else if (floor) {
+          let tile = Math.min(x % 256, 255 - (x % 256), y % 256, 255 - (y % 256)),
+            wet = weather + 0.11 * c[i] - 0.04
+          black *= tile < 2 ? 0.42 : tile < 5 ? 0.8 : 1
+          r = 74
+          g = 80
+          bl = 79
+          z = (weather * 16 + k[i] * 3 + dust * 2) * (wet > 0 ? 0.42 : 1) - (tile < 2 ? 5 : 0)
+          rough = wet > 0 ? 42 + wet * 17 : 126 - weather * 54
+        } else {
+          r = 160
+          g = 160
+          bl = 148
+          z = weather * 18 + k[i] * 5 + dust * 3
+          rough = steel ? 113 + 75 * weather : 173
+          if (chips > 0.15) {
+            r = 115
+            g = 78
+            bl = 49
+            z += 6
+          }
         }
-        if (y >= 483) {
-          r = 43
-          g = 46
-          bl = 43
-        }
-        z = weather * 27 + e[i] * 7 + k[i] * 7 + dust * 6 + (line ? 4 : 0)
-        rough = 181 + weather * 55
-        black *= 1 - dirt
-        if (x % 256 < 2 || edge <= 1) {
-          black *= 0.48
-          z -= 7
-        }
-        if (Math.hypot(Math.abs((x % 256) - 128) - 93, Math.abs(y - 253) - 181) < 5) {
-          z -= 10
-          black *= 0.45
-        }
-      } else if (floor) {
-        let tile = Math.min(x % 256, 255 - (x % 256), y % 256, 255 - (y % 256)),
-          wet = weather + 0.11 * c[i] - 0.04
-        black *= tile < 2 ? 0.42 : tile < 5 ? 0.8 : 1
-        r = 74
-        g = 80
-        bl = 79
-        z = (weather * 16 + k[i] * 3 + dust * 2) * (wet > 0 ? 0.42 : 1) - (tile < 2 ? 5 : 0)
-        rough = wet > 0 ? 42 + wet * 17 : 126 - weather * 54
-      } else {
-        r = 160
-        g = 160
-        bl = 148
-        z = weather * 18 + k[i] * 5 + dust * 3
-        rough = steel ? 113 + 75 * weather : 173
-        if (chips > 0.15) {
-          r = 115
-          g = 78
-          bl = 49
-          z += 6
-        }
+        let shade = weather * 46 + dust * 30 + f[i] * 15 + k[i] * 12
+        v.data.set([(r + shade) * black, (g + shade) * black, (bl + shade) * black, 255], i * 4)
+        q.data.set([rough, rough, rough, 255], i * 4)
+        h[i] = z
       }
-      let shade = weather * 46 + dust * 30 + f[i] * 15 + k[i] * 12
-      v.data.set([(r + shade) * black, (g + shade) * black, (bl + shade) * black, 255], i * 4)
-      q.data.set([rough, rough, rough, 255], i * 4)
-      h[i] = z
+      let normal = nn.createImageData(N, N)
+      for (let i = 0; i < n; i++) {
+        let x = h[(i + n - 1) % n] - h[(i + 1) % n],
+          y = h[(i + N) % n] - h[(i + n - N) % n],
+          s = floor ? 1.45 : 2.35
+        normal.data.set([127 + x * s, 127 + y * s, 250, 255], i * 4)
+      }
+      albedo.putImageData(v, 0, 0)
+      rr.putImageData(q, 0, 0)
+      nn.putImageData(normal, 0, 0)
+      roughTex = texture(rr, true, false)
+      normTex = texture(nn, true, false)
     }
-    let normal = nn.createImageData(N, N)
-    for (let i = 0; i < n; i++) {
-      let x = h[(i + n - 1) % n] - h[(i + 1) % n],
-        y = h[(i + N) % n] - h[(i + n - N) % n],
-        s = floor ? 1.45 : 2.35
-      normal.data.set([127 + x * s, 127 + y * s, 250, 255], i * 4)
-    }
-    albedo.putImageData(v, 0, 0)
-    rr.putImageData(q, 0, 0)
-    nn.putImageData(normal, 0, 0)
     if (wall || steel) {
       for (let j = 0; j < 420; j++) {
         let x = rand() * N,
@@ -166,8 +203,8 @@ export function surfaces() {
     }
     return {
       map: texture(albedo, true),
-      roughnessMap: texture(rr, true, false),
-      normalMap: texture(nn, true, false),
+      roughnessMap: roughTex,
+      normalMap: normTex,
       metalness: steel ? 0.55 : floor ? 0.24 : 0.08,
     }
   }

@@ -9,8 +9,12 @@ const check = (ok, what) => {
   if (!ok) failed = true
 }
 ;(async () => {
-  const b = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--mute-audio'] })
+  const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader', '--mute-audio'] })
   const p = await b.newPage({ viewport: { width: 960, height: 540 } })
+  await p.addInitScript(() => {
+    const refuse = () => Promise.reject(new DOMException('Disabled in automated test', 'NotAllowedError'))
+    try { Element.prototype.requestPointerLock = refuse; Element.prototype.requestFullscreen = refuse } catch {}
+  })
   const errors = []
   p.on('pageerror', (e) => errors.push(e.message))
   await p.goto(pathToFileURL(path.join(__dirname, 'game-test.html')).href)

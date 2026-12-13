@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { InstancePool } from 'web-fps-engine'
+import { boxPoints, cylPoints } from 'web-fps-engine/physics'
 import { canvas, texture, seed } from './surfaces.js'
-import { boxPoints, cylPoints } from './physics.js'
 // Loose clutter and furniture with moving parts. None of it is needed to
 // finish the game; it is there to be pushed, opened, picked up and dropped.
 const PI = Math.PI
@@ -39,7 +40,7 @@ function label(rand, base, ink, text) {
   return texture(g)
 }
 export function furnish(k) {
-  const { scene, phys, M, r, block, free, fixtures, posts, doors, things, density } = k
+  const { scene, phys, M, r, block, free, fixtures, posts, doors, things, density, pools } = k
   const rand = seed(4410)
   const std = (o) => new T.MeshStandardMaterial(o)
   const mat = {
@@ -150,41 +151,79 @@ export function furnish(k) {
     ream: () => ({ size: [0.3, 0.06, 0.22], mass: 1.2, sound: 'card', mat: mat.pages, label: 'Paper' }),
   }
   const boxGeos = new Map()
+  const poolMap = new Map()
+  const unitBox = new T.BoxGeometry(1, 1, 1)
+  const tmpPos = new T.Vector3()
+  const tmpQuat = new T.Quaternion()
+  const tmpEuler = new T.Euler()
+  const tmpScale = new T.Vector3()
+  const tmpMat = new T.Matrix4()
+  function poolFor(geo, m) {
+    const key = geo.uuid + ':' + m.uuid
+    let pool = poolMap.get(key)
+    if (!pool) {
+      if (!geo.boundingSphere) geo.computeBoundingSphere()
+      const bigEnough = (geo.boundingSphere?.radius ?? 0) >= 0.14
+      pool = new InstancePool(geo, m, {
+        capacity: 16,
+        dynamic: true,
+        castShadow: !m.transparent && bigEnough,
+        receiveShadow: !m.transparent,
+      })
+      poolMap.set(key, pool)
+      pools.push(pool)
+      scene.add(pool.mesh)
+    }
+    return pool
+  }
   function spawn(kind, x, y, z, yaw = 0, shelf = null) {
     const o = KINDS[kind]()
     const [w, h, d] = o.size
     let g = o.geo
+    let sx = 1,
+      sy = 1,
+      sz = 1
     if (!g) {
-      const id = kind + ':' + (o.cyl ? o.cyl : w.toFixed(2) + h.toFixed(2) + d.toFixed(2))
-      if (!boxGeos.has(id)) boxGeos.set(id, o.cyl ? cyl(o.cyl, h) : new T.BoxGeometry(w, h, d))
-      g = boxGeos.get(id)
+      if (o.cyl) {
+        const id = kind + ':' + o.cyl + ':' + h
+        if (!boxGeos.has(id)) boxGeos.set(id, cyl(o.cyl, h))
+        g = boxGeos.get(id)
+      } else {
+        // Share a single unit BoxGeometry across all box-shaped clutter (cardboard boxes, binders, trays, reams).
+        g = unitBox
+        sx = w
+        sy = h
+        sz = d
+      }
     }
-    const mesh = new T.Mesh(g, o.mat)
-    mesh.castShadow = mesh.receiveShadow = !o.mat.transparent
-    // Lying down: binders and bottles are as often on their side as upright.
-    mesh.position.set(x, y + h / 2 + 0.004, z)
-    mesh.rotation.set(0, yaw, 0)
-    if (o.side && rand() < 0.3) {
-      mesh.rotation.set(PI / 2, yaw, 0, 'YXZ')
-      mesh.position.y = y + w / 2 + 0.004
+    tmpPos.set(x, y + h / 2 + 0.004, z)
+    tmpEuler.set(0, yaw, 0, 'YXZ')
+    if ((o.side && rand() < 0.3) || (kind === 'bottle' && !shelf && rand() < 0.35)) {
+      tmpEuler.set(PI / 2, yaw, 0, 'YXZ')
+      tmpPos.y = y + w / 2 + 0.004
     }
-    if (kind === 'bottle' && !shelf && rand() < 0.35) {
-      mesh.rotation.set(PI / 2, yaw, 0, 'YXZ')
-      mesh.position.y = y + w / 2 + 0.004
-    }
-    mesh.updateMatrix()
-    scene.add(mesh)
-    return phys.add(mesh, {
-      size: o.size,
-      mass: o.mass,
-      kind: o.sound,
-      points: o.cyl ? cylPoints(o.cyl, h, kind === 'bottle' || kind === 'mug' || kind === 'jar' ? 8 : 10) : boxPoints(w, h, d),
-      breakable: o.breakable,
-      label: o.label,
-      shelf,
-      bounce: o.sound === 'tin' ? 0.3 : o.sound === 'card' ? 0.08 : 0.2,
-      friction: o.cyl ? 0.4 : 0.6,
-    })
+    tmpQuat.setFromEuler(tmpEuler)
+    tmpScale.set(sx, sy, sz)
+    tmpMat.compose(tmpPos, tmpQuat, tmpScale)
+    const pool = poolFor(g, o.mat)
+    const handle = pool.add(tmpMat, true)
+    return phys.add(
+      { position: tmpPos, quaternion: tmpQuat },
+      {
+        size: o.size,
+        mass: o.mass,
+        kind: o.sound,
+        points: o.cyl ? cylPoints(o.cyl, h, kind === 'bottle' || kind === 'mug' || kind === 'jar' ? 8 : 10) : boxPoints(w, h, d),
+        breakable: o.breakable,
+        label: o.label,
+        shelf,
+        bounce: o.sound === 'tin' ? 0.3 : o.sound === 'card' ? 0.08 : 0.2,
+        friction: o.cyl ? 0.4 : 0.6,
+        pool,
+        handle,
+        scale: tmpScale,
+      },
+    )
   }
   // ---- Fixtures: furniture with parts that move ----
   const part = (parent, m, x, y, z, w, h, d) => {
@@ -196,6 +235,31 @@ export function furnish(k) {
     return o
   }
   const boxUnit = new T.BoxGeometry()
+  function mergeDirect(parent) {
+    const byMat = new Map()
+    const remove = []
+    for (let i = 0; i < parent.children.length; i++) {
+      const ch = parent.children[i]
+      if (!ch.isMesh) continue
+      const k = ch.material.uuid + ':' + (ch.castShadow ? 1 : 0)
+      let bucket = byMat.get(k)
+      if (!bucket) byMat.set(k, (bucket = [ch.material, ch.castShadow, ch.receiveShadow, []]))
+      ch.updateMatrix()
+      const g = ch.geometry.clone()
+      g.applyMatrix4(ch.matrix)
+      bucket[3].push(g)
+      remove.push(ch)
+    }
+    for (let i = 0; i < remove.length; i++) parent.remove(remove[i])
+    for (const [m, cast, recv, gs] of byMat.values()) {
+      const merged = gs.length === 1 ? gs[0] : mergeGeometries(gs)
+      if (gs.length > 1) for (let i = 0; i < gs.length; i++) gs[i].dispose()
+      const o = new T.Mesh(merged, m)
+      o.castShadow = cast
+      o.receiveShadow = recv
+      parent.add(o)
+    }
+  }
   // A local box of a fixture as a world physics solid (fixtures turn in 90° steps).
   function solidOf(G, x, y, z, w, h, d) {
     const c = Math.abs(Math.round(Math.cos(G.rotation.y))),
@@ -236,10 +300,13 @@ export function furnish(k) {
       for (let j = 0; j < 6; j++) {
         const f = part(dr, j % 3 ? mat.card : mat.pages, (rand() - 0.5) * 0.04, -0.03, -0.2 + j * 0.065, W - 0.12, 0.17, 0.008)
         f.rotation.x = (rand() - 0.5) * 0.3
+        f.castShadow = false
       }
+      mergeDirect(dr)
       const handle = { x: 0, y, z: D / 2 + 0.03 }
       F.parts.push({ g: dr, f: 0, open: 0, handle, base: D / 2 })
     }
+    mergeDirect(G)
     F.update = (dt) => {
       for (const d of F.parts) {
         d.f += (d.open - d.f) * Math.min(1, dt * 7)
@@ -308,8 +375,10 @@ export function furnish(k) {
       const pane = part(leaf, mat.glass, 0, 0, 0, W / 2 - 0.08, H - 0.08, 0.006)
       pane.castShadow = false
       part(leaf, M.steel, -side * (W / 4 - 0.06), 0, 0.02, 0.015, 0.09, 0.02)
+      mergeDirect(leaf)
       F.leaves.push({ hinge, side })
     }
+    mergeDirect(G)
     swingUpdate(F)
     F.targets = [
       {
@@ -376,8 +445,10 @@ export function furnish(k) {
       part(leaf, mat.cab, 0, 0, 0, W / 2 - 0.008, H - 0.1, 0.022)
       for (let i = 0; i < 6; i++) part(leaf, M.dark, 0, 0.55 + i * 0.045, 0.013, W / 2 - 0.14, 0.012, 0.01)
       part(leaf, M.steel, -side * (W / 4 - 0.05), 0.02, 0.025, 0.02, 0.16, 0.025)
+      mergeDirect(leaf)
       F.leaves.push({ hinge, side })
     }
+    mergeDirect(G)
     swingUpdate(F)
     F.targets = [
       {

@@ -19,7 +19,7 @@ const runs = +arg('runs', 8),
   extra = JSON.parse(arg('cfg', '{}'))
 const root = path.join(__dirname, '..')
 if (!process.argv.includes('--nobuild'))
-  execFileSync(process.execPath, ['build.cjs', '--test', '--out', page], { cwd: root, stdio: 'inherit' })
+  execFileSync(process.execPath, ['node_modules/web-fps-engine/dist/cli/index.js', 'build', '--test', '--out', page], { cwd: root, stdio: 'inherit' })
 
 ;(async () => {
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--mute-audio'] })
@@ -31,6 +31,10 @@ if (!process.argv.includes('--nobuild'))
   async function worker() {
     const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } })
     const tab = await ctx.newPage()
+    await tab.addInitScript(() => {
+      Element.prototype.requestPointerLock = () =>
+        Promise.reject(new DOMException('Pointer lock disabled in automated test', 'NotAllowedError'))
+    })
     tab.on('pageerror', (e) => console.error('PAGEERROR', e.message))
     await tab.addInitScript(bot)
     await tab.goto(pathToFileURL(path.join(root, page)).href)

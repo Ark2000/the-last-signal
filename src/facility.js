@@ -2,7 +2,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { surfaces, sign, seed, texture, canvas, emitter, spillMaterial } from './surfaces.js'
 import { makeProps } from './props.js'
-import { Physics } from './physics.js'
+import { PhysicsWorld } from 'web-fps-engine/physics'
 import { furnish } from './clutter.js'
 import { rooms, roomAt, regions, regionAt, edge, owner, CELL, cx, cz } from './layout.js'
 export { rooms, roomAt }
@@ -66,6 +66,7 @@ function batch(src, to) {
   })
   for (let [m, gs] of buckets.values()) {
     let geo = mergeGeometries(gs)
+    for (let i = 0; i < gs.length; i++) gs[i].dispose()
     geo.computeBoundingSphere()
     let mesh = new T.Mesh(geo, m)
     mesh.castShadow = mesh.receiveShadow = !m.isMeshBasicMaterial && !m.transparent
@@ -73,12 +74,13 @@ function batch(src, to) {
     to.add(mesh)
   }
 }
-export function facility(scene, density = 1) {
-  const phys = new Physics(),
+export function facility(scene, density = 1, baked = null) {
+  const phys = new PhysicsWorld(),
     posts = [],
     tops = [],
-    fixtures = []
-  const M = surfaces(),
+    fixtures = [],
+    pools = []
+  const M = surfaces(baked),
     r = seed(916),
     props = makeProps()
   const boxGeo = new T.BoxGeometry(),
@@ -1176,6 +1178,7 @@ export function facility(scene, density = 1) {
   furnish({
     scene,
     phys,
+    pools,
     M,
     r,
     walls,
@@ -1370,12 +1373,34 @@ export function facility(scene, density = 1) {
     }
     for (const F of fixtures) {
       F.update(dt)
-      F.group.visible = Math.abs(p.x - F.group.position.x) < 22 && Math.abs(p.z - F.group.position.z) < 22
+      F.group.visible = Math.abs(p.x - F.group.position.x) < 17 && Math.abs(p.z - F.group.position.z) < 17
     }
-    for (const b of phys.bodies) b.mesh.visible = !b.gone && Math.abs(p.x - b.pos.x) < 20 && Math.abs(p.z - b.pos.z) < 20
-    for (let { x, z, w, d, g } of clusters)
-      g.visible = Math.abs(p.x - x) < 21 + w / 2 && Math.abs(p.z - z) < 22 + d / 2
-    for (let o of drift) o.visible = o.position.distanceToSquared(V(p.x, 0, p.z)) < 400
+    for (let i = 0; i < clusters.length; i++) {
+      const c = clusters[i]
+      c.g.visible = Math.abs(p.x - c.x) < 18 + c.w / 2 && Math.abs(p.z - c.z) < 18 + c.d / 2
+    }
+    for (let i = 0; i < drift.length; i++) {
+      const o = drift[i]
+      const dx = o.position.x - p.x
+      const dz = o.position.z - p.z
+      o.visible = dx * dx + dz * dz < 400
+    }
+  }
+  const fEye = new T.Frustum()
+  const fShadow = new T.Frustum()
+  const mProj = new T.Matrix4()
+  const fPair = [fEye, fShadow]
+  const fSingle = [fEye]
+  function cullPools(eye, shadowCam, shadowActive) {
+    mProj.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+    fEye.setFromProjectionMatrix(mProj)
+    let list = fSingle
+    if (shadowActive && shadowCam) {
+      mProj.multiplyMatrices(shadowCam.projectionMatrix, shadowCam.matrixWorldInverse)
+      fShadow.setFromProjectionMatrix(mProj)
+      list = fPair
+    }
+    for (let i = 0; i < pools.length; i++) pools[i].cull(list)
   }
   return {
     walls,
@@ -1398,5 +1423,7 @@ export function facility(scene, density = 1) {
     glow: M.glow,
     phys,
     fixtures,
+    pools,
+    cullPools,
   }
 }

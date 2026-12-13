@@ -1,3 +1,4 @@
+import { AssetManager, SaveStore } from 'web-fps-engine'
 import { artwork, icon } from './title.js'
 import { view } from './render.js'
 import { facility, rooms, roomAt } from './facility.js'
@@ -10,6 +11,25 @@ import { t, language, signText, defaultLanguage } from './i18n.js'
 import { relabel } from './surfaces.js'
 import { touchControls, stick } from './touch.js'
 import { Vector3 } from 'three'
+const assets = new AssetManager({
+  pcmBudgetMB: 24,
+  bakeFallback: () => import('./bakes.js'),
+})
+const saveStore = new SaveStore('tls-save-5', 1)
+const prefStore = new SaveStore('tls-options-3', 1)
+let bakedSurfaces = null
+const bakedSurfacesPromise = assets
+  .bake('surfaces-v1', 'bakeSurfaces', {})
+  .then((res) => (bakedSurfaces = res))
+  .catch(() => null)
+// Load title background from prio-0 inert asset block and evict its Base64 DOM node.
+assets
+  .bytes('station')
+  .then((blob) => {
+    const el = document.getElementById('scene')
+    if (el) el.style.backgroundImage = `url(${URL.createObjectURL(blob)})`
+  })
+  .catch(() => {})
 const $ = (id) => document.getElementById(id),
   wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
   menu = $('menu'),
@@ -37,17 +57,10 @@ let timers = {},
   audio = new Soundscape(),
   saveKey = 'tls-save-5',
   prefKey = 'tls-options-3'
-const read = (k) => {
-  try {
-    return JSON.parse(localStorage.getItem(k))
-  } catch {
-    return null
-  }
-}
+const read = (k) => (k === saveKey ? saveStore.load() : k === prefKey ? prefStore.load() : null)
 const store = (k, v) => {
-  try {
-    localStorage.setItem(k, JSON.stringify(v))
-  } catch {}
+  if (k === saveKey) saveStore.save(v)
+  else if (k === prefKey) prefStore.save(v)
 }
 const prefs = {
   gain: 1.15,
@@ -106,8 +119,7 @@ function show(html, ret = resume, state = 'modal') {
   mode = state
   live = false
   keys = {}
-  grab = false,
-  live = false
+  grab = false
   back = ret
   wasLocked = false
   if (document.pointerLockElement) document.exitPointerLock()
@@ -294,10 +306,17 @@ function resume() {
   audio.pause(false)
   lockPointer()
 }
-function init() {
+function init(baked = bakedSurfaces) {
   if (world) return
-  engine = view($('screen'), prefs)
-  world = facility(engine.scene, engine.tier.clutter)
+  engine = view($('screen'), prefs, {
+    lost() {
+      audio.pause(true)
+    },
+    restored() {
+      if (mode === 'play') audio.pause(false)
+    },
+  })
+  world = facility(engine.scene, engine.tier.clutter, baked)
   ai = new Presence(engine.scene, world, event)
   const phys = world.phys
   // Knocks, clatters and breaking glass. A thrown thing landing is loud enough
@@ -330,6 +349,15 @@ function gaze() {
   look.d = { x: -Math.sin(p.yaw) * c, y: Math.sin(p.pitch), z: -Math.cos(p.yaw) * c }
   return look
 }
+const _rayOrigin = new Vector3()
+const _rayDir = new Vector3()
+const _holdObj = { target: new Vector3(), strain: 0 }
+const _throwVec = new Vector3()
+const _playerActor = { x: 0, z: 0, vx: 0, vz: 0, r: 0.31, top: 1.15, player: true }
+const _aiActor = { x: 0, z: 0, vx: 0, vz: 0, r: 0.42, top: 1.6 }
+const _actors1 = [_playerActor]
+const _actors2 = [_playerActor, _aiActor]
+const _audioState = {}
 // What the crosshair is on among the loose props and furniture, if anything.
 function reachable() {
   if (!world || p.hidden || p.finale) return null
@@ -350,16 +378,20 @@ function reachable() {
       bt = along
       best = { fixture: t, dist: along }
     }
-  const ray = { origin: new Vector3(o.x, o.y, o.z), dir: new Vector3(d.x, d.y, d.z) }
-  const b = world.phys.pick(ray.origin, ray.dir, bt)
-  if (b && world.clear(p.x, p.z, p.x + (b.pos.x - p.x) * 0.8, p.z + (b.pos.z - p.z) * 0.8)) best = { body: b, dist: ray.origin.distanceTo(b.pos) }
+  _rayOrigin.set(o.x, o.y, o.z)
+  _rayDir.set(d.x, d.y, d.z)
+  const b = world.phys.pick(_rayOrigin, _rayDir, bt)
+  if (b && world.clear(p.x, p.z, p.x + (b.pos.x - p.x) * 0.8, p.z + (b.pos.z - p.z) * 0.8))
+    best = { body: b, dist: _rayOrigin.distanceTo(b.pos) }
   return best
 }
 function holdTarget() {
   const b = world.phys.held
   const { o, d } = gaze()
   const reach = 0.85 + Math.min(0.35, b.radius)
-  return { target: new Vector3(o.x + d.x * reach, o.y - 0.12 + d.y * reach, o.z + d.z * reach) }
+  _holdObj.target.set(o.x + d.x * reach, o.y - 0.12 + d.y * reach, o.z + d.z * reach)
+  _holdObj.strain = 0
+  return _holdObj
 }
 function drop(thrown) {
   const phys = world?.phys
@@ -368,7 +400,8 @@ function drop(thrown) {
   if (thrown) {
     const { d } = gaze(),
       speed = Math.min(11, 7.5 / Math.sqrt(b.mass * 0.6 + 0.25))
-    phys.release(new Vector3(d.x * speed + p.vx, d.y * speed + 1.2, d.z * speed + p.vz))
+    _throwVec.set(d.x * speed + p.vx, d.y * speed + 1.2, d.z * speed + p.vz)
+    phys.release(_throwVec)
     p.noise = Math.max(p.noise || 0, 0.2)
     play('throw')
   } else phys.release()
@@ -396,16 +429,28 @@ function interact(hit) {
 function physics(dt) {
   const phys = world.phys
   if (phys.held && (p.hidden || mode === 'dying')) drop()
-  const actors = [{ x: p.x, z: p.z, vx: p.vx, vz: p.vz, r: 0.31, top: p.crouch ? 0.7 : 1.15, player: true }]
+  _playerActor.x = p.x
+  _playerActor.z = p.z
+  _playerActor.vx = p.vx
+  _playerActor.vz = p.vz
+  _playerActor.top = p.crouch ? 0.7 : 1.15
+  let actors = _actors1
   const root = ai.actor.root
   if (root.visible && !ai.inVent) {
-    const vx = (ai.x - (fx.ax ?? ai.x)) / Math.max(dt, 1e-3),
-      vz = (ai.z - (fx.az ?? ai.z)) / Math.max(dt, 1e-3)
-    actors.push({ x: ai.x, z: ai.z, vx, vz, r: 0.42, top: 1.6 })
+    _aiActor.x = ai.x
+    _aiActor.z = ai.z
+    _aiActor.vx = (ai.x - (fx.ax ?? ai.x)) / Math.max(dt, 1e-3)
+    _aiActor.vz = (ai.z - (fx.az ?? ai.z)) / Math.max(dt, 1e-3)
+    actors = _actors2
   }
   fx.ax = ai.x
   fx.az = ai.z
-  phys.dynamic = world.doors.filter((d) => d.f < 0.82 && Math.abs(d.x - p.x) < 14 && Math.abs(d.z - p.z) < 14).map((d) => d.solid)
+  phys.dynamic.length = 0
+  const wDoors = world.doors
+  for (let i = 0; i < wDoors.length; i++) {
+    const d = wDoors[i]
+    if (d.f < 0.82 && Math.abs(d.x - p.x) < 14 && Math.abs(d.z - p.z) < 14) phys.dynamic.push(d.solid)
+  }
   const hold = phys.held ? holdTarget() : null
   phys.step(dt, actors, hold)
   if (hold && hold.strain > 1.1) drop()
@@ -430,9 +475,10 @@ async function boot(saved) {
     'loading',
   )
   try {
-    await document.fonts.load('64px Barlow')
-    await new Promise((r) => setTimeout(r, 80))
-    setup(saved)
+    const [baked] = await Promise.all([bakedSurfacesPromise, document.fonts.load('64px Barlow')])
+    await new Promise((r) => setTimeout(r, 16))
+    setup(saved, baked)
+    await engine?.compile?.()
     loading = false
     opening(saved)
   } catch (e) {
@@ -455,8 +501,8 @@ async function boot(saved) {
 }
 // Everything a new game or a checkpoint needs, with no menus or timers, so the
 // test harness can start runs back to back.
-function setup(saved) {
-    init()
+function setup(saved, baked = bakedSurfaces) {
+    init(baked)
     playing = true
     menu.hidden = true
     data = saved ?? {
@@ -490,7 +536,7 @@ function setup(saved) {
     for (const L of world.lockers) L.open = L.swing = L.shut = 0
     for (const h of world.hatches) h.open = h.swing = 0
     time = 0
-    if (TESTING) window.qa.frames = 0
+    if (__TEST__) window.qa.frames = 0
     timers = {}
     fx = { stress: 0, tilt: 0, pulse: 0, ex: 1e4, ez: 1e4 }
     doors(false)
@@ -692,14 +738,8 @@ const lines = {
 let speech,
   serial = 0,
   mimicry = null
-const decoded = new Map()
 function clip(id) {
-  if (!decoded.has(id))
-    decoded.set(
-      id,
-      audio.ctx.decodeAudioData(Uint8Array.from(atob(CLIPS[id]), (x) => x.charCodeAt(0)).buffer),
-    )
-  return decoded.get(id)
+  return assets.audio(id, audio.ctx)
 }
 function stopVoice() {
   serial++
@@ -1176,9 +1216,9 @@ function use() {
   if (mode !== 'play') return
   if (p.hidden) return unhide()
   if (world.phys.held) return drop()
-  let o = (TESTING && window.qa.forced) || findTarget(),
+  let o = (__TEST__ && window.qa.forced) || findTarget(),
     f = data.flags
-  if (!(TESTING && window.qa.forced)) {
+  if (!(__TEST__ && window.qa.forced)) {
     const near = reachable()
     if (near && (!o || near.dist < Math.hypot(o.x - p.x, o.z - p.z) - 0.15)) return interact(near)
   }
@@ -1492,7 +1532,7 @@ function die() {
 }
 
 function event(name, x, z, value) {
-  if (TESTING) window.qa.events.push([name, x, z])
+  if (__TEST__) window.qa.events.push([name, x, z])
   switch (name) {
     case 'death':
       return dying()
@@ -1934,16 +1974,15 @@ function animate(stamp) {
   }
   if (headless) return
   if (!simulate(dt)) return
-  audio.update(dt, {
-    ...p,
-    ex: ai.x,
-    ez: ai.z,
-    mode: ai.inVent ? 'dormant' : ai.mode,
-    power: data.flags.power,
-    quiet: ai.quiet,
-    tension: ai.tension,
-    occluded: !ai.inVent && !world.clear(p.x, p.z, ai.x, ai.z),
-  })
+  Object.assign(_audioState, p)
+  _audioState.ex = ai.x
+  _audioState.ez = ai.z
+  _audioState.mode = ai.inVent ? 'dormant' : ai.mode
+  _audioState.power = data.flags.power
+  _audioState.quiet = ai.quiet
+  _audioState.tension = ai.tension
+  _audioState.occluded = !ai.inVent && !world.clear(p.x, p.z, ai.x, ai.z)
+  audio.update(dt, _audioState)
   fx.stress = ai.chasing ? 0.9 : ai.tension * 0.61
   fx.dark = fx.darkUntil > time
   fx.flick = prefs.flashFX && fx.flickUntil > time
@@ -1952,7 +1991,7 @@ function animate(stamp) {
   fx.tilt = fx.pulse * 0.012 * Math.sin(28 * time) * prefs.motion
   if (!reading) drawHud()
   engine.render(p, time, dt, world, fx)
-  if (TESTING) window.qa.frames++
+  if (__TEST__) window.qa.frames++
 }
 requestAnimationFrame(animate)
 document.addEventListener('keydown', (e) => {
@@ -2055,7 +2094,7 @@ document.addEventListener('mousedown', (e) => {
   }
 })
 document.addEventListener('mouseup', () => (grab = false))
-if (TESTING)
+if (__TEST__)
   window.qa = {
     events: [],
     frames: 0,
