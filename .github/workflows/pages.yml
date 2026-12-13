@@ -26,7 +26,8 @@ jobs:
       - run: npm ci
       - name: Build GitHub Pages site
         run: |
-          node build.cjs --out _site/index.html
+          mkdir -p _site
+          npx wfe build --out _site/index.html
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
