@@ -721,3 +721,247 @@ output {
   background: #05090a9c;
   backdrop-filter: blur(1.5px);
 }
+
+/* ---- Chinese ---- */
+:lang(zh) body,
+:lang(zh) button,
+:lang(zh) .panel,
+:lang(zh) #hud {
+  font-family: Barlow, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
+}
+:lang(zh) h2,
+:lang(zh) .end h2 {
+  font-family: Anton, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  letter-spacing: 0.04em;
+}
+:lang(zh) #use,
+:lang(zh) .eyebrow,
+:lang(zh) #zone small,
+:lang(zh) #objective small {
+  letter-spacing: 0.12em;
+}
+#subtitle {
+  font: 600 clamp(14px, 1.6vw, 22px) 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  letter-spacing: 0.9em;
+  text-indent: 0.9em;
+  color: #e9e1c8b0;
+  text-align: center;
+  margin: -0.6em 0 1.4em;
+}
+#subtitle:empty {
+  display: none;
+}
+
+/* ---- Touch ---- */
+#touch {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#touch[hidden] {
+  display: none;
+}
+#touch .tzone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+#touch .left {
+  left: 0;
+  width: 42%;
+}
+#touch .right {
+  right: 0;
+  width: 58%;
+}
+#touch .stick {
+  position: absolute;
+  left: 18%;
+  top: 70%;
+  width: min(140px, 26vh);
+  height: min(140px, 26vh);
+  margin: calc(min(140px, 26vh) / -2) 0 0 calc(min(140px, 26vh) / -2);
+  border-radius: 50%;
+  border: 1.5px solid #f1e8d035;
+  background: radial-gradient(#0a0d0d40, #0a0d0d90);
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+#touch .stick.on {
+  opacity: 1;
+  transition: none;
+}
+#touch .stick i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42%;
+  height: 42%;
+  margin: -21% 0 0 -21%;
+  border-radius: 50%;
+  background: #f4ead233;
+  border: 1.5px solid #ffcb8a90;
+}
+#touch button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 50%;
+  border: 1.5px solid #f1e8d040;
+  background: #090c0cb0;
+  color: #f3ead6d0;
+  font: 600 10px Barlow, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0;
+  touch-action: none;
+}
+#touch button svg {
+  width: 44%;
+  height: 44%;
+}
+#touch button.down {
+  background: #ffb54355;
+  border-color: var(--amber);
+}
+#touch button.latched {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+#touch .tcluster {
+  position: absolute;
+  right: max(3vw, env(safe-area-inset-right));
+  bottom: max(4vh, env(safe-area-inset-bottom));
+  width: min(250px, 50vh);
+  height: min(250px, 50vh);
+}
+#touch .tcluster button {
+  position: absolute;
+  width: 31%;
+  height: 31%;
+}
+#touch .tcluster .use {
+  right: 0;
+  bottom: 0;
+  width: 42%;
+  height: 42%;
+}
+#touch .tcluster .use.ready {
+  border-color: var(--amber);
+  box-shadow: 0 0 18px #ffb54355;
+}
+#touch .tcluster .light {
+  right: 46%;
+  bottom: 0;
+}
+#touch .tcluster .crouch {
+  right: 36.5%;
+  bottom: 36.5%;
+}
+#touch .tcluster .run {
+  right: 5%;
+  bottom: 47%;
+}
+#touch .tcluster .throw {
+  right: 78.5%;
+  bottom: 8.5%;
+  display: none;
+}
+#touch.holding .tcluster .throw {
+  display: flex;
+}
+#touch .tbar {
+  position: absolute;
+  top: max(3vh, env(safe-area-inset-top));
+  right: 50%;
+  transform: translateX(50%);
+  display: flex;
+  gap: 14px;
+}
+#touch .tbar button {
+  width: 44px;
+  height: 44px;
+}
+body.touch #use kbd,
+body.touch #guide kbd {
+  display: none;
+}
+body.touch #objective {
+  max-width: 30%;
+  font-size: 0.85em;
+}
+body.touch #zone {
+  font-size: 0.85em;
+}
+#rotate {
+  display: none;
+}
+@media (orientation: portrait) {
+  body.touch #rotate {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    background: #050707f2;
+    color: #f3ead6;
+    font: 600 18px Barlow, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    letter-spacing: 0.12em;
+    text-align: center;
+    padding: 2em;
+  }
+}
+
+/* Camcorder overlay: REC and timecode, and the viewfinder's corner marks. */
+#rec {
+  left: 50%;
+  top: 5.2%;
+  transform: translateX(-50%);
+  font: 500 max(11px, 0.86vw) Plex;
+  letter-spacing: 0.16em;
+  color: #e8e6dccc;
+  text-shadow: 0 0 4px #000, 0 0 1px #000;
+  white-space: nowrap;
+}
+#rec i {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.55em;
+  border-radius: 50%;
+  background: #e0362a;
+  box-shadow: 0 0 6px #e0362a88;
+  vertical-align: 0.04em;
+  animation: rec 1s steps(2, jump-none) infinite;
+}
+#rec span {
+  margin-left: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes rec {
+  50% {
+    opacity: 0.15;
+  }
+}
+#viewfinder {
+  inset: 3.2% 2.4%;
+  opacity: 0.38;
+}
+#viewfinder b {
+  position: absolute;
+  width: 2.6vmin;
+  height: 2.6vmin;
+  border: 0 solid #e8e6dc;
+}
+#viewfinder b:nth-child(1) { left: 0; top: 0; border-width: 2px 0 0 2px; }
+#viewfinder b:nth-child(2) { right: 0; top: 0; border-width: 2px 2px 0 0; }
+#viewfinder b:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 2px 2px; }
+#viewfinder b:nth-child(4) { right: 0; bottom: 0; border-width: 0 2px 2px 0; }

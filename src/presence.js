@@ -1236,23 +1236,44 @@ export class Presence {
       }
       case 'leave': {
         // Walk to a hatch and climb in, but only where the player cannot see.
+        if (this.elapsed > 40) {
+          // Taking too long to reach this hatch: try another one.
+          ;(this.bad ||= new Set()).add(this.hatch)
+          this.goal = null
+          this.elapsed = 0
+        }
         if (!this.goal) {
           this.hatch = this.exitTo(p)
           this.goal = this.hatch ? point(this.hatch) : null
-          if (!this.goal) this.change('roam')
+          if (!this.goal) {
+            // Every hatch nearby has been marked unreachable. Forget them and
+            // prowl for a while instead of flipping between states each frame.
+            this.bad?.clear()
+            this.menace = 0
+            this.roamUntil = this.time + random(12, 20)
+            this.change('roam')
+            break
+          }
         }
         goal = this.goal
         speed = 2.2
         if (this.hatch && distance(this, this.hatch) < 1.5) {
           // Only out of sight, or well behind the player: a quick turn must never catch it.
           const watched = inSight(this.world, p, this) && dot > -0.25 && d < 40
-          if (!watched) {
+          // Someone peering out of a locker cannot make it wait forever.
+          if (!watched || (p.hidden && this.elapsed > 10)) {
             this.enterVent(this.hatch)
             this.ventTimer = this.respite ? T.respite * random(0.8, 1.3) : random(3, 9) * (1 - 0.6 * this.heat)
             this.ventTarget = null
             return
           }
-          if (this.elapsed > 12) this.change('roam')
+          if (this.elapsed > 12) {
+            // Watched from a hiding place: use a different hatch rather than
+            // waiting here forever for the player to look away.
+            ;(this.bad ||= new Set()).add(this.hatch)
+            this.goal = null
+            this.elapsed = 0
+          }
         } else if (this.stall > 3) {
           ;(this.bad ||= new Set()).add(this.hatch)
           this.goal = null

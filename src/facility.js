@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { surfaces, sign, seed, texture, canvas } from './surfaces.js'
+import { surfaces, sign, seed, texture, canvas, emitter, spillMaterial } from './surfaces.js'
 import { makeProps } from './props.js'
+import { Physics } from './physics.js'
+import { furnish } from './clutter.js'
 import { rooms, roomAt, regions, regionAt, edge, owner, CELL, cx, cz } from './layout.js'
 export { rooms, roomAt }
 const PI = Math.PI,
@@ -21,6 +23,9 @@ const dims = {
   locker: [1.55, 0.55],
   chair: [0.55, 0.55],
 }
+// Collision heights, and which tops loose things can rest on.
+const heights = { desk: 0.79, cart: 1.0, rack: 2.2, generator: 1.7, tank: 2.3, reel: 1.35, gurney: 0.82, crate: 0.87, locker: 2.0, chair: 0.9 }
+const tables = { desk: 0.79, crate: 0.87 }
 // Wall and floor tint per theme. Each part of the level reads differently.
 const themes = {
   clinic: [0xc4d3c8, 0xaab3ac],
@@ -68,7 +73,11 @@ function batch(src, to) {
     to.add(mesh)
   }
 }
-export function facility(scene) {
+export function facility(scene, density = 1) {
+  const phys = new Physics(),
+    posts = [],
+    tops = [],
+    fixtures = []
   const M = surfaces(),
     r = seed(916),
     props = makeProps()
@@ -86,7 +95,19 @@ export function facility(scene) {
     hatches = [],
     lockers = []
   const basic = (color) => new T.MeshBasicMaterial({ color })
-  const amber = basic(0xffb543)
+  const themeAt = (x, z) => regions[roomAt(x, z)?.id]?.theme || 'service'
+  // Indicator lamps glow; amber paint on small items only catches the light.
+  const amber = emitter('lens', 0xffb543, 2.4),
+    paint = new T.MeshStandardMaterial({ color: 0xd98a2c, roughness: 0.45, metalness: 0.2, emissive: 0x1d0e00 })
+  const flat = (m, x, y, z, w, h, ry = 0, rx = 0, parent = scene) => {
+    const o = new T.Mesh(quad, m)
+    o.position.set(x, y, z)
+    o.scale.set(w, h, 1)
+    o.rotation.set(rx, ry, 0, 'YXZ')
+    o.renderOrder = 2
+    parent.add(o)
+    return o
+  }
   const tinted = {}
   for (const [k, [wall, floor]] of Object.entries(themes)) {
     const w = M.wall.clone(),
@@ -108,6 +129,8 @@ export function facility(scene) {
   function xy(m, x, y, z, w, h, ry = 0, rx = 0) {
     let o = mesh(current, quad, m, x, y, z, w, h, 1, ry)
     o.rotation.x = rx
+    // Lettering on a wall: keep furniture from covering it.
+    if (!rx && w > 0.9 && current.parent === null && current.position.lengthSq() === 0) posts.push({ x, z, r: w / 2 })
     return o
   }
   function group(x, y, z, ry = 0, parent = current) {
@@ -117,13 +140,14 @@ export function facility(scene) {
     parent.add(g)
     return g
   }
-  function block(x, z, w, d, ry = 0, ar = walls) {
+  function block(x, z, w, d, ry = 0, ar = walls, h = ceiling, solid = true) {
     let c = Math.abs(Math.cos(ry)),
       s = Math.abs(Math.sin(ry)),
       a = (w * c + d * s) * 0.5,
       b = (w * s + d * c) * 0.5
     let rect = { l: x - a, r: x + a, t: z - b, b: z + b }
     ar.push(rect)
+    if (ar === walls && solid) phys.solid(rect.l, -1, rect.t, rect.r, h, rect.b)
     return rect
   }
   function pipe(m, x, y, z, rad, length, axis = 'z') {
@@ -170,8 +194,12 @@ export function facility(scene) {
     box(M.steel, 0, 1.1, 0.153, w, 0.083, 0.1)
     box(M.dark, 0, 3.62, 0.17, w, 0.25, 0.19)
     const count = Math.max(1, Math.ceil(w / 4.2))
+    const post = (u, rad) => posts.push({ x: x + Math.cos(ry) * u, z: z - Math.sin(ry) * u, r: rad })
+    post(w * 0.5, 0.2)
+    if (w > 6.1) post(-w * 0.31, 0.3)
     for (let i = 0; i < count; i++) {
       let u = -w * 0.5 + (w * i) / count
+      post(u + 0.09, 0.2)
       box(M.dark, u + 0.09, 1.91, 0.19, 0.14, 3.8, 0.17)
       box(M.steel, u + 0.09, 1.91, 0.286, 0.087, 3.74, 0.04)
       for (let y of [0.64, 1.14, 2.76, 3.36]) box(M.dark, u + 0.09, y, 0.31, 0.19, 0.086, 0.06)
@@ -211,7 +239,8 @@ export function facility(scene) {
     } else current.add(o)
     if (dims[name]) {
       const [w, d] = dims[name]
-      if (!move) block(x, z, w, d, angle)
+      if (!move) block(x, z, w, d, angle, walls, heights[name] ?? ceiling)
+      if (!move && tables[name]) tops.push({ x, z, w, d, a: angle, h: tables[name], theme: themeAt(x, z) })
       let sh = xy(M.shadow, x, 0.008, z, w * 1.95 + 0.35, d * 1.95 + 0.35, 0, -H)
       sh.rotation.z = angle
       if (move) {
@@ -241,7 +270,7 @@ export function facility(scene) {
   // battery lamp that is always on and lights almost nothing.
   function lamp(x, z, kind = 'mains', warm = false, amount = 1, along = 'z', y = 3.22) {
     let tint = warm ? 0xff5126 : 0x96ebec
-    let lit = basic(warm ? 0xff8553 : 0xd2ffff)
+    let lit = emitter('tube', warm ? 0xff8553 : 0xd2ffff, 4)
     let parent = current
     current = group(x, 0, z, along === 'x' ? H : 0)
     box(M.wire, 0, y + 0.14, 0, 0.5, 0.18, 1.61)
@@ -261,8 +290,15 @@ export function facility(scene) {
       col: new T.Color(tint),
       strength: amount,
       warm,
-      glow: halo(x, y - 0.12, z, tint, warm ? 2.7 : 3.4, 0.29),
+      glow: halo(x, y - 0.12, z, tint, warm ? 2.2 : 2.6, 0.12),
     }
+    // A soft wash on the ceiling around the fitting, and a pool on the floor
+    // that stands in for the lamp when it is too far to get a real light.
+    const across = along === 'x'
+    light.spill = flat(spillMaterial(tint, 0), x, ceiling - 0.012, z, across ? 3.4 : 1.6, across ? 1.6 : 3.4, 0, PI / 2)
+    light.spill.userData.k = 0.32
+    light.pool = flat(spillMaterial(tint, 0), x, 0.022, z, across ? 5.2 : 3.6, across ? 3.6 : 5.2, 0, -PI / 2)
+    light.pool.userData.k = 0.2
     lights.push(light)
     return light
   }
@@ -270,14 +306,18 @@ export function facility(scene) {
   function beacon(x, z, a, y = 2.55) {
     let parent = current
     current = group(x, 0, z, a)
-    let lit = basic(0xff3a1c)
+    posts.push({ x, z, r: 0.3 })
+    let lit = emitter('ribbed', 0xff3a1c, 3)
     box(M.dark, 0, y, 0.05, 0.26, 0.2, 0.1)
     box(lit, 0, y, 0.13, 0.16, 0.12, 0.08)
     for (let i of [-1, 0, 1]) box(M.wire, i * 0.07, y, 0.18, 0.012, 0.15, 0.012)
     current = parent
     let fx = x + Math.sin(a) * 0.25,
       fz = z + Math.cos(a) * 0.25
+    const spill = flat(spillMaterial(0xff2a10, 0), x + Math.sin(a) * 0.004, y, z + Math.cos(a) * 0.004, 1.5, 1.3, a)
+    spill.userData.k = 0.5
     lights.push({
+      spill,
       x: fx,
       z: fz,
       y,
@@ -308,7 +348,9 @@ export function facility(scene) {
       gate,
       parts: [],
       bounds: [],
-      led: basic(0xff4411),
+      led: emitter('lens', 0xff4411, 2.6),
+      bar: emitter('bar', 0xff4411, 2.2),
+      wash: spillMaterial(0xff4411, 0.42),
     }
     doors.push(d)
     for (let s of [-1, 1]) {
@@ -320,6 +362,8 @@ export function facility(scene) {
         box(M.green, u, 1.59, face * 0.234, Math.max(0.04, side - 0.22), 2.97, 0.045)
         box(M.dark, s * (doorWidth * 0.5 + 0.24), 1.37, face * 0.32, 0.194, 0.51, 0.13)
         box(d.led, s * (doorWidth * 0.5 + 0.24), 1.47, face * 0.398, 0.119, 0.18, 0.029)
+        flat(d.wash, s * (doorWidth * 0.5 + 0.24), 1.47, face * 0.388, 0.34, 0.6, face < 0 ? PI : 0, 0, current)
+        flat(d.wash, u, 1.47, face * 0.259, side * 1.1, 0.72, face < 0 ? PI : 0, 0, current)
       }
       let leaf = group(0, 0, 0, 0, scene)
       d.parts.push(leaf)
@@ -346,7 +390,8 @@ export function facility(scene) {
       current = group(0, 0, 0, face < 0 ? PI : 0)
       box(M.steel, 0, 2.81, 0.28, w, 0.13, 0.095)
       xy(sign(face === 1 ? label : back, { lit: true, wear: 0.016 }), 0, 3.21, 0.281, 2.04, 0.412)
-      box(d.led, 0, 2.886, 0.338, 0.76, 0.036, 0.058)
+      box(d.bar, 0, 2.886, 0.338, 0.76, 0.036, 0.058)
+      flat(d.wash, 0, 2.97, 0.29, 1.9, 0.62, 0, 0, current)
       current = backup
     }
     patch(M.stripe, 0, 0.012, 0, doorWidth, 0.22, doorWidth * 2, 1, 0, -H)
@@ -412,7 +457,7 @@ export function facility(scene) {
       height = extra.low ? 0.75 : 1.6
     } else if (type === 'panel') {
       current = group(x, 0, z, a)
-      block(x, z, 0.96, 0.56, a)
+      block(x, z, 0.96, 0.56, a, walls, 2.1)
       box(M.dark, 0, 1.04, 0, 0.92, 2.07, 0.5)
       box(M.white, 0, 1.11, 0.255, 0.85, 1.77, 0.09)
       box(M.wire, 0, 1.48, 0.305, 0.748, 0.57, 0.034)
@@ -436,7 +481,7 @@ export function facility(scene) {
       height = 1.2
     } else {
       current = group(x, 0, z, a)
-      block(x, z, 1.2, 0.7, a)
+      block(x, z, 1.2, 0.7, a, walls, 1.02)
       box(M.dark, 0, 0.5, 0, 1.1, 0.93, 0.59)
       box(M.white, 0, 0.974, 0, 1.21, 0.084, 0.7)
       for (let j = 0; j < 3; j++) {
@@ -450,21 +495,21 @@ export function facility(scene) {
       if (type === 'note' || type === 'card') {
         let f = type === 'note'
         box(f ? M.white : M.rust, 0, 1.039, 0, 0.43, 0.024, 0.29)
-        box(f ? M.dark : amber, 0, 1.055, 0, 0.36, 0.005, 0.052)
+        box(f ? M.dark : paint, 0, 1.055, 0, 0.36, 0.005, 0.052)
         for (let j = 0; j < 3; j++) box(M.dark, -0.04, 1.056, 0.066 + j * 0.018, 0.28, 0.003, 0.009)
       } else if (type === 'fuse') {
         pipe(M.white, 0, 1.104, 0, 0.071, 0.37, 'x')
-        for (let s of [-1, 1]) pipe(amber, s * 0.18, 1.104, 0, 0.081, 0.076, 'x')
+        for (let s of [-1, 1]) pipe(paint, s * 0.18, 1.104, 0, 0.081, 0.076, 'x')
       } else if (type === 'battery') {
         for (let s of [-1, 1]) {
           pipe(M.green, s * 0.06, 1.1, 0, 0.042, 0.19, 'y')
-          pipe(amber, s * 0.06, 1.2, 0, 0.02, 0.025, 'y')
+          pipe(paint, s * 0.06, 1.2, 0, 0.02, 0.025, 'y')
         }
         box(M.dark, 0, 1.026, 0, 0.26, 0.02, 0.16)
       } else {
         box(M.dark, 0, 1.067, 0, 0.43, 0.092, 0.275)
         for (let s of [-1, 1]) pipe(M.white, s * 0.108, 1.118, 0, 0.078, 0.01, 'y')
-        box(amber, 0, 1.117, 0.104, 0.38, 0.008, 0.037)
+        box(paint, 0, 1.117, 0.104, 0.38, 0.008, 0.037)
       }
       batch(current, item)
       o.model = item
@@ -482,7 +527,7 @@ export function facility(scene) {
     let { x, z, a } = s,
       parent = current
     current = group(x, 0, z, a)
-    block(x, z, 0.82, 0.62, a)
+    block(x, z, 0.82, 0.62, a, walls, 2.1)
     box(M.green, 0, 1.03, -0.02, 0.82, 2.06, 0.58)
     box(M.dark, 0, 2.08, 0, 0.86, 0.06, 0.64)
     box(M.dark, 0, 0.04, 0, 0.84, 0.08, 0.62)
@@ -1117,6 +1162,35 @@ export function facility(scene) {
     commit(b.x, b.z, b.w, b.d)
   }
 
+  // Furniture with moving parts and loose clutter, placed around everything above.
+  for (const h of hatches) posts.push({ x: h.x, z: h.z, r: 0.2 })
+  const wallSpots = (id) => {
+    const out = []
+    for (const [c, rr] of regionCells[id] || [])
+      for (const dir of ['N', 'S', 'W', 'E']) {
+        const e = edge(c, rr, dir)
+        if (e && (e.kind === 'wall' || e.kind === 'partition')) out.push((depth, along = 0) => spot(c, rr, dir, along, depth))
+      }
+    return out
+  }
+  furnish({
+    scene,
+    phys,
+    M,
+    r,
+    walls,
+    posts,
+    doors,
+    things,
+    fixtures,
+    tops,
+    density,
+    wallSpots,
+    rooms: rooms.map((b) => ({ ...b, theme: regions[b.id]?.theme, corridor: !!regions[b.id]?.corridor })),
+    block: (x, z, w, d, ry, h, solid) => block(x, z, w, d, ry, walls, h, solid),
+    free: (x, z, rad) => free(x, z, rad),
+  })
+
   // Impossible second ward above the first, visible only when returning after the tests.
   const inverted = new T.Group()
   for (let s of [-1, 1]) {
@@ -1245,7 +1319,14 @@ export function facility(scene) {
     inverted.visible = p.stage === 5 && p.z > -2 && Math.abs(p.x) < 8
     for (let d of doors) {
       let dist = Math.hypot(p.x - d.x, p.z - d.z)
-      d.led.color.set(lock(d) ? 0xff3511 : 0x62ffbf)
+      const shut = lock(d)
+      if (d.shut !== shut) {
+        d.shut = shut
+        const col = shut ? 0xff3511 : 0x45ffb0
+        d.led.color.set(col).multiplyScalar(d.led.userData.strength)
+        d.bar.color.set(col).multiplyScalar(d.bar.userData.strength)
+        d.wash.color.set(col)
+      }
       if (!d.open && d.f > 0.6 && dist < 0.94 && !lock(d)) d.open = true
       let f = Math.max(0, Math.min(1, d.f + (d.open ? 1 : -1) * dt * 1.43))
       if (f !== d.f || dt === 0 || d.rattle > 0) {
@@ -1287,6 +1368,11 @@ export function facility(scene) {
       h.hinge.visible = Math.hypot(p.x - h.x, p.z - h.z) < 26
       if (h.open > 0) h.open = Math.max(0, h.open - dt * 0.12)
     }
+    for (const F of fixtures) {
+      F.update(dt)
+      F.group.visible = Math.abs(p.x - F.group.position.x) < 22 && Math.abs(p.z - F.group.position.z) < 22
+    }
+    for (const b of phys.bodies) b.mesh.visible = !b.gone && Math.abs(p.x - b.pos.x) < 20 && Math.abs(p.z - b.pos.z) < 20
     for (let { x, z, w, d, g } of clusters)
       g.visible = Math.abs(p.x - x) < 21 + w / 2 && Math.abs(p.z - z) < 22 + d / 2
     for (let o of drift) o.visible = o.position.distanceToSquared(V(p.x, 0, p.z)) < 400
@@ -1310,5 +1396,7 @@ export function facility(scene) {
     tick,
     roomAt,
     glow: M.glow,
+    phys,
+    fixtures,
   }
 }

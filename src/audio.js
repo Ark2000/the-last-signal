@@ -434,6 +434,52 @@ export class Soundscape {
         }
         air(5200, 0.096, 0.91, 0.24, 0.84, 997)
         break
+      // Loose props. value is how hard it landed.
+      case 'hit-card':
+        note(96 * k, 0.16, 0.16, 0.003, 0, 52)
+        air(420 * k, 0.5, 0.12, 0.002, 0, 160, 1.1)
+        air(1900 * k, 0.07, 0.06, 0.001, 0.004, 900)
+        break
+      case 'hit-tin':
+        contact(0, 1.3 * k)
+        ;[540, 1210, 2330, 3710].forEach((hz, i) => note(hz * k, 0.05 / (i + 1), 0.32 - i * 0.05, 0.001, 0))
+        air(2600 * k, 0.2, 0.09, 0.001, 0, 1400)
+        break
+      case 'hit-glass':
+        ;[1870, 3120, 4460].forEach((hz, i) => note(hz * k, 0.05 / (i + 1), 0.45 - i * 0.08, 0.001, 0))
+        air(5200, 0.11, 0.05, 0.001, 0, 3000)
+        break
+      case 'hit-plastic':
+        air(1500 * k, 0.24, 0.05, 0.001, 0, 700)
+        note(420 * k, 0.04, 0.07, 0.001, 0, 300, 'triangle')
+        break
+      case 'hit-heavy':
+        note(70 * k, 0.3, 0.5, 0.004, 0, 38)
+        steel(0, k * 0.9)
+        air(300, 0.5, 0.3, 0.003, 0, 120)
+        break
+      case 'shatter':
+        for (let i = 0; i < 9; i++) note(rand(2100, 5600), rand(0.02, 0.05), rand(0.2, 0.6), 0.001, rand(0, 0.12))
+        for (let i = 0; i < 5; i++) air(rand(3000, 7000), rand(0.15, 0.3), rand(0.08, 0.25), 0.001, rand(0, 0.18), 1500)
+        note(160, 0.08, 0.2, 0.002, 0, 90)
+        break
+      case 'drawer':
+        contact(0, 0.6)
+        air(700, 0.4, 0.34, 0.05, 0.02, 420, 2.4)
+        air(2300, 0.08, 0.3, 0.05, 0.02, 1700, 3)
+        contact(0.33, 0.5)
+        break
+      case 'cabinet':
+        note(380 * k, 0.03, 0.55, 0.12, 0, 520, 'sawtooth')
+        air(1100, 0.12, 0.45, 0.1, 0.02, 1600, 6)
+        contact(0.5, 0.8)
+        break
+      case 'grab':
+        air(900, 0.18, 0.12, 0.004, 0, 400)
+        break
+      case 'throw':
+        air(600, 0.25, 0.22, 0.03, 0, 1800, 1.4)
+        break
       case 'impact':
         steel(0, k * 0.71)
         air(805, 0.53, 0.94, 0.015, 0.01, 159)

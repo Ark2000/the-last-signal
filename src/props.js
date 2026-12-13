@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { emitter } from './surfaces.js'
 
 // One in-memory atlas shared by every metal surface, instrument and decal.
 const BONE = 0,
@@ -286,8 +287,9 @@ function finishes(random) {
     roughness: 0.22,
     metalness: 0.28,
   })
-  mats[LIME] = new T.MeshBasicMaterial({ color: 0x76ebcb })
-  mats[AMBER] = new T.MeshBasicMaterial({ color: 0xff8e34 })
+  mats[LIME] = emitter('lens', 0x76ebcb, 2.2)
+  mats[AMBER] = emitter('lens', 0xff8e34, 2.4)
+  screen.color.multiplyScalar(1.35)
   mats[LINEN] = new T.MeshStandardMaterial({ map: texture(cloth), roughness: 0.95, side: T.DoubleSide })
   return mats
 }

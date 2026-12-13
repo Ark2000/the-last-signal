@@ -5,6 +5,11 @@ import { Presence, Navigator, TUNE } from './presence.js'
 import { regions, center } from './layout.js'
 import { Soundscape } from './audio.js'
 import { puzzle } from './puzzles.js'
+import { touch, TIER_NAMES } from './quality.js'
+import { t, language, signText, defaultLanguage } from './i18n.js'
+import { relabel } from './surfaces.js'
+import { touchControls, stick } from './touch.js'
+import { Vector3 } from 'three'
 const $ = (id) => document.getElementById(id),
   wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
   menu = $('menu'),
@@ -53,8 +58,23 @@ const prefs = {
   res: 1,
   auto: true,
   flashFX: true,
+  footage: true,
+  quality: 'auto',
+  lang: defaultLanguage(),
   ...read(prefKey),
 }
+// Language: English strings are the keys. Signs, labels and static markup are
+// repainted whenever the language changes, so the switch is live mid-game.
+function localize() {
+  document.documentElement.lang = language.code === 'zh' ? 'zh-CN' : 'en'
+  $('footnote').textContent = t('Headphones recommended')
+  $('subtitle').textContent = language.code === 'zh' ? '最后的信号' : ''
+  document.title = language.code === 'zh' ? 'The Last Signal · 最后的信号' : 'The Last Signal'
+  $('rotate').textContent = t('Rotate your device to landscape.')
+  relabel(signText)
+}
+language.set(prefs.lang)
+language.on(localize)
 const play = (name, value) => audio.play(name, undefined, undefined, value)
 // Survival economy. The harness overrides these while searching for balance.
 const GAME = { drain: 1 / 140, batteries: 7, refill: 0.5, battery: 0.6 }
@@ -65,19 +85,19 @@ function button(action, text, primary = false) {
     '" class="btn ' +
     (primary ? 'primary' : '') +
     '">' +
-    text +
+    t(text) +
     '</button>'
   )
 }
 const flat = (action, text = 'Back') =>
-  '<button class="flat" data-go="' + action + '">‹ &nbsp; ' + text + '</button>'
+  '<button class="flat" data-go="' + action + '">‹ &nbsp; ' + t(text) + '</button>'
 const panel = (sub, title, body, footer = '', wide = false) =>
   '<div class="panel ' +
   (wide ? 'wide' : '') +
   '"><div class="eyebrow">' +
-  sub +
+  t(sub) +
   '</div><h2>' +
-  title +
+  t(title) +
   '</h2>' +
   body +
   (footer ? '<footer>' + footer + '</footer>' : '') +
@@ -124,7 +144,7 @@ function home() {
         (i ? '' : 'primary') +
         '">' +
         icon(sym) +
-        label +
+        t(label) +
         '</button>',
     )
     .join('')
@@ -146,14 +166,14 @@ function pause() {
           ['controls', 'controls', 'Controls'],
         ]
           .map(
-            ([a, i, t], k) =>
+            ([a, i, label], k) =>
               '<button data-go="' +
               a +
               '" class="' +
               (k ? '' : 'primary') +
               '">' +
               icon(i) +
-              t +
+              t(label) +
               '</button>',
           )
           .join('') +
@@ -170,7 +190,7 @@ function settings() {
     '<div class="row"><label for="' +
     name +
     '">' +
-    text +
+    t(text) +
     '</label><input id="' +
     name +
     '" data-pref="' +
@@ -189,21 +209,26 @@ function settings() {
     '</output></div>'
   const toggle = (name, text) =>
     '<div class="row"><label>' +
-    text +
+    t(text) +
     '</label>' +
     button('toggle-' + name, prefs[name] ? 'On' : 'Off') +
     '</div>'
+  const choice = (text, go, value) => '<div class="row"><label>' + t(text) + '</label>' + button(go, value) + '</div>'
+  const tierName = { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High', ultra: 'Ultra' }
   show(
     panel(
       'Receiver setup',
       'Settings',
-      range('vol', 'Master volume', 0, 100, 1, 100) +
+      choice('Language', 'lang', language.code === 'zh' ? '中文' : 'English') +
+        choice('Graphics quality', 'quality', tierName[prefs.quality] || 'Auto') +
+        range('vol', 'Master volume', 0, 100, 1, 100) +
         range('gain', 'Brightness', 60, 220, 5, 100) +
         range('sens', 'Mouse sensitivity', 15, 250, 5, 100) +
         range('fov', 'Field of view', 55, 90) +
         range('res', 'Render scale', 50, 125, 5, 100) +
         toggle('auto', 'Adaptive resolution') +
         toggle('motion', 'Head motion') +
+        toggle('footage', 'Camcorder look') +
         toggle('flashFX', 'Flickering lights'),
       flat('back') + button('full', document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen'),
     ),
@@ -223,24 +248,35 @@ function controls() {
         ['Flashlight', 'F'],
         ['Field log & map', 'Tab', 'M'],
         ['Pause / close', 'Esc', 'P'],
+        ['Pick up / drop', 'E'],
+        ['Throw (while holding)', 'Left click'],
       ]
         .map(
           ([name, ...keys]) =>
             '<div class="keys"><span>' +
-            name +
+            t(name) +
             '</span><span>' +
-            keys.map((k) => '<kbd>' + k + '</kbd>').join('') +
+            keys.map((k) => '<kbd>' + t(k) + '</kbd>').join('') +
             '</span></div>',
         )
         .join('') +
-        '<p>Your light carries a long way, and it draws the Listener in. Batteries are scarce. In the dark it hunts by movement and sound: crouch, keep still, close doors behind you. Lockers hide you, unless it watched you climb in.</p><div class="minor">Headphones recommended · Contains flashing lights. Flicker can be reduced in settings.</div>',
+        (touch ? '<p>' + t('Left stick moves. Drag on the right to look. Buttons on the right: interact, light, crouch, sprint.') + '</p>' : '') +
+        '<p>' +
+        t(
+          'Your light carries a long way, and it draws the Listener in. Batteries are scarce. In the dark it hunts by movement and sound: crouch, keep still, close doors behind you. Lockers hide you, unless it watched you climb in.',
+        ) +
+        '</p><p>' +
+        t('Anything you knock over, drop or throw makes noise. A thrown bottle can lead it away from you.') +
+        '</p><div class="minor">' +
+        t('Headphones recommended · Contains flashing lights. Flicker can be reduced in settings.') +
+        '</div>',
       flat('back'),
     ),
     returnTo,
   )
 }
 function lockPointer() {
-  if (document.pointerLockElement || !engine) return
+  if (touch || document.pointerLockElement || !engine) return
   try {
     engine.c.requestPointerLock()?.catch(() => {})
   } catch {}
@@ -261,8 +297,118 @@ function resume() {
 function init() {
   if (world) return
   engine = view($('screen'), prefs)
-  world = facility(engine.scene)
+  world = facility(engine.scene, engine.tier.clutter)
   ai = new Presence(engine.scene, world, event)
+  const phys = world.phys
+  // Knocks, clatters and breaking glass. A thrown thing landing is loud enough
+  // to draw the Listener to where it fell, not to you.
+  phys.onImpact = (b, speed, actor) => {
+    const level = Math.min(1.8, (speed / 4) * (0.55 + Math.min(b.mass, 4) * 0.16))
+    if (level < 0.12) return
+    audio.play('hit-' + b.kind, b.pos.x, b.pos.z, level)
+    if (actor?.player) p.noise = Math.max(p.noise || 0, Math.min(0.45, level * 0.3))
+    if (b.thrown && level > 0.5 && time > (fx.lured || 0)) {
+      fx.lured = time + 2.5
+      ai.alarm(b.pos.x, b.pos.z, 0.7)
+    }
+  }
+  phys.onBreak = (b) => {
+    if (!headless) engine.shatter(b.pos.x, b.pos.y, b.pos.z)
+    audio.play('shatter', b.pos.x, b.pos.z, 1.3)
+    if (time > (fx.lured || 0)) {
+      fx.lured = time + 2.5
+      ai.alarm(b.pos.x, b.pos.z, 0.8)
+    }
+  }
+  for (const d of world.doors) d.solid = { min: [d.bounds.l, -1, d.bounds.t], max: [d.bounds.r, 2.9, d.bounds.b] }
+}
+// ---- Carrying, pushing, drawers and cabinets ----
+const look = { o: null, d: null }
+function gaze() {
+  const c = Math.cos(p.pitch)
+  look.o = { x: p.x, y: p.y, z: p.z }
+  look.d = { x: -Math.sin(p.yaw) * c, y: Math.sin(p.pitch), z: -Math.cos(p.yaw) * c }
+  return look
+}
+// What the crosshair is on among the loose props and furniture, if anything.
+function reachable() {
+  if (!world || p.hidden || p.finale) return null
+  const { o, d } = gaze()
+  let best = null,
+    bt = 2.2
+  for (const F of world.fixtures)
+    for (const t of F.targets) {
+      const a = t.at,
+        dx = a.x - o.x,
+        dy = a.y - o.y,
+        dz = a.z - o.z,
+        along = dx * d.x + dy * d.y + dz * d.z
+      if (along < 0.2 || along > bt) continue
+      const miss = Math.hypot(dx - d.x * along, dy - d.y * along, dz - d.z * along)
+      if (miss > t.rad) continue
+      if (!world.clear(p.x, p.z, p.x + dx * 0.8, p.z + dz * 0.8)) continue
+      bt = along
+      best = { fixture: t, dist: along }
+    }
+  const ray = { origin: new Vector3(o.x, o.y, o.z), dir: new Vector3(d.x, d.y, d.z) }
+  const b = world.phys.pick(ray.origin, ray.dir, bt)
+  if (b && world.clear(p.x, p.z, p.x + (b.pos.x - p.x) * 0.8, p.z + (b.pos.z - p.z) * 0.8)) best = { body: b, dist: ray.origin.distanceTo(b.pos) }
+  return best
+}
+function holdTarget() {
+  const b = world.phys.held
+  const { o, d } = gaze()
+  const reach = 0.85 + Math.min(0.35, b.radius)
+  return { target: new Vector3(o.x + d.x * reach, o.y - 0.12 + d.y * reach, o.z + d.z * reach) }
+}
+function drop(thrown) {
+  const phys = world?.phys
+  if (!phys?.held) return
+  const b = phys.held
+  if (thrown) {
+    const { d } = gaze(),
+      speed = Math.min(11, 7.5 / Math.sqrt(b.mass * 0.6 + 0.25))
+    phys.release(new Vector3(d.x * speed + p.vx, d.y * speed + 1.2, d.z * speed + p.vz))
+    p.noise = Math.max(p.noise || 0, 0.2)
+    play('throw')
+  } else phys.release()
+}
+function interact(hit) {
+  if (hit.fixture) {
+    const sound = hit.fixture.use()
+    audio.play(sound, hit.fixture.at.x, hit.fixture.at.z)
+    p.noise = Math.max(p.noise || 0, 0.18)
+    return
+  }
+  const b = hit.body
+  if (b.carry) {
+    world.phys.grab(b)
+    play('grab')
+    return
+  }
+  // Too heavy to lift: shove it.
+  const { d } = gaze()
+  world.phys.wake(b)
+  b.v.x += d.x * 2.2
+  b.v.z += d.z * 2.2
+  audio.play('hit-' + b.kind, b.pos.x, b.pos.z, 0.6)
+}
+function physics(dt) {
+  const phys = world.phys
+  if (phys.held && (p.hidden || mode === 'dying')) drop()
+  const actors = [{ x: p.x, z: p.z, vx: p.vx, vz: p.vz, r: 0.31, top: p.crouch ? 0.7 : 1.15, player: true }]
+  const root = ai.actor.root
+  if (root.visible && !ai.inVent) {
+    const vx = (ai.x - (fx.ax ?? ai.x)) / Math.max(dt, 1e-3),
+      vz = (ai.z - (fx.az ?? ai.z)) / Math.max(dt, 1e-3)
+    actors.push({ x: ai.x, z: ai.z, vx, vz, r: 0.42, top: 1.6 })
+  }
+  fx.ax = ai.x
+  fx.az = ai.z
+  phys.dynamic = world.doors.filter((d) => d.f < 0.82 && Math.abs(d.x - p.x) < 14 && Math.abs(d.z - p.z) < 14).map((d) => d.solid)
+  const hold = phys.held ? holdTarget() : null
+  phys.step(dt, actors, hold)
+  if (hold && hold.strain > 1.1) drop()
 }
 async function boot(saved) {
   if (loading) return
@@ -273,7 +419,13 @@ async function boot(saved) {
   audio.volume(prefs.vol)
   play('terminal')
   show(
-    '<div class="end"><span class="eyebrow">B6 &nbsp; / &nbsp; RECOVERY LINK</span><h2>Acquiring signal</h2><p>Use headphones to locate sounds behind you.</p></div>',
+    '<div class="end"><span class="eyebrow">' +
+      t('B6 &nbsp; / &nbsp; RECOVERY LINK') +
+      '</span><h2>' +
+      t('Acquiring signal') +
+      '</h2><p>' +
+      t('Use headphones to locate sounds behind you.') +
+      '</p></div>',
     null,
     'loading',
   )
@@ -292,7 +444,9 @@ async function boot(saved) {
         'Signal lost',
         '<p>' +
           e.message +
-          '</p><p>Enable WebGL 2 and hardware acceleration in a current desktop browser.</p>',
+          '</p><p>' +
+          t('Enable WebGL 2 and hardware acceleration in a current desktop browser.') +
+          '</p>',
         flat('home'),
       ),
       home,
@@ -332,6 +486,7 @@ function setup(saved) {
       hidden: null,
     }
     $('slats').classList.remove('on')
+    world.phys.release()
     for (const L of world.lockers) L.open = L.swing = L.shut = 0
     for (const h of world.hatches) h.open = h.swing = 0
     time = 0
@@ -372,14 +527,35 @@ function opening(saved) {
   let title = saved ? 'Signal restored' : 'Recovery ward',
     text = saved
       ? task()
-      : 'You wake to the click of a tape machine. A voice on the ward intercom is reading your name. It has been reading it for nineteen hours.'
+      : t(
+          'You wake to the click of a tape machine. A voice on the ward intercom is reading your name. It has been reading it for nineteen hours.',
+        )
+  const hints = touch
+    ? '<p>' + t('Left stick moves. Drag on the right to look. Buttons on the right: interact, light, crouch, sprint.') + '</p>'
+    : '<div class="keys">' +
+      t('Move &amp; look') +
+      ' <span><kbd>W A S D</kbd><kbd>' +
+      t('Mouse') +
+      '</kbd></span></div><div class="keys">' +
+      t('Crouch &amp; sprint') +
+      ' <span><kbd>C</kbd><kbd>Shift</kbd></span></div><div class="keys">' +
+      t('Interact &amp; flashlight') +
+      ' <span><kbd>E</kbd><kbd>F</kbd></span></div><div class="keys">' +
+      t('Field log &amp; map') +
+      ' <kbd>Tab</kbd></div>'
   show(
     panel(
       'Orpheus Research &nbsp; / &nbsp; Level B6',
       title,
       '<p>' +
         text +
-        '</p><div class="keys">Move &amp; look <span><kbd>W A S D</kbd><kbd>Mouse</kbd></span></div><div class="keys">Crouch &amp; sprint <span><kbd>C</kbd><kbd>Shift</kbd></span></div><div class="keys">Interact &amp; flashlight <span><kbd>E</kbd><kbd>F</kbd></span></div><div class="keys">Field log &amp; map <kbd>Tab</kbd></div><p class="minor" style="margin-top:1em">Light draws it in. Batteries are limited. Hide in the dark, or in a locker.</p><div class="minor">Flickering lights · Adjust in settings</div>',
+        '</p>' +
+        hints +
+        '<p class="minor" style="margin-top:1em">' +
+        t('Light draws it in. Batteries are limited. Hide in the dark, or in a locker.') +
+        '</p><div class="minor">' +
+        t('Flickering lights · Adjust in settings') +
+        '</div>',
       button('settings', 'Settings') + button('enter', saved ? 'Resume' : 'Open eyes', true),
     ),
     home,
@@ -387,6 +563,11 @@ function opening(saved) {
   )
 }
 function enter() {
+  if (touch && !document.fullscreenElement && document.documentElement.requestFullscreen)
+    document.documentElement
+      .requestFullscreen({ navigationUI: 'hide' })
+      .then(() => screen.orientation?.lock?.('landscape'))
+      .catch(() => {})
   resume()
   $('black').style.transition = 'none'
   $('black').style.opacity = 1
@@ -419,7 +600,7 @@ document.addEventListener('click', (e) => {
       panel(
         'New game',
         'Restart the shift?',
-        '<p>Your current checkpoint will be replaced when you begin.</p>',
+        '<p>' + t('Your current checkpoint will be replaced when you begin.') + '</p>',
         flat('home', 'Cancel') + button('restart', 'New game', true),
       ),
       home,
@@ -452,6 +633,24 @@ document.addEventListener('click', (e) => {
     engine?.quality()
     return settings()
   }
+  if (go === 'lang') {
+    prefs.lang = language.code === 'zh' ? 'en' : 'zh'
+    store(prefKey, prefs)
+    language.set(prefs.lang)
+    if (mode === 'title') home()
+    if (playing) {
+      $('objective').innerHTML = '<small>' + t('Objective &nbsp; / &nbsp; Tab') + '</small>' + task()
+      previousRoom = null
+    }
+    return settings()
+  }
+  if (go === 'quality') {
+    const order = ['auto', ...TIER_NAMES]
+    prefs.quality = order[(order.indexOf(prefs.quality) + 1) % order.length]
+    store(prefKey, prefs)
+    engine?.quality()
+    return settings()
+  }
   if (go === 'full') {
     ;(document.fullscreenElement
       ? document.exitFullscreen()
@@ -469,6 +668,7 @@ document.addEventListener('click', (e) => {
   if (go === 'send' || go === 'cut') return decision(go)
 })
 artwork()
+localize()
 queueMicrotask(home)
 
 // Recorded fragments and the physical papers deliberately disagree about who survived.
@@ -555,15 +755,20 @@ async function mimic(x, z, clear) {
   src.onended = () => mimicry === src && (mimicry = null)
   src.start(now, from, span * rate + 0.05)
   // Caption the fragment that is actually audible.
-  const words = lines[id].split(' '),
+  const wide = language.code === 'zh',
+    words = wide ? [...t(lines[id])] : lines[id].split(' '),
     a = Math.floor((from / buf.duration) * words.length),
     b = Math.max(a + 1, Math.round(((from + span * rate) / buf.duration) * words.length))
-  say(clear ? 'NEARBY' : 'THROUGH THE WALL', '…' + words.slice(a, b).join(' ').replace(/[.,]$/, '') + '…', span + 1.4)
+  say(
+    t(clear ? 'NEARBY' : 'THROUGH THE WALL'),
+    '…' + words.slice(a, b).join(wide ? '' : ' ').replace(/[.,。，]$/, '') + '…',
+    span + 1.4,
+  )
 }
 async function voice(id, speaker = 'INTERCOM') {
   stopVoice()
   const token = serial
-  if (speaker) say(speaker, lines[id], id === 'radio' ? 12 : 6)
+  if (speaker) say(t(speaker), t(lines[id]), id === 'radio' ? 12 : 6)
   if (!audio.ctx) return
   const ctx = audio.ctx,
     buf = await clip(id)
@@ -655,20 +860,20 @@ const documents = {
 }
 function task() {
   const f = data.flags
-  if (f.choice) return 'Sprint south to the surface lift in Ward 00.'
-  if (!f.card) return 'Collect the staff badge in the ward.'
-  if (!f.fuse) return 'Find a spare ceramic link. The maintenance slip in Power Plant 01 lists where.'
-  if (!f.power) return 'Fit the link and restore the bus in Power Plant 01, off the west concourse.'
-  if (!f.tape) return 'Recover the patient tape in Records 04, east of the atrium.'
-  if (!f.radio) return 'Play the tape at Radio Relay 03, west of the atrium.'
-  if (!f.gate) return 'Open the security gate on the north side of the atrium.'
-  if (!f.lab && !f.isolation) return 'Release the locks in Lab 05 and Isolation 06.'
-  if (!f.lab) return 'Complete the echo test in Lab 05.'
-  if (!f.isolation) return 'Silence the array in Isolation 06.'
-  if (!f.west) return 'Trace loop A in the west crawlway below the Lab.'
-  if (!f.east) return 'Trace loop B in the east crawlway below Isolation.'
-  if (!f.bed) return 'Trace loop C inside Recovery Ward 00.'
-  return 'Reach the deep receiver in Sector 07.'
+  if (f.choice) return t('Sprint south to the surface lift in Ward 00.')
+  if (!f.card) return t('Collect the staff badge in the ward.')
+  if (!f.fuse) return t('Find a spare ceramic link. The maintenance slip in Power Plant 01 lists where.')
+  if (!f.power) return t('Fit the link and restore the bus in Power Plant 01, off the west concourse.')
+  if (!f.tape) return t('Recover the patient tape in Records 04, east of the atrium.')
+  if (!f.radio) return t('Play the tape at Radio Relay 03, west of the atrium.')
+  if (!f.gate) return t('Open the security gate on the north side of the atrium.')
+  if (!f.lab && !f.isolation) return t('Release the locks in Lab 05 and Isolation 06.')
+  if (!f.lab) return t('Complete the echo test in Lab 05.')
+  if (!f.isolation) return t('Silence the array in Isolation 06.')
+  if (!f.west) return t('Trace loop A in the west crawlway below the Lab.')
+  if (!f.east) return t('Trace loop B in the east crawlway below Isolation.')
+  if (!f.bed) return t('Trace loop C inside Recovery Ward 00.')
+  return t('Reach the deep receiver in Sector 07.')
 }
 
 function stage() {
@@ -727,7 +932,7 @@ function mapSVG() {
     (Z(z) + size / 3) +
     '" fill="#e3ede4" font-size="' +
     size +
-    '" font-family="Barlow" letter-spacing="1">' +
+    '" font-family="Barlow, \'PingFang SC\', \'Microsoft YaHei\', sans-serif" letter-spacing="1">' +
     s +
     '</text>'
   let a =
@@ -750,7 +955,7 @@ function mapSVG() {
   for (const id in regions) {
     if (regions[id].corridor || id === 'Vault') continue
     const c = center(id)
-    if (c) a += text(c.x, c.z, regions[id].no + ' ' + regions[id].name.toUpperCase(), 12)
+    if (c) a += text(c.x, c.z, regions[id].no + ' ' + t(regions[id].name).toUpperCase(), 12)
   }
   for (let d of world.doors) {
     a +=
@@ -781,7 +986,7 @@ function mapSVG() {
     ') rotate(' +
     (-p.yaw * 180) / Math.PI +
     ')"><circle r="13" fill="#ffb43e29"/><path d="M0 -10L7 8L0 5L-7 8Z" fill="#ffb43e" stroke="#181510" stroke-width="2"/></g>'
-  return a + text(-33, -76, '↑ N', 20) + '</svg>'
+  return a + text(-33, -76, t('↑ N'), 20) + '</svg>'
 }
 function journal() {
   const f = data.flags,
@@ -792,30 +997,40 @@ function journal() {
       f.lab ? 'Voiceprint' : '',
       f.isolation ? 'Null key' : '',
       signal() ? 'Direction finder' : '',
-      'Flashlight ' + Math.round(data.battery * 100) + '%',
-    ].filter(Boolean)
+    ]
+      .filter(Boolean)
+      .map((s) => t(s))
+  inv.push(t('Flashlight {n}%', { n: Math.round(data.battery * 100) }))
   play('paper')
   const wasLive = mode === 'play' || live
   show(
     panel(
-      'B6   /   ' + roomAt(p.x, p.z).name,
+      'B6   /   ' + t(roomAt(p.x, p.z).name),
       'Field log',
       '<div class="columns"><div>' +
         mapSVG() +
-        '<div class="minor" style="text-align:center">Amber · You &nbsp; / &nbsp; Red · Sealed</div></div><div><h3>Current objective</h3><p>' +
+        '<div class="minor" style="text-align:center">' +
+        t('Amber · You &nbsp; / &nbsp; Red · Sealed') +
+        '</div></div><div><h3>' +
+        t('Current objective') +
+        '</h3><p>' +
         task() +
-        '</p><h3>Inventory</h3>' +
-        (inv.join(' &nbsp; / &nbsp; ') || 'Empty') +
-        '<h3>Documents &nbsp; ' +
+        '</p><h3>' +
+        t('Inventory') +
+        '</h3>' +
+        (inv.join(' &nbsp; / &nbsp; ') || t('Empty')) +
+        '<h3>' +
+        t('Documents') +
+        ' &nbsp; ' +
         data.notes.length +
         ' / 9</h3>' +
         (data.notes
           .map(
-            (id) => '<button class="entry" data-go="read-' + id + '">' + documents[id][0] + '</button>',
+            (id) => '<button class="entry" data-go="read-' + id + '">' + t(documents[id][0]) + '</button>',
           )
-          .join('') || '<p>No documents collected.</p>') +
+          .join('') || '<p>' + t('No documents collected.') + '</p>') +
         '</div></div>',
-      flat('resume', 'Return to station') + '<small class="minor">Time does not stop while you read</small>',
+      flat('resume', 'Return to station') + '<small class="minor">' + t('Time does not stop while you read') + '</small>',
       true,
     ),
   )
@@ -831,8 +1046,8 @@ function note(id, ret = resume) {
     panel(
       sub,
       title,
-      pars.map((t) => '<p>' + t + '</p>').join(''),
-      flat('back', ret === journal ? 'Field log' : 'Close') + '<span class="minor">Filed in log</span>',
+      pars.map((s) => '<p>' + t(s) + '</p>').join(''),
+      flat('back', ret === journal ? 'Field log' : 'Close') + '<span class="minor">' + t('Filed in log') + '</span>',
     ),
     ret,
   )
@@ -842,16 +1057,16 @@ function fade(id, t) {
   timers[id] = time + t
   $(id).style.opacity = 1
 }
-function toast(s, t = 3.4) {
+function toast(s, d = 3.4) {
   $('toast').textContent = s
-  fade('toast', t)
+  fade('toast', d)
 }
-function say(who, s, t) {
+function say(who, s, d) {
   $('caption').innerHTML = '<small>' + who + '</small>' + s
-  fade('caption', t)
+  fade('caption', d)
 }
 function goal() {
-  $('objective').innerHTML = '<small>Objective &nbsp; / &nbsp; Tab</small>' + task()
+  $('objective').innerHTML = '<small>' + t('Objective &nbsp; / &nbsp; Tab') + '</small>' + task()
   fade('objective', 7)
 }
 function solve(id) {
@@ -889,7 +1104,9 @@ function solve(id) {
       panel(
         'Handset   /   Direction finder',
         'Three open loops',
-        '<p>Someone is holding the emergency channel open. Your badge vibrates with each pulse. It gets faster as you approach the active intercom.</p><p><b>Follow the stereo ping</b> and check the signal meter. Switch off your flashlight with <b>F</b> before you use a speaker.</p><p>Start in the west service tunnel between the Lab and Radio Relay. The map marks the active region.</p>',
+        t(
+          '<p>Someone is holding the emergency channel open. Your badge vibrates with each pulse. It gets faster as you approach the active intercom.</p><p><b>Follow the stereo ping</b> and check the signal meter. Switch off your flashlight with <b>F</b> before you use a speaker.</p><p>Start in the west service tunnel between the Lab and Radio Relay. The map marks the active region.</p>',
+        ),
         button('journal', 'View map') + button('resume', 'Begin trace', true),
       ),
     )
@@ -897,13 +1114,15 @@ function solve(id) {
   }
   resume()
   toast(
-    'Checkpoint saved   /   ' +
-      {
-        power: 'Bus energized',
-        gate: 'Security released',
-        lab: 'Voiceprint recorded',
-        isolation: 'Null key acquired',
-      }[id],
+    t('Checkpoint saved   /   ') +
+      t(
+        {
+          power: 'Bus energized',
+          gate: 'Security released',
+          lab: 'Voiceprint recorded',
+          isolation: 'Null key acquired',
+        }[id],
+      ),
   )
 }
 function terminal(id) {
@@ -922,6 +1141,7 @@ function terminal(id) {
 // Climb into a locker: the door shuts, the light goes off, and you watch
 // through the slats. It cannot see or hear you in here, unless it saw you go in.
 function hide(o) {
+  drop()
   const L = o.locker
   if (L.open > 0.3 || Math.hypot(ai.x - L.x, ai.z - L.z) < 1.5) return
   p.hidden = L
@@ -955,8 +1175,13 @@ function unhide() {
 function use() {
   if (mode !== 'play') return
   if (p.hidden) return unhide()
+  if (world.phys.held) return drop()
   let o = (TESTING && window.qa.forced) || findTarget(),
     f = data.flags
+  if (!(TESTING && window.qa.forced)) {
+    const near = reachable()
+    if (near && (!o || near.dist < Math.hypot(o.x - p.x, o.z - p.z) - 0.15)) return interact(near)
+  }
   if (!o) return
   const { id, x, z } = o
   if (o.parts) {
@@ -965,20 +1190,22 @@ function use() {
       audio.play('locked', x, z)
       p.noise = 0.56
       toast(
-        {
-          ward: 'Staff badge required',
-          bus: 'No power · Restore the bus',
-          gate: 'Passcode needed · Tune the Relay',
-          bypass: 'Interlocked with central security gate',
-          vault: signal() ? 'Voice loop active · Follow the tracker' : 'Two locks · Lab and Isolation',
-        }[id] || 'Sealed',
+        t(
+          {
+            ward: 'Staff badge required',
+            bus: 'No power · Restore the bus',
+            gate: 'Passcode needed · Tune the Relay',
+            bypass: 'Interlocked with central security gate',
+            vault: signal() ? 'Voice loop active · Follow the tracker' : 'Two locks · Lab and Isolation',
+          }[id] || 'Sealed',
+        ),
       )
       goal()
       return
     }
     if (p.finale && o.open) return
     if (o.open && (Math.hypot(p.x - x, p.z - z) < 1 || Math.hypot(ai.x - x, ai.z - z) < 0.64)) {
-      toast('Step away from the threshold.')
+      toast(t('Step away from the threshold.'))
       return
     }
     o.open = !o.open
@@ -990,7 +1217,7 @@ function use() {
   if (o.type === 'speaker') {
     if (p.flash) {
       play('error')
-      return toast('Light interference · Press F to switch off.')
+      return toast(t('Light interference · Press F to switch off.'))
     }
     f[id] = true
     p.noise = 0.8
@@ -1004,7 +1231,7 @@ function use() {
   if (id === 'lift') {
     if (p.finale) return finish()
     play('locked')
-    toast('Surface lift held by the deep receiver.')
+    toast(t('Surface lift held by the deep receiver.'))
     return
   }
   if (hidden(o)) return
@@ -1014,7 +1241,7 @@ function use() {
     data.battery = Math.min(1, data.battery + GAME.refill)
     play('pickup')
     p.noise = 0.25
-    toast('Battery   /   Flashlight ' + Math.round(data.battery * 100) + '%')
+    toast(t('Battery   /   Flashlight {n}%', { n: Math.round(data.battery * 100) }))
     return
   }
   if (id === 'card' || id === 'tape' || id === 'fuse') {
@@ -1025,19 +1252,19 @@ function use() {
     // Only the badge is a checkpoint. Die carrying the link or the tape and
     // you go back for it.
     if (id === 'card') save()
-    toast(o.label + '   /   Added to inventory')
+    toast(t('{item}   /   Added to inventory', { item: t(o.label) }))
     if (id === 'card') voice('badge')
     if (id === 'tape') voice('archive', 'MACHINE 04')
     return
   }
   if (id === 'power' && !f.fuse) {
     play('error')
-    toast('Empty socket · Find a ceramic link in Stores.')
+    toast(t('Empty socket · Find a ceramic link in Stores.'))
     return
   }
   if (id === 'radio' && !f.tape) {
     play('error')
-    toast('Reel missing · Find the patient tape in Records.')
+    toast(t('Reel missing · Find the patient tape in Records.'))
     return
   }
   if (id === 'receiver') {
@@ -1047,7 +1274,9 @@ function use() {
       panel(
         'Deep receiver   /   Uplink ready',
         'One voice remains',
-        '<div class="readout">87.6 MHz &nbsp; / &nbsp; MARA VALE</div><p>“June, come back. Please. Please let me go home.”</p><p>You recognize your sister’s voice. Behind it, thousands of voices take a breath at the same time.</p><p>Sending the carrier will open the channel to the surface. Cutting the link will erase the only remaining copy of Mara’s voice.</p><p class="minor">Either action releases the surface lift. Run south through the spine to Ward 00.</p>',
+        t(
+          '<div class="readout">87.6 MHz &nbsp; / &nbsp; MARA VALE</div><p>“June, come back. Please. Please let me go home.”</p><p>You recognize your sister’s voice. Behind it, thousands of voices take a breath at the same time.</p><p>Sending the carrier will open the channel to the surface. Cutting the link will erase the only remaining copy of Mara’s voice.</p><p class="minor">Either action releases the surface lift. Run south through the spine to Ward 00.</p>',
+        ),
         button('cut', 'Erase carrier') + button('send', 'Transmit signal', true),
       ),
     )
@@ -1188,24 +1417,24 @@ function ending() {
   play('ending')
   voice(data.flags.choice, null)
   show(
-    '<div class="end"><span class="eyebrow">Ending ' +
-      (send ? '01' : '02') +
-      ' &nbsp; / &nbsp; The Last Signal</span><h2>' +
-      (send ? 'Open channel' : 'Dead air') +
+    '<div class="end"><span class="eyebrow">' +
+      t('Ending {n} &nbsp; / &nbsp; The Last Signal', { n: send ? '01' : '02' }) +
+      '</span><h2>' +
+      t(send ? 'Open channel' : 'Dead air') +
       '</h2><canvas id="coda" width="840" height="128" style="width:95%;height:4.7em"></canvas>' +
-      (send
-        ? '<p>The lift stops just below the surface.</p><p>“We have your signal. How many of you are down there?”</p><p>You open your mouth. Every radio in the city answers in your sister’s voice.</p>'
-        : '<p>For the first time in twelve years, the lift plays music. There is nobody waiting when the doors open.</p><p>In the silence between two notes you hear your own heart, beating alone.</p>') +
+      t(
+        send
+          ? '<p>The lift stops just below the surface.</p><p>“We have your signal. How many of you are down there?”</p><p>You open your mouth. Every radio in the city answers in your sister’s voice.</p>'
+          : '<p>For the first time in twelve years, the lift plays music. There is nobody waiting when the doors open.</p><p>In the silence between two notes you hear your own heart, beating alone.</p>',
+      ) +
       (data.notes.length === 9
         ? '<p class="amber">' +
-          (send
-            ? 'On the pavement, a little blue box.'
-            : 'On the pavement, a freshly planted apple tree.') +
+          t(send ? 'On the pavement, a little blue box.' : 'On the pavement, a freshly planted apple tree.') +
           '</p>'
         : '') +
       '<p class="minor">' +
-      data.notes.length +
-      ' / 9 documents recovered</p>' +
+      t('{n} / 9 documents recovered', { n: data.notes.length }) +
+      '</p>' +
       button('home', 'Title screen') +
       button('replay', 'Revisit choice', true) +
       '</div>',
@@ -1243,10 +1472,16 @@ function ending() {
 function die() {
   stopVoice()
   show(
-    '<div class="end"><span class="eyebrow">Transmission interrupted</span><h2>It heard you</h2><p>' +
-      (p.finale
-        ? 'Run for the lift in Ward 00 and do not stop. Sprint in bursts. Close doors behind you.'
-        : 'Your light draws it in. Crouch in the dark, keep doors between you, and hide where it has not seen you go.') +
+    '<div class="end"><span class="eyebrow">' +
+      t('Transmission interrupted') +
+      '</span><h2>' +
+      t('It heard you') +
+      '</h2><p>' +
+      t(
+        p.finale
+          ? 'Run for the lift in Ward 00 and do not stop. Sprint in bursts. Close doors behind you.'
+          : 'Your light draws it in. Crouch in the dark, keep doors between you, and hide where it has not seen you go.',
+      ) +
       '</p>' +
       button('home', 'Title screen') +
       button('checkpoint', 'Retry checkpoint', true) +
@@ -1367,7 +1602,7 @@ function event(name, x, z, value) {
     case 'screech':
       fx.pulse = 0.87
       if (!p.finale && !data.warned) {
-        toast('It has seen you. Break its line of sight.', 4)
+        toast(t('It has seen you. Break its line of sight.'), 4)
         data.warned = true
       }
       break
@@ -1401,12 +1636,31 @@ function findTarget() {
   }
   return result
 }
+// The camcorder's own overlay: a running timecode while it records.
+let recShown = -1
+function drawRec() {
+  const on = !!prefs.footage
+  $('rec').hidden = $('viewfinder').hidden = !on
+  if (!on) return
+  const f = Math.floor((data.elapsed || 0) * 30)
+  if (f === recShown) return
+  recShown = f
+  const two = (n) => String(n).padStart(2, '0')
+  const s = Math.floor(f / 30)
+  $('rec').lastChild.textContent = two(Math.floor(s / 3600)) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60) + ':' + two(f % 30)
+}
 function drawHud() {
+  drawRec()
   let o = findTarget()
-  if (target !== o || o?.parts) {
+  const near = world.phys.held ? null : reachable()
+  if (near && (!o || near.dist < Math.hypot(o.x - p.x, o.z - p.z) - 0.15)) o = near
+  if (world.phys.held) o = null
+  if (target !== o || o?.parts || o?.fixture || o?.body) {
     target = o
     $('pip').className = o ? 'on' : ''
     let label = o?.label || ''
+    if (o?.fixture) label = o.fixture.label()
+    if (o?.body) label = (o.body.carry ? 'Pick up' : 'Push') + ' · ' + t(o.body.label)
     if (o?.parts)
       label = o.open
         ? 'Close door'
@@ -1415,6 +1669,7 @@ function drawHud() {
           : locked(o)
             ? 'Inspect seal'
             : 'Open door'
+    label = label.includes(' · ') ? label.split(' · ').map((s) => t(s)).join(' · ') : t(label)
     $('use').innerHTML = o ? '<kbd>E</kbd>' + label : ''
   }
   let channel = signal(),
@@ -1440,7 +1695,9 @@ function drawHud() {
       )
     }
   }
-  let guide = channel
+  let guide = (world.phys.held
+    ? '<kbd>E</kbd> Drop &nbsp; <kbd>Click</kbd> Throw &nbsp; · &nbsp; Noise draws it'
+    : channel
     ? '<kbd>F</kbd> Light off to listen &nbsp; <kbd>Tab</kbd> Search area'
     : p.finale
       ? '<kbd>Shift</kbd> Sprint &nbsp; · &nbsp; South to Ward 00 &nbsp; · &nbsp; Use lift panel'
@@ -1452,9 +1709,11 @@ function drawHud() {
             ? '<kbd>W A S D</kbd> Move &nbsp; <kbd>E</kbd> Interact &nbsp; <kbd>F</kbd> Light &nbsp; <kbd>Tab</kbd> Map'
             : data.elapsed < 90
               ? '<kbd>Shift</kbd> Sprint (loud) &nbsp; <kbd>C</kbd> Crouch (quiet) &nbsp; <kbd>F</kbd> Light (it sees it)'
-              : ''
-  if (!document.pointerLockElement && !grab && time > 1)
-    guide = 'Click to capture mouse &nbsp; / &nbsp; Drag or use arrow keys to look'
+              : '')
+  if (touch) guide = /Leave locker|Hold to crawl|Noise draws it/.test(guide) ? '' : guide && !/W A S D|Sprint \(loud\)/.test(guide) ? guide : ''
+  guide = t(guide)
+  if (!document.pointerLockElement && !grab && time > 1 && !touch)
+    guide = t('Click to capture mouse &nbsp; / &nbsp; Drag or use arrow keys to look')
   if ($('guide').dataset.text !== guide) {
     $('guide').dataset.text = guide
     $('guide').innerHTML = guide
@@ -1473,8 +1732,8 @@ function drawHud() {
 }
 function walk(dt) {
   const held = (...codes) => codes.some((k) => keys[k])
-  let xx = +held('KeyD') - held('KeyA'),
-    zz = +held('KeyW') - held('KeyS'),
+  let xx = +held('KeyD') - held('KeyA') + stick.x,
+    zz = +held('KeyW') - held('KeyS') + stick.z,
     length = Math.hypot(xx, zz)
   p.yaw += (+held('ArrowLeft') - held('ArrowRight')) * dt * 2.17
   p.pitch = Math.max(-1.38, Math.min(1.38, p.pitch + (+held('ArrowUp') - held('ArrowDown')) * dt * 1.58))
@@ -1489,7 +1748,7 @@ function walk(dt) {
     (p.crouch &&
       world.low.some((b) => p.x > b.l - 0.33 && p.x < b.r + 0.33 && p.z > b.t - 0.33 && p.z < b.b + 0.33))
   p.y += ((p.crouch ? 0.97 : 1.63) - p.y) * Math.min(1, dt * 11)
-  p.sprint = !!length && !p.crouch && held('ShiftLeft', 'ShiftRight') && p.stamina > 0 && !p.spent
+  p.sprint = length > 0.5 && !p.crouch && held('ShiftLeft', 'ShiftRight') && p.stamina > 0 && !p.spent
   let speed = p.sprint ? 5.1 : p.crouch ? 1.3 : 2.65
   if (p.sprint) {
     p.stamina = Math.max(0, p.stamina - dt / 6)
@@ -1500,7 +1759,7 @@ function walk(dt) {
     if (p.stamina > 0.37) p.spent = false
   }
   let a = p.yaw,
-    k = speed / (length || 1),
+    k = speed / Math.max(1, length),
     s = Math.sin(a),
     c = Math.cos(a),
     smooth = 1 - Math.exp(-dt * 18)
@@ -1529,7 +1788,7 @@ function walk(dt) {
     const fresh = !data.sectors.includes(b.id)
     if (fresh) data.sectors.push(b.id)
     if (!regions[b.id]?.corridor || fresh) {
-      $('zone').innerHTML = '<small>Level B6 &nbsp; / &nbsp; ' + b.no + '</small>' + b.name
+      $('zone').innerHTML = '<small>' + t('Level B6 &nbsp; / &nbsp; ') + b.no + '</small>' + t(b.name)
       fade('zone', 3.7)
     }
   }
@@ -1614,7 +1873,7 @@ function simulate(dt) {
     if (data.battery <= 0) {
       p.flash = false
       play('flash')
-      toast('Flashlight dead   /   Find a battery')
+      toast(t('Flashlight dead   /   Find a battery'))
     }
   }
   p.battery = data.battery
@@ -1636,6 +1895,7 @@ function simulate(dt) {
       L.shut = 0
     }
   world.tick(dt, p, time, locked, hidden)
+  physics(dt)
   ai.update(dt, p)
   p.noise = 0
   if (mode !== 'play' && !(mode === 'modal' && live)) return false
@@ -1647,6 +1907,14 @@ function animate(stamp) {
   requestAnimationFrame(animate)
   let dt = Math.max(0.001, Math.min(0.086, (stamp - last) * 0.001))
   last = stamp
+  if (pad) {
+    const on = playing && mode === 'play'
+    if (padRoot.hidden === on) {
+      padRoot.hidden = !on
+      if (!on) pad.reset(), (keys = {})
+    }
+    if (on) pad.sync({ holding: world.phys.held, target, flash: p.flash })
+  }
   if (!playing) return
   if (mode === 'dying' || mode === 'closing') return cinematic(dt)
   // Documents, terminals and the field log do not stop the world.
@@ -1719,19 +1987,45 @@ document.addEventListener('keydown', (e) => {
   keys[k] = true
   if (k === 'Escape' || k === 'KeyP') pause()
   if (k === 'KeyE') use()
-  if (k === 'KeyF') {
-    if (!p.flash && (data.battery <= 0 || p.hidden)) {
-      play('error')
-      if (!p.hidden) toast('Flashlight dead   /   Find a battery')
-    } else {
-      p.flash = !p.flash
-      p.noise = 0.12
-      p.batteryShown = time + 2.5
-      play('flash')
-    }
-  }
+  if (k === 'KeyF') flashlight()
   if (k === 'Tab' || k === 'KeyM' || k === 'KeyI') journal()
 })
+function flashlight() {
+  if (!p.flash && (data.battery <= 0 || p.hidden)) {
+    play('error')
+    if (!p.hidden) toast(t('Flashlight dead   /   Find a battery'))
+  } else {
+    p.flash = !p.flash
+    p.noise = 0.12
+    p.batteryShown = time + 2.5
+    play('flash')
+  }
+}
+const padRoot = $('touch')
+const pad = touch
+  ? touchControls(padRoot, {
+      look(dx, dy) {
+        if (mode !== 'play') return
+        p.yaw -= dx * 0.0021 * prefs.sens
+        p.pitch = Math.max(-1.38, Math.min(1.38, p.pitch - dy * 0.0021 * prefs.sens))
+      },
+      key(code, down) {
+        if (mode === 'play') keys[code] = down
+      },
+      tap() {
+        if (mode === 'play' && target && !world.phys.held) use()
+      },
+      action(k) {
+        if (mode !== 'play') return
+        if (k === 'use') use()
+        else if (k === 'light') flashlight()
+        else if (k === 'throw') drop(true)
+        else if (k === 'map') journal()
+        else if (k === 'pause') pause()
+      },
+    })
+  : null
+if (touch) document.body.classList.add('touch')
 document.addEventListener('keyup', (e) => {
   keys[e.code] = false
 })
@@ -1753,8 +2047,8 @@ document.addEventListener('mousemove', (e) => {
   p.pitch = Math.max(-1.38, Math.min(1.38, p.pitch - e.movementY * 0.0021 * prefs.sens))
 })
 document.addEventListener('mousedown', (e) => {
-  if (mode !== 'play' || e.button !== 0) return
-  if (document.pointerLockElement) use()
+  if (touch || mode !== 'play' || e.button !== 0) return
+  if (document.pointerLockElement) world.phys.held ? drop(true) : use()
   else {
     grab = true
     lockPointer()

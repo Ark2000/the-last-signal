@@ -1,11 +1,11 @@
 {
   "name": "the-last-signal",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
-  "description": "A first-person psychological horror game for desktop WebGL 2",
+  "description": "A first-person psychological horror game for WebGL 2, on desktop and mobile",
   "scripts": {
     "build": "node build.cjs",
-    "test": "node build.cjs --test --out sim/game-test.html && node sim/reach.cjs && node sim/smoke.cjs && node sim/run.cjs --nobuild --runs 6 --styles rush,careful --cfg \"{\\\"puzzleTime\\\":15}\" && node build.cjs",
+    "test": "node sim/i18ncheck.cjs && node build.cjs --test --out sim/game-test.html && node sim/reach.cjs && node sim/smoke.cjs && node sim/physcheck.cjs && node sim/run.cjs --nobuild --runs 6 --styles rush,careful --cfg \"{\\\"puzzleTime\\\":15}\" && node build.cjs",
     "balance": "node sim/run.cjs --runs 24 --styles rush,beam,careful --parallel 12 --cfg \"{\\\"puzzleTime\\\":15}\"",
     "shots": "node build.cjs --test --out sim/game-test.html && node sim/shots.cjs shots scenes.json"
   },

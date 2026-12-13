@@ -13,9 +13,9 @@ with ZipFile(source, 'w', ZIP_DEFLATED, compresslevel=9) as archive:
             if f.name == 'preview.js':
                 continue
             archive.write(f, f.as_posix())
-    for f in ['bot.js', 'run.cjs', 'reach.cjs', 'reach2.cjs', 'smoke.cjs', 'shots.cjs', 'debug.cjs', 'scenes.json', 'scenes3.json', 'baseline-v2.json', 'results-v3.json']:
+    for f in ['bot.js', 'run.cjs', 'reach.cjs', 'reach2.cjs', 'smoke.cjs', 'shots.cjs', 'debug.cjs', 'physcheck.cjs', 'i18ncheck.cjs', 'ui.cjs', 'tiers.cjs', 'scenes.json', 'scenes3.json', 'baseline-v2.json', 'results-v3.json']:
         archive.write('sim/' + f, 'sim/' + f)
-    for f, key in [('03-south-corridor', 'Corridor'), ('07-creature', 'Creature'), ('08-locker', 'Locker'), ('06-hub-powered', 'Atrium powered'), ('rooms', 'Rooms'), ('smoke-map', 'Field log')]:
+    for f, key in [('03-south-corridor', 'Corridor'), ('07-creature', 'Creature'), ('08-locker', 'Locker'), ('06-hub-powered', 'Atrium powered'), ('rooms', 'Rooms'), ('smoke-map', 'Field log'), ('v4-door', 'Door lights'), ('v4-cabinet', 'Supply cabinet'), ('v4-drawer', 'Filing drawers'), ('v4-chinese', 'Chinese'), ('v4-phone', 'Phone touch controls')]:
         archive.write('shots/' + f + '.png', 'screenshots/' + key + '.png')
 with ZipFile(source, 'r') as archive:
     assert archive.testzip() is None

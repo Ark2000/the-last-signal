@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 // Diegetic controls. A detached terminal owns no global listeners or running timers.
 const css = `
 .machine{width:min(92vw,43em);padding:1.85em 2.25em;background:linear-gradient(120deg,#172525f7,#0a1011fc 86%);position:relative}
@@ -96,12 +97,12 @@ const two = (n) => String(n).padStart(2, '0')
 const make = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('')
 
 export function puzzle(id, ui) {
-  const [section, title, text] = terminals[id]
+  const [section, title, text] = terminals[id].map((s) => t(s))
   ui.show(`<style>${css}</style><section class="panel machine" tabindex="-1" aria-label="${title}">
     <div class="eyebrow">${section}</div><h2>${title}</h2><p>${text}</p>
     <div class="instrument"></div><div class="notice" role="status"></div>
-    <footer><button class="flat back"><kbd>Esc</kbd>Leave</button>
-    <button class="flat reset">Reset</button><button class="flat hint">Hint</button></footer></section>`)
+    <footer><button class="flat back"><kbd>Esc</kbd>${t('Leave')}</button>
+    <button class="flat reset">${t('Reset')}</button><button class="flat hint">${t('Hint')}</button></footer></section>`)
   const overlay = document.getElementById('overlay')
   const root = overlay.querySelector('.machine')
   const $ = (selector) => root.querySelector(selector)
@@ -114,13 +115,13 @@ export function puzzle(id, ui) {
     ui.solve(id)
   }
   const say = (text, good = false) => {
-    $('.notice').textContent = text
+    $('.notice').textContent = t(text)
     $('.notice').classList.toggle('good', good)
   }
   const action = (label, click) => {
     const b = document.createElement('button')
     b.className = 'btn primary'
-    b.textContent = label
+    b.textContent = t(label)
     b.onclick = click
     $('footer').append(b)
     return b
@@ -144,7 +145,7 @@ export function puzzle(id, ui) {
       labels = ['I', 'II', 'III', 'IV', 'V', 'VI']
     device.innerHTML = `
       <div class="glass">
-        <div class="inline"><span class="minor">Bus load</span><span class="measure"></span></div>
+        <div class="inline"><span class="minor">${t('Bus load')}</span><span class="measure"></span></div>
         <div class="meter">${make(30, () => '<i></i>')}</div>
       </div>
       <div class="breakers">${make(
@@ -166,7 +167,7 @@ export function puzzle(id, ui) {
           ? 'Overload. Reduce the load before transfer.'
           : sum === 24
             ? '24 A reached. Check for faults before transfer.'
-            : 'Transfer inhibited. Add ' + (24 - sum) + ' A.',
+            : t('Transfer inhibited. Add {n} A.', { n: 24 - sum }),
       )
     }
     switches.forEach(
@@ -210,7 +211,7 @@ export function puzzle(id, ui) {
       <div class="glass">
         <div class="inline"><span class="measure frequency"></span><span class="measure phase"></span></div>
         <canvas class="scope" width="920" height="224"></canvas>
-        <div class="inline minor"><span class="amber">Receiver</span><span class="match"></span><span class="good">Reference</span></div>
+        <div class="inline minor"><span class="amber">${t('Receiver')}</span><span class="match"></span><span class="good">${t('Reference')}</span></div>
       </div>
       ${spec
         .map(
@@ -221,7 +222,7 @@ export function puzzle(id, ui) {
             step,
             value,
           ]) => `<div class="tuner"><span class="knob" aria-hidden="true"></span>
-        <label class="minor" for="rx-${name}">${name}</label>
+        <label class="minor" for="rx-${name}">${t(name)}</label>
         <button class="key" aria-label="Decrease ${name}">−</button>
         <input id="rx-${name}" type="range" min="${min}" max="${max}" step="${step}" value="${value}">
         <button class="key" aria-label="Increase ${name}">+</button></div>`,
@@ -242,7 +243,7 @@ export function puzzle(id, ui) {
       $('.frequency').textContent = (frequency / 10).toFixed(1) + ' MHz'
       $('.phase').textContent = phase + '°'
       const score = Math.round(100 * (1 - 0.78 * error) * (1 - Math.min(phaseGap, 360 - phaseGap) / 360))
-      $('.match').textContent = score + '% match'
+      $('.match').textContent = t('{n}% match', { n: score })
       knobs.forEach((knob, i) => {
         const input = inputs[i]
         const pos = (input.value - input.min) / (input.max - input.min)
@@ -422,14 +423,14 @@ export function puzzle(id, ui) {
     const play = action('Start test', listen)
     function display(next, text, ready = false) {
       stage = next
-      $('.round').textContent = 'Trial ' + two(round + 1) + ' / 03'
-      $('.status').textContent = stage.toUpperCase()
+      $('.round').textContent = t('Trial {n} / 03', { n: two(round + 1) })
+      $('.status').textContent = t(stage.toUpperCase())
       $('.rack').innerHTML = make(
         4,
         (i) => `<span class="${input[i] ? 'filled' : ''}">${input[i] || '·'}</span>`,
       )
       play.disabled = next === 'Listen' || next === 'Matched'
-      play.textContent = next === 'Ready' ? 'Start test' : 'Replay'
+      play.textContent = t(next === 'Ready' ? 'Start test' : 'Replay')
       pads.forEach((p) => p.setAttribute('aria-disabled', String(next !== 'Repeat')))
       say(text, ready)
     }
@@ -488,8 +489,8 @@ export function puzzle(id, ui) {
       const seq = rounds[round]
       say(
         help++
-          ? 'Sequence  /  ' + seq.join('   ')
-          : 'This sequence starts with ' + seq[0] + ' then ' + seq[1] + '.',
+          ? t('Sequence  /  {s}', { s: seq.join('   ') })
+          : t('This sequence starts with {a} then {b}.', { a: seq[0], b: seq[1] }),
       )
     }
     $('.reset').onclick = () => {
@@ -519,7 +520,7 @@ export function puzzle(id, ui) {
       })
     let state
     const cell = (i) => 'ABCD'[i % 4] + (1 + Math.floor(i / 4))
-    device.innerHTML = `<div class="glass inline"><span class="minor">Active channels</span><span class="count"></span></div>
+    device.innerHTML = `<div class="glass inline"><span class="minor">${t('Active channels')}</span><span class="count"></span></div>
       <div class="matrix">${make(16, (i) => `<button aria-label="Lamp ${cell(i)}" class="lamp"></button>`)}</div>`
     const lamps = all('.lamp')
     function display() {

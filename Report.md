@@ -1,4 +1,4 @@
-# The Last Signal · Technical report (v3)
+# The Last Signal · Technical report (v3, with v4 additions)
 
 **Launch:** open `The Last Signal.html` in desktop Chrome and choose **New Game → Open Eyes**. It runs offline. Use WASD and the mouse, E to interact or hide, F for the torch, Shift to sprint, C to crouch and Tab for the map.
 
@@ -50,4 +50,30 @@ Other automated checks:
 
 ## Limits
 
-Bots know where objectives are and never get lost. A first-time player will spend three to four times as long, and exposure grows with time. Expect noticeably more deaths than the careful bot's five, and the game may feel too hard for some players. `TUNE` and `GAME` are the levers. `chaseSpeed`, `hearWall`, `respawn`, `heatSprint` and `GAME.drain` are the most direct. Fear, readability in the dark on different monitors, and headphone balance need human playtesting. The story text was carried over and only lightly adjusted to the new layout and rules. Testing covered desktop Chrome only.
+Bots know where objectives are and never get lost. A first-time player will spend three to four times as long, and exposure grows with time. Expect noticeably more deaths than the careful bot's five, and the game may feel too hard for some players. `TUNE` and `GAME` are the levers. `chaseSpeed`, `hearWall`, `respawn`, `heatSprint` and `GAME.drain` are the most direct. Fear, readability in the dark on different monitors, and headphone balance need human playtesting. The story text was carried over and only lightly adjusted to the new layout and rules. v3 testing covered desktop Chrome only.
+
+## v4: look, touch, physics, language and phones
+
+Feedback on v3: dust that moved with the camera looked fake, glowing materials looked cheap, the world could not be touched, and the game was English-only and desktop-only.
+
+| Problem in v3 | v4 |
+|---|---|
+| Dust was a screen-space overlay that moved with the camera | Dust is a world-space particle volume that wraps around the player, so each mote stays put as you move. It is lit only by the torch cone (with forward scattering, so it glows when you look along the beam) and by nearby lamps. Motes below a pixel fade out instead of flickering. |
+| Flat, cheap emissive materials | HDR render target, a mip-chain bloom with a soft threshold, and emitters with real structure: fluorescent tubes, lensed door LEDs, ribbed beacon lenses and lit sign panels. Emitters throw coloured light onto the surfaces around them (door frames, ceilings, floors), and lamps that have no real light get a floor light pool. |
+| Nothing to touch | A small rigid-body engine (`src/physics.js`): boxes and cylinders against the station's walls, floors and doors, friction, sleeping, stacking. 260 props across the station (`src/clutter.js`), on floors, desks and shelves. Walking into props pushes them, and the creature shoves them aside. Light props can be picked up, carried and thrown. Glass breaks. Filing cabinets have sliding drawers; medicine and supply cabinets have hinged doors with stock inside. Impacts make sound by material, and a hard landing draws the creature to where the object fell. |
+| English only | `src/i18n.js`: full Simplified Chinese for menus, HUD, objectives, documents, subtitles, terminals and wall signs, switchable live. `sim/i18ncheck.cjs` fails if any shown string is missing a translation. Voice acting stays English. |
+| Desktop only, one quality level | Four quality tiers plus Auto (`src/quality.js`). Touch controls (`src/touch.js`): floating stick, drag to look, tap to interact, thumb buttons, fullscreen and landscape lock on start, a rotate hint in portrait. |
+
+The creature also had a rare deadlock, present in v3 too: when the player hid in a locker that could see the only nearby hatch, the creature waited at the hatch for the player to look away, and the player waited for it to leave. In one v3 batch a game spent 33 minutes like this. It now gives up waiting after 10 s and climbs in anyway. The careful bot is back to 100% wins over 48 games, and the longest leave state is 19 s.
+
+Balance after v4 (48 games each, same settings as above): careful wins 100%; rush wins 63–79% across batches, against 61–92% for the unchanged v3 code on the same harness. Rush losses are the same pattern in both versions: dying again and again at the power checkpoint.
+
+### Second pass: lightboxes, dust, camcorder
+
+Playtest feedback on the first v4 build: lit signs still looked pasted on, and the dust read as a starfield.
+
+- **Signs are lightboxes now.** A lit sign is a lit material (`MeshStandardMaterial`) with an emissive map, so the room's red light and the torch fall on its face. Only the lettering passes much light; the film behind it leaks a little; the steel rim and the grime pass none. The backlight falls off toward the ends and corners. About a fifth of the signs have one end burnt out, and about a third have a failing starter that drops out now and then (dims instead of flashing when *Flickering lights* is off). Signs follow the mains: on battery they keep about half their light (`tickSigns` in `src/surfaces.js`).
+- **Dust is sub-millimetre.** Motes were drawn as 1.6 cm balls bright enough to cross the bloom threshold, so each one bloomed into a star. Now they are 3.5 mm, held under the threshold, and mostly a faint shimmer. Each one glints only briefly as it tumbles face-on to the light. Motes close to the lens are drawn as wide, dim, out-of-focus discs that carry the same total light.
+- **Found-footage camera** (setting *Camcorder look*, on by default). Hand-held wander that grows with movement and fear, a jolt on each footfall, and a roll into turns. All of this is scaled by *Head motion*. The post pass adds barrel distortion, a rolling-shutter lean and smear on fast pans, camcorder edge sharpening, sensor noise refreshed at 30 fps (heavier and blotchier in the dark), desaturated colour with cold shadows and hard-clipped whites, and a REC/timecode overlay with viewfinder corners. The low tier skips the smear and sharpening taps.
+
+**Not tested:** real phones and tablets. Touch controls were tested in phone emulation in desktop Chrome (stick, buttons, layout, portrait hint), and all rendering was tested with software WebGL only. Frame rates on real phone GPUs, Safari on iOS, and how the controls feel need a test on a real device.
