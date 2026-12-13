@@ -13,7 +13,11 @@ const check = (ok, what) => {
   if (!ok) failed = true
 }
 ;(async () => {
-  const b = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--mute-audio'] })
+  const b = await chromium.launch({
+    channel: 'chrome',
+    headless: true,
+    args: ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--mute-audio'],
+  })
   try {
     const p = await b.newPage({ viewport: { width: 1366, height: 768 } })
     await p.addInitScript(() => {

@@ -5,7 +5,7 @@ export default {
   css: ['src/style.css'],
   out: 'dist/The Last Signal.html',
   testOut: 'sim/game-test.html',
-  target: ['chrome104', 'safari16', 'firefox112'],
+  target: ['chrome113', 'safari17', 'firefox121'],
   bakeEntry: 'src/bakes.js',
   assets: [
     { dir: 'assets', files: ['station.png'], prio: 0 },
@@ -36,8 +36,8 @@ export default {
   ],
   licenses: ['licenses.txt', 'node_modules/web-fps-engine/LICENSE'],
   budgets: {
-    html: 6e6,
-    js: 1.5e6,
+    html: 6.5e6,
+    js: 1.8e6,
     assetsPrio0: 2.5e6,
   },
   verify: {

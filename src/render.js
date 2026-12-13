@@ -1,150 +1,87 @@
-import * as T from 'three'
+import * as T from 'three/webgpu'
 import {
-  probeCaps,
-  createHdrTarget,
-  BloomPass,
-  ParticlePool,
-  Stats,
-  DynamicResolution,
-  ContextGuard,
-  createFullscreenPass,
-  WFE_COMMON_GLSL,
-} from 'web-fps-engine'
+  Fn,
+  Loop,
+  uniform,
+  uniformArray,
+  instancedBufferAttribute,
+  uv,
+  vec2,
+  vec3,
+  vec4,
+  float,
+  int,
+  dot,
+  fract,
+  sin,
+  cos,
+  exp,
+  pow,
+  length,
+  max,
+  min,
+  mix,
+  clamp,
+  smoothstep,
+  step,
+  floor,
+  abs,
+  mod,
+  normalize,
+  cameraPosition,
+  cameraProjectionMatrixInverse,
+  getViewPosition,
+  screenCoordinate,
+} from 'three/tsl'
+import { Engine, RenderPipeline, ParticlePool, triangularDither } from 'web-fps-engine'
 import { canvas, texture, tickSigns, restoreTextures } from './surfaces.js'
-import { tierOf } from './quality.js'
+import { tierOf, TIERS as SIGNAL_TIERS } from './quality.js'
 
 const V = T.Vector3
 
-// Analytic integral of a lamp's Gaussian scattering volume along a depth-clipped ray,
-// combined with FXAA (medium+), triangular dither, and camcorder look (zero view-turn warp).
-const post = (lamps, aberration, cam) => `
-#define LAMPS ${lamps}
-#define CAM ${cam ? 1 : 0}
-varying vec2 vUv;
-${WFE_COMMON_GLSL}
-uniform float stress,gain,beam,pulse,bloom,footage;
-uniform vec3 lamps[5], tint[5];
-float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
-void main(){
- vec2 uv=vUv;
- vec2 f=(uv-.5)*2.;
- float r2=dot(f,f);
- float gn=rand(gl_FragCoord.xy+mod(uTime,16.)*100.);
- float tear=step(.932,rand(vec2(floor(uv.y*213.),floor(uTime*12.))))*pulse;
- uv.x+=tear*.023*(gn-.5);
- vec3 pos=wfe_viewPos(uv);
- float dist=length(pos);vec3 ray=pos/max(.0001,dist);
- vec3 col=wfe_fxaa(tScene,uv);
-#if CAM
- // Subtle camcorder edge enhancement (2-tap horizontal unsharp mask after AA).
- if(footage>.01){
-  vec3 nb=texture2D(tScene,uv+vec2(uPixel.x*1.5,0.)).rgb+texture2D(tScene,uv-vec2(uPixel.x*1.5,0.)).rgb;
-  col=max(col+(col-nb*.5)*.42*footage,vec3(0.));
- }
-#endif
- ${
-   aberration
-     ? `vec2 offset=uPixel*f*(.28+.74*r2+stress*1.4+tear*6.);
- col.r=texture2D(tScene,uv+offset).r;
- col.b=texture2D(tScene,uv-offset).b;`
-     : ''
- }
- vec3 fog=vec3(.004,.009,.010)*(1.-exp(-.075*dist));
- for(int i=0;i<LAMPS;i++){
-   vec3 l=lamps[i];float t=clamp(dot(ray,l),0.,dist);
-   vec3 d=ray*t-l;
-   float k=dot(d,d);
-   fog+=tint[i]*(.028*exp(-k*.46)+.077*exp(-k*3.5))*smoothstep(0.,3.5,t);
- }
- fog+=vec3(.024,.027,.023)*beam*pow(max(0.,-ray.z),18.)*(1.-exp(-dist*.1));
- col=col*exp(-.033*dist)+fog;
- col+=texture2D(tBloom,uv).rgb*bloom;
- col*=gain*(1.-.29*r2);
- col=col/(.89+col);
- col=pow(max(col,vec3(0.)),vec3(.6));
- col=(col-.06)*1.07+.05;
- col+=vec3(-.006,.004,.009);
- float luma=dot(col,vec3(.299,.587,.114));
- vec3 camcol=mix(vec3(luma),col,.82)+vec3(-.004,.006,.01)*(1.-luma);
- camcol=min(camcol*1.04,vec3(.97));
- float fr=floor(uTime*30.);
- vec2 cell=floor(gl_FragCoord.xy*.5);
- vec3 chroma=vec3(rand(cell+fr*7.1),rand(cell+fr*3.3+17.),rand(cell+fr*5.7+41.))-.5;
- float lum=rand(gl_FragCoord.xy+fr*13.)-.5;
- float dark=1.-smoothstep(.02,.5,luma);
- camcol+=(lum*(.03+.07*dark))+chroma*(.012+.05*dark);
- col=mix(col,camcol,footage);
- col*=1.-stress*r2*.23;
- col+=stress*vec3(.092,.006,0.)*r2*r2;
- col+=(gn-.5)*(.026*(1.-footage*.6)+.043*stress+tear*.6);
- col=wfe_dither(col);
- gl_FragColor=vec4(col,1.);
-}`
+const rand2 = Fn(([p]) => fract(sin(dot(p, vec2(0.06711056, 0.00583715))).mul(52.982).fract().mul(43758.5453)))
 
-const moteVert = `
-#define LAMPS 5
-attribute vec4 seed;
-uniform vec3 origin, box, torchPos, torchDir, lampPos[5], lampCol[5];
-uniform float time, scale, size, torchCos, torchOn;
-varying vec3 vCol;
-varying float vAlpha;
-void main(){
- vec3 p=seed.xyz*box;
- float ph=seed.w*6.2832;
- p+=vec3(sin(time*.13+ph)*.55+time*.031, sin(time*.071+ph*1.7)*.22-time*.009, cos(time*.11+ph*1.3)*.55+time*.018);
- vec3 lo=vec3(origin.x-box.x*.5,.04,origin.z-box.z*.5);
- p=lo+mod(p-lo,box);
- vec2 rel=abs(p.xz-origin.xz)/(box.xz*.5);
- float edge=1.-smoothstep(.62,1.,max(rel.x,rel.y));
- vec3 L=p-torchPos; float dl=max(length(L),.05);
- vec3 Ld=L/dl;
- float cone=smoothstep(torchCos,mix(torchCos,1.,.45),dot(Ld,torchDir));
- vec3 V=normalize(p-cameraPosition);
- float ph1=.25+1.6*pow(max(0.,dot(V,Ld)),5.);
- vec3 c=vec3(1.,.93,.78)*torchOn*cone*ph1*1.7/(1.+dl*dl*.16);
- for(int i=0;i<LAMPS;i++){
-   vec3 d=p-lampPos[i]; float k=dot(d,d);
-   float ph2=.35+1.3*pow(max(0.,dot(V,normalize(d))),4.);
-   c+=lampCol[i]*ph2*.3/(1.+k*1.4);
- }
- float spin=.5+.5*sin(time*(.4+seed.w*1.3)+ph*7.);
- c*=.22+.78*pow(spin,7.);
- c=min(c,vec3(.5));
- vec4 mv=modelViewMatrix*vec4(p,1.);
- float dist=-mv.z;
- float px=size*(.5+seed.w)*scale/max(dist,.01);
- float blur=scale*.009*max(0.,1.1-dist)/max(dist,.05);
- float drawn=max(max(px,blur),2.);
- vAlpha=edge*smoothstep(.2,.7,dist)*(1.-smoothstep(5.,9.,dist))*min(1.,(px*px+.6)/(drawn*drawn));
- vCol=c;
- gl_PointSize=drawn;
- gl_Position=projectionMatrix*mv;
-}`
+/** Map Signal's quality tiers onto web-fps-engine v0.2 RenderPipeline tiers. */
+function makeWfeTiers() {
+  const out = {}
+  for (const [name, t] of Object.entries(SIGNAL_TIERS)) {
+    out[name] = {
+      name,
+      dpr: t.dpr,
+      maxPixels: t.maxW * t.maxH,
+      msaa: 0,
+      aa: t.aberration ? 'fxaa' : 'none',
+      bloomLevels: Math.min(t.bloom, 2),
+      ao: 'off',
+      shadowSize: t.shadowSize,
+    }
+  }
+  return out
+}
 
-const moteFrag = `varying vec3 vCol; varying float vAlpha;
-void main(){
- vec2 d=gl_PointCoord-.5; float r=dot(d,d)*4.;
- if(r>1.) discard;
- float a=(1.-r); a*=a;
- gl_FragColor=vec4(vCol*vAlpha*a,1.);
-}`
-
-export function view(container, prefs, onContext = {}) {
+export async function view(container, prefs, onContext = {}) {
   let tier = tierOf(prefs)
-  const renderer = new T.WebGLRenderer({
+  const wfeTiers = makeWfeTiers()
+  const tierName = Object.entries(SIGNAL_TIERS).find(([, v]) => v === tier)?.[0] ?? 'medium'
+
+  const c = document.createElement('canvas')
+  container.appendChild(c)
+
+  const engine = await Engine.create({
+    canvas: c,
+    tiers: wfeTiers,
+    tier: tierName,
+    pauseOnHidden: false,
     powerPreference: 'high-performance',
     antialias: false,
-    alpha: false,
-    stencil: false,
   })
-  renderer.outputColorSpace = T.LinearSRGBColorSpace
-  renderer.toneMapping = T.NoToneMapping
-  renderer.info.autoReset = false
-  const caps = probeCaps(renderer)
+  // Signal runs its own main rAF loop; keep Engine's internal loop paused.
+  engine.pause('signal')
+
+  const renderer = engine.renderer
+  const caps = engine.caps
   renderer.shadowMap.enabled = tier.shadows
   renderer.shadowMap.type = T.PCFShadowMap
-  const c = renderer.domElement
-  container.appendChild(c)
 
   const scene = new T.Scene()
   const eye = new T.PerspectiveCamera(69, 1, 0.055, 36)
@@ -182,120 +119,232 @@ export function view(container, prefs, onContext = {}) {
   flash.map = texture(cookie, false, false)
   scene.add(flash, flash.target)
 
-  // Probed HDR render target (R11F_G11F_B10F half-bandwidth where supported, else RGBA16F / RGBA8)
-  const rt = createHdrTarget(16, 16, { depth: true, format: caps.hdrFormat })
-  const bloomPass = new BloomPass({
-    levels: Math.min(tier.bloom, 2), // Quarter-res 2-level dual-Kawase bloom (3 FBO binds vs 10 originally)
-    start: 2,
-    threshold: 0.62,
-    knee: 0.42,
-    format: caps.hdrFormat,
-  })
-  const stats = new Stats(180)
-  const dynRes = new DynamicResolution({
-    enabled: !!prefs.auto,
-    targetMs: 16.7,
-    steps: [0.5, 0.625, 0.75, 0.875, 1.0],
-    window: 120,
-    hysteresisSec: 2.0,
-  })
+  // Signal post-processing uniforms (native TSL, zero GLSL!)
+  const lampViewArr = lights.map(() => new V(0, 0, -99))
+  const lampTintArr = lights.map(() => new V(0, 0, 0))
+  const uLamps = uniformArray(lampViewArr, 'vec3')
+  const uTint = uniformArray(lampTintArr, 'vec3')
+  const uStress = uniform(0)
+  const uGain = uniform(1)
+  const uBeam = uniform(1)
+  const uPulse = uniform(0)
+  const uFootage = uniform(1)
+  const uAberration = uniform(tier.aberration ? 1 : 0)
+  const uCamcorder = uniform(tier.camcorder ? 1 : 0)
+  const uVolumetric = uniform(tier.volumetric)
 
-  const U = {
-    tScene: rt.texture,
-    tDepth: rt.depthTexture,
-    tBloom: bloomPass.texture,
-    tAO: null,
-    uPixel: new T.Vector2(),
-    uNearFar: new T.Vector2(eye.near, eye.far),
-    uInvProj: eye.projectionMatrixInverse,
-    uTime: 0,
-    uFxaa: tier.aberration ? 1 : 0,
-    uBloomStrength: bloomPass.strength,
-    uAOStrength: 0,
-    stress: 0,
-    gain: 1,
-    beam: 1,
-    pulse: 0,
-    bloom: bloomPass.strength,
-    footage: 1,
-    lamps: lights.map(() => new V()),
-    tint: lights.map(() => new V()),
-  }
-  const uniforms = Object.fromEntries(Object.entries(U).map(([k, value]) => [k, { value }]))
-  let screenPass = createFullscreenPass(post(tier.volumetric, tier.aberration, tier.camcorder), uniforms)
+  // Analytic integral of a lamp's Gaussian scattering volume along a depth-clipped ray,
+  // plus camcorder look, chromatic aberration, stress pulse, and triangular dither — pure TSL.
+  const gradeNode = (ctx) =>
+    Fn(() => {
+      const uv0 = ctx.uv
+      const f = uv0.sub(0.5).mul(2.0)
+      const r2 = dot(f, f)
+      const gn = rand2(screenCoordinate.xy.add(mod(ctx.time, 16.0).mul(100.0)))
+      const tear = step(0.932, rand2(vec2(floor(uv0.y.mul(213.0)), floor(ctx.time.mul(12.0))))).mul(uPulse)
+      const uvT = vec2(clamp(uv0.x.add(tear.mul(0.023).mul(gn.sub(0.5))), 0.0, 1.0), uv0.y)
 
-  let width = 1
-  let height = 1
-  function resize() {
-    const s =
-      Math.min(devicePixelRatio, tier.dpr, Math.min(tier.maxW / innerWidth, tier.maxH / innerHeight)) *
-      prefs.res *
-      dynRes.scale
-    const w = Math.max(2, Math.round(innerWidth * s))
-    const h = Math.max(2, Math.round(innerHeight * s))
-    width = w
-    height = h
-    renderer.setSize(w, h, false)
-    rt.setSize(w, h)
-    bloomPass.resize(w, h)
-    U.uPixel.set(1 / w, 1 / h)
-    eye.aspect = innerWidth / innerHeight
-    eye.updateProjectionMatrix()
+      // View-space ray & distance from depth buffer (WebGPU + WebGL2 safe)
+      const viewPos = getViewPosition(uvT, ctx.depth.sample(uvT).r, cameraProjectionMatrixInverse)
+      const dist = length(viewPos)
+      const ray = viewPos.div(max(float(0.0001), dist))
+
+      let col = ctx.color.sample(uvT).rgb
+
+      // Subtle camcorder horizontal unsharp mask
+      const camAmt = uFootage.mul(uCamcorder)
+      const dx = vec2(ctx.pixel.x.mul(1.5), 0.0)
+      const nb = ctx.color.sample(uvT.add(dx)).rgb.add(ctx.color.sample(uvT.sub(dx)).rgb)
+      const sharp = max(col.add(col.sub(nb.mul(0.5)).mul(0.42).mul(camAmt)), vec3(0.0))
+      col = mix(col, sharp, step(0.01, camAmt))
+
+      // Radial + stress + tear chromatic aberration
+      const abOff = ctx.pixel.mul(f).mul(float(0.28).add(r2.mul(0.74)).add(uStress.mul(1.4)).add(tear.mul(6.0)))
+      const abR = ctx.color.sample(clamp(uvT.add(abOff), 0.0, 1.0)).r
+      const abB = ctx.color.sample(clamp(uvT.sub(abOff), 0.0, 1.0)).b
+      col = mix(col, vec3(abR, col.g, abB), uAberration)
+
+      // Analytical volumetric fog + 5-lamp Gaussian scattering + torch cone
+      const fog = vec3(0.004, 0.009, 0.01).mul(float(1.0).sub(exp(dist.mul(-0.075)))).toVar()
+      Loop(5, ({ i }) => {
+        const active = step(float(i).add(0.5), uVolumetric)
+        const l = uLamps.element(i)
+        const tt = clamp(dot(ray, l), 0.0, dist)
+        const d = ray.mul(tt).sub(l)
+        const k = dot(d, d)
+        const scatter = exp(k.mul(-0.46)).mul(0.028).add(exp(k.mul(-3.5)).mul(0.077)).mul(smoothstep(0.0, 3.5, tt))
+        fog.addAssign(uTint.element(i).mul(scatter).mul(active))
+      })
+      const torchScatter = vec3(0.024, 0.027, 0.023)
+        .mul(uBeam)
+        .mul(pow(max(float(0.0), ray.z.negate()), float(18.0)))
+        .mul(float(1.0).sub(exp(dist.mul(-0.1))))
+      fog.addAssign(torchScatter)
+
+      col = col.mul(exp(dist.mul(-0.033))).add(fog)
+      col = col.add(ctx.bloom.rgb.mul(ctx.bloomStrength))
+
+      // Exposure, vignette, filmic shoulder, Signal color balance
+      col = col.mul(uGain).mul(float(1.0).sub(r2.mul(0.29)))
+      col = col.div(col.add(0.89))
+      col = pow(max(col, vec3(0.0)), vec3(0.6))
+      col = col.sub(0.06).mul(1.07).add(0.05).add(vec3(-0.006, 0.004, 0.009))
+
+      // 30fps DV camcorder chroma/luma noise + slight desaturation
+      const luma = dot(col, vec3(0.299, 0.587, 0.114))
+      const fr = floor(ctx.time.mul(30.0))
+      const cell = floor(screenCoordinate.xy.mul(0.5))
+      const chroma = vec3(
+        rand2(cell.add(fr.mul(7.1))),
+        rand2(cell.add(fr.mul(3.3).add(17.0))),
+        rand2(cell.add(fr.mul(5.7).add(41.0))),
+      ).sub(0.5)
+      const lumN = rand2(screenCoordinate.xy.add(fr.mul(13.0))).sub(0.5)
+      const dark = float(1.0).sub(smoothstep(0.02, 0.5, luma))
+      const camCol = min(
+        mix(vec3(luma), col, 0.82).add(vec3(-0.004, 0.006, 0.01).mul(float(1.0).sub(luma))).mul(1.04),
+        vec3(0.97),
+      )
+        .add(lumN.mul(float(0.03).add(dark.mul(0.07))))
+        .add(chroma.mul(float(0.012).add(dark.mul(0.05))))
+      col = mix(col, camCol, uFootage)
+
+      // Stress blood-rim & analog grain + anti-banding dither
+      col = col.mul(float(1.0).sub(uStress.mul(r2).mul(0.23)))
+      col = col.add(vec3(0.092, 0.006, 0.0).mul(uStress).mul(r2).mul(r2))
+      col = col.add(gn.sub(0.5).mul(float(0.026).mul(float(1.0).sub(uFootage.mul(0.6))).add(uStress.mul(0.043)).add(tear.mul(0.6))))
+      col = clamp(col.add(triangularDither(uv0, ctx.time)), 0.0, 1.0)
+      return vec4(col, float(1.0))
+    })()
+
+  const pipe = new RenderPipeline(engine, {
+    scene,
+    camera: eye,
+    gradeNode,
+    bloom: { strength: 0.42, radius: 0.5, threshold: 0.62, smoothWidth: 0.35 },
+    ao: false,
+    dynamicResolution: {
+      enabled: !!prefs.auto,
+      targetMs: 16.7,
+      steps: [0.5, 0.625, 0.75, 0.875, 1.0],
+      window: 120,
+      hysteresisSec: 2.0,
+    },
+  })
+  pipe.setUserScale(prefs.res ?? 1)
+  engine.add(pipe)
+
+  const resize = () => {
+    pipe.setUserScale(prefs.res ?? 1)
+    pipe.resize(Math.max(1, innerWidth), Math.max(1, innerHeight))
   }
   addEventListener('resize', resize)
   resize()
 
-  // Context loss guard (previously completely missing in Signal!)
-  const contextGuard = new ContextGuard(
-    c,
-    () => {
+  // Unified WebGPU device-loss & WebGL2 context-loss recovery guard
+  engine.onContext({
+    lost() {
       onContext.lost?.()
     },
-    async () => {
+    async restored() {
       restoreTextures()
       flash.map.needsUpdate = true
       resize()
       await onContext.restored?.()
     },
-  )
+  })
 
-  // ---- World-anchored dust ----
-  const M = {
-    origin: { value: new V() },
-    box: { value: new V(15, 3.8, 15) },
-    time: { value: 0 },
-    scale: { value: 500 },
-    size: { value: 0.0035 },
-    torchPos: { value: new V() },
-    torchDir: { value: new V(0, 0, -1) },
-    torchCos: { value: Math.cos(0.55) },
-    torchOn: { value: 1 },
-    lampPos: { value: lights.map(() => new V(0, -99, 0)) },
-    lampCol: { value: lights.map(() => new V()) },
-  }
-  const motes = new T.Points(
-    new T.BufferGeometry(),
-    new T.ShaderMaterial({
-      uniforms: M,
-      vertexShader: moteVert,
-      fragmentShader: moteFrag,
+  // ---- World-anchored GPU dust motes (WebGPU-native billboarded InstancedMesh, zero 1px point bug!) ----
+  const uMoteOrigin = uniform(new V())
+  const uMoteBox = uniform(new V(15, 3.8, 15))
+  const uMoteTime = uniform(0)
+  const uTorchPos = uniform(new V())
+  const uTorchDir = uniform(new V(0, 0, -1))
+  const uTorchCos = uniform(Math.cos(0.55))
+  const uTorchOn = uniform(1)
+  const moteLampPosArr = lights.map(() => new V(0, -99, 0))
+  const moteLampColArr = lights.map(() => new V())
+  const uMoteLampPos = uniformArray(moteLampPosArr, 'vec3')
+  const uMoteLampCol = uniformArray(moteLampColArr, 'vec3')
+
+  const moteGeo = new T.PlaneGeometry(1, 1)
+  let moteMesh = null
+
+  function buildMotes() {
+    if (moteMesh) {
+      scene.remove(moteMesh)
+      moteMesh.material.dispose()
+      moteMesh.dispose()
+    }
+    const n = Math.max(1, tier.motes)
+    const seeds = new Float32Array(n * 4)
+    for (let i = 0; i < n * 4; i++) seeds[i] = Math.random()
+    const seedAttr = new T.InstancedBufferAttribute(seeds, 4)
+    const seedNode = instancedBufferAttribute(seedAttr)
+
+    const moteWorldPos = Fn(() => {
+      const ph = seedNode.w.mul(6.2832)
+      const drift = vec3(
+        sin(uMoteTime.mul(0.13).add(ph)).mul(0.55).add(uMoteTime.mul(0.031)),
+        sin(uMoteTime.mul(0.071).add(ph.mul(1.7))).mul(0.22).sub(uMoteTime.mul(0.009)),
+        cos(uMoteTime.mul(0.11).add(ph.mul(1.3))).mul(0.55).add(uMoteTime.mul(0.018)),
+      )
+      const p0 = seedNode.xyz.mul(uMoteBox).add(drift)
+      const lo = vec3(uMoteOrigin.x.sub(uMoteBox.x.mul(0.5)), 0.04, uMoteOrigin.z.sub(uMoteBox.z.mul(0.5)))
+      return lo.add(mod(p0.sub(lo), uMoteBox))
+    })
+
+    const moteColor = Fn(() => {
+      const p = moteWorldPos()
+      const ph = seedNode.w.mul(6.2832)
+      const rel = abs(p.xz.sub(uMoteOrigin.xz)).div(uMoteBox.xz.mul(0.5))
+      const edge = float(1.0).sub(smoothstep(0.62, 1.0, max(rel.x, rel.y)))
+
+      const L = p.sub(uTorchPos)
+      const dl = max(length(L), float(0.05))
+      const Ld = L.div(dl)
+      const cone = smoothstep(uTorchCos, mix(uTorchCos, float(1.0), 0.45), dot(Ld, uTorchDir))
+      const viewDir = normalize(p.sub(cameraPosition))
+      const ph1 = float(0.25).add(pow(max(float(0.0), dot(viewDir, Ld)), float(5.0)).mul(1.6))
+      const col = vec3(1.0, 0.93, 0.78).mul(uTorchOn).mul(cone).mul(ph1).mul(1.7).div(dl.mul(dl).mul(0.16).add(1.0)).toVar()
+
+      Loop(5, ({ i }) => {
+        const d = p.sub(uMoteLampPos.element(i))
+        const k = dot(d, d)
+        const ph2 = float(0.35).add(pow(max(float(0.0), dot(viewDir, normalize(d))), float(4.0)).mul(1.3))
+        col.addAssign(uMoteLampCol.element(i).mul(ph2).mul(0.3).div(k.mul(1.4).add(1.0)))
+      })
+
+      const spin = float(0.5).add(sin(uMoteTime.mul(float(0.4).add(seedNode.w.mul(1.3))).add(ph.mul(7.0))).mul(0.5))
+      col.mulAssign(float(0.22).add(pow(spin, float(7.0)).mul(0.78)))
+      col.assign(min(col, vec3(0.5)))
+
+      const dist = length(p.sub(cameraPosition))
+      const fade = edge.mul(smoothstep(0.2, 0.7, dist)).mul(float(1.0).sub(smoothstep(5.0, 9.0, dist)))
+      const d2 = dot(uv().sub(0.5), uv().sub(0.5)).mul(4.0)
+      const disc = max(float(0.0), float(1.0).sub(d2))
+      const alpha = disc.mul(disc).mul(fade)
+      return vec4(col.mul(alpha), alpha)
+    })
+
+    const mat = new T.SpriteNodeMaterial({
       transparent: true,
       depthWrite: false,
       blending: T.AdditiveBlending,
-    }),
-  )
-  motes.frustumCulled = false
-  function cloud() {
-    const n = tier.motes
-    const seeds = new Float32Array(n * 4)
-    for (let i = 0; i < n * 4; i++) seeds[i] = Math.random()
-    motes.geometry.dispose()
-    motes.geometry = new T.BufferGeometry()
-    motes.geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3))
-    motes.geometry.setAttribute('seed', new T.BufferAttribute(seeds, 4))
+    })
+    mat.positionNode = moteWorldPos()
+    mat.scaleNode = seedNode.w.mul(0.014).add(0.009)
+    mat.colorNode = moteColor()
+
+    moteMesh = new T.InstancedMesh(moteGeo, mat, n)
+    moteMesh.count = n
+    moteMesh.frustumCulled = false
+    const id = new T.Matrix4()
+    for (let i = 0; i < n; i++) moteMesh.setMatrixAt(i, id)
+    moteMesh.instanceMatrix.needsUpdate = true
+    scene.add(moteMesh)
   }
-  cloud()
-  scene.add(motes)
+  buildMotes()
 
   const soft = canvas(32)
   const fall = soft.createRadialGradient(16, 16, 0, 16, 16, 16)
@@ -304,15 +353,16 @@ export function view(container, prefs, onContext = {}) {
   fall.addColorStop(1, '#fff0')
   soft.fillStyle = fall
   soft.fillRect(0, 0, 32, 32)
-  const dot = texture(soft, false, false)
+  const dotTex = texture(soft, false, false)
 
-  const sparks = new ParticlePool({ color: 0xffc581, size: 0.045, count: 120, opacity: 1, glow: 6, map: dot })
-  const grit = new ParticlePool({ color: 0xa9bcb5, size: 0.034, count: 320, opacity: 0.6, glow: 1, map: dot })
-  const shards = new ParticlePool({ color: 0xcfe8e0, size: 0.022, count: 160, opacity: 0.9, glow: 2.5, map: dot })
+  const sparks = new ParticlePool({ color: 0xffc581, size: 0.045, count: 120, opacity: 1, glow: 6, map: dotTex })
+  const grit = new ParticlePool({ color: 0xa9bcb5, size: 0.034, count: 320, opacity: 0.6, glow: 1, map: dotTex })
+  const shards = new ParticlePool({ color: 0xcfe8e0, size: 0.022, count: 160, opacity: 0.9, glow: 2.5, map: dotTex })
   scene.add(sparks.points, grit.points, shards.points)
 
   function retier() {
     tier = tierOf(prefs)
+    const nextName = Object.entries(SIGNAL_TIERS).find(([, v]) => v === tier)?.[0] ?? 'medium'
     renderer.shadowMap.enabled = tier.shadows
     flash.castShadow = tier.shadows
     if (flash.shadow.mapSize.x !== tier.shadowSize) {
@@ -321,14 +371,11 @@ export function view(container, prefs, onContext = {}) {
       flash.shadow.map = null
     }
     lights.forEach((l, i) => (l.visible = i < tier.lights))
-    screenPass.dispose()
-    uniforms.uFxaa.value = tier.aberration ? 1 : 0
-    screenPass = createFullscreenPass(post(tier.volumetric, tier.aberration, tier.camcorder), uniforms)
-    bloomPass.configure(Math.min(tier.bloom, 2), 2, width, height, caps.hdrFormat)
-    uniforms.tBloom.value = bloomPass.texture
-    uniforms.bloom.value = bloomPass.strength
-    cloud()
-    dynRes.reset()
+    uAberration.value = tier.aberration ? 1 : 0
+    uCamcorder.value = tier.camcorder ? 1 : 0
+    uVolumetric.value = tier.volumetric
+    engine.setTier(nextName)
+    buildMotes()
     resize()
   }
   lights.forEach((l, i) => (l.visible = i < tier.lights))
@@ -341,7 +388,7 @@ export function view(container, prefs, onContext = {}) {
   let lastRenderTs = performance.now()
 
   function render(p, t, dt, world, fx) {
-    if (contextGuard.isLost) return
+    if (engine.contextGuard.isLost) return
     const nowTs = performance.now()
     const rawDtMs = Math.max(0.01, nowTs - lastRenderTs)
     lastRenderTs = nowTs
@@ -395,7 +442,8 @@ export function view(container, prefs, onContext = {}) {
     flash.intensity = on ? (fx.stutter || gutter ? 4 : 45 * weak) : 0
     flash.distance = 11 + 8 * weak
     const shadowActive = !!(on && tier.shadows)
-    renderer.shadowMap.autoUpdate = shadowActive
+    flash.shadow.autoUpdate = shadowActive
+    if (shadowActive) flash.shadow.needsUpdate = true
 
     const wLights = world.lights
     let powered = false
@@ -409,7 +457,6 @@ export function view(container, prefs, onContext = {}) {
     tickSigns(t, fx.dark ? 0.03 : powered ? 1 : 0.5, prefs.flashFX)
     adapt += ((on ? 1 : p.hidden ? 1.5 : 1.75) - adapt) * Math.min(1, dt * (on ? 2.5 : 0.35))
 
-    // Zero-alloc O(N) top-5 nearest active lamp selection (replaces full sort every frame)
     top5[0] = top5[1] = top5[2] = top5[3] = top5[4] = null
     const ex = fx.ex ?? 1e4
     const ez = fx.ez ?? 1e4
@@ -452,7 +499,6 @@ export function view(container, prefs, onContext = {}) {
       }
       l.rank = l.level > 0.02 ? dist : dist + 1e6
       l._top = false
-      // Insert into top5
       if (!top5[4] || l.rank < top5[4].rank) {
         let pos = 4
         while (pos > 0 && (!top5[pos - 1] || l.rank < top5[pos - 1].rank)) {
@@ -472,10 +518,10 @@ export function view(container, prefs, onContext = {}) {
       point.position.set(l.x, l.y, l.z)
       point.color.copy(l.col)
       point.intensity = (l.warm ? 19 : 24) * l.strength * l.level
-      U.lamps[i].copy(point.position).applyMatrix4(eye.matrixWorldInverse)
-      U.tint[i].set(l.col.r, l.col.g, l.col.b).multiplyScalar(live ? l.level * l.strength : 0)
-      M.lampPos.value[i].copy(point.position)
-      M.lampCol.value[i].set(l.col.r, l.col.g, l.col.b).multiplyScalar(live ? l.level * l.strength : 0)
+      lampViewArr[i].copy(point.position).applyMatrix4(eye.matrixWorldInverse)
+      lampTintArr[i].set(l.col.r, l.col.g, l.col.b).multiplyScalar(live ? l.level * l.strength : 0)
+      moteLampPosArr[i].copy(point.position)
+      moteLampColArr[i].set(l.col.r, l.col.g, l.col.b).multiplyScalar(live ? l.level * l.strength : 0)
     }
     for (let i = 0; i < wLights.length; i++) {
       const l = wLights[i]
@@ -484,56 +530,48 @@ export function view(container, prefs, onContext = {}) {
       l.pool.material.opacity = l.level * l.strength * l.pool.userData.k
     }
 
-    // Union frustum cull all clutter InstancePools (camera + torch shadow frustum)
     world.cullPools?.(eye, shadowActive ? flash.shadow.camera : null, shadowActive)
 
     sparks.update(dt, 9.8, 0.9)
     grit.update(dt, 2.2, 2.6)
     shards.update(dt, 9.8, 0.4)
 
-    M.origin.value.copy(eye.position)
-    M.time.value = t
-    M.scale.value = height / (2 * Math.tan((eye.fov * Math.PI) / 360))
-    M.torchPos.value.copy(flash.position)
-    M.torchDir.value.copy(flash.target.position).sub(flash.position).normalize()
-    M.torchOn.value = on ? flash.intensity / 45 : 0
+    uMoteOrigin.value.copy(eye.position)
+    uMoteTime.value = t
+    uTorchPos.value.copy(flash.position)
+    uTorchDir.value.copy(flash.target.position).sub(flash.position).normalize()
+    uTorchOn.value = on ? flash.intensity / 45 : 0
 
-    uniforms.uTime.value = t
-    uniforms.stress.value = fx.stress
-    uniforms.beam.value = on ? 1 : 0
-    uniforms.gain.value = prefs.gain * adapt
-    uniforms.pulse.value = fx.pulse
-    uniforms.footage.value = prefs.footage ? 1 : 0
+    uStress.value = fx.stress
+    uBeam.value = on ? 1 : 0
+    uGain.value = prefs.gain * adapt
+    uPulse.value = fx.pulse
+    uFootage.value = prefs.footage ? 1 : 0
 
+    if (pipe.dynRes) pipe.dynRes.enabled = !!prefs.auto
     renderer.info.reset()
-    renderer.setRenderTarget(rt)
-    renderer.clear()
-    renderer.render(scene, eye)
-    bloomPass.render(renderer, rt)
-    screenPass.render(renderer, null)
+    pipe.render(dt, t)
 
     const cpuMs = performance.now() - cpuStart
-    stats.record(rawDtMs, cpuMs, renderer.info.render.calls, renderer.info.render.triangles)
-    dynRes.enabled = !!prefs.auto
-    if (dynRes.update(dt, stats)) resize()
+    const ri = renderer.info.render
+    engine.stats.record(rawDtMs, cpuMs, ri.drawCalls ?? ri.calls ?? 0, ri.triangles ?? 0)
   }
 
   return {
+    engine,
     renderer,
     scene,
     eye,
     caps,
-    stats,
+    backend: engine.backend,
+    stats: engine.stats,
     render,
     resize,
     c,
     get tier() {
       return tier
     },
-    compile: () =>
-      typeof renderer.compileAsync === 'function'
-        ? renderer.compileAsync(scene, eye)
-        : Promise.resolve(renderer.compile(scene, eye)),
+    compile: () => engine.compile(scene, eye),
     sparks: (x, y, z) => sparks.emit(x, y, z, 26, 0.9, 1.6, 2.6, 1.1),
     shatter: (x, y, z) => shards.emit(x, y, z, 34, 0.12, 2.4, 2.2, 1.6),
     dust: (x, z) => {

@@ -1,4 +1,5 @@
-import * as THREE from 'three'
+import * as THREE from 'three/webgpu'
+import { diffuseColor, vec3 } from 'three/tsl'
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v))
 const random = (a, b) => a + Math.random() * (b - a)
@@ -461,7 +462,7 @@ function listener() {
   geometry.setIndex(faces)
   geometry.computeVertexNormals()
   const map = tissue()
-  const mat = new THREE.MeshStandardMaterial({
+  const mat = new THREE.MeshStandardNodeMaterial({
     vertexColors: true,
     map,
     bumpMap: map,
@@ -469,30 +470,24 @@ function listener() {
     roughness: 0.52,
     metalness: 0.09,
   })
-  // A trace of subsurface glow lets the skull resolve before the beam finds it.
-  mat.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(.047,.060,.061);',
-    )
-  }
+  // A trace of subsurface glow lets the skull resolve before the beam finds it (native TSL).
+  mat.emissiveNode = diffuseColor.rgb.mul(vec3(0.047, 0.06, 0.061))
   const mesh = new THREE.SkinnedMesh(geometry, mat)
   mesh.frustumCulled = false
   mesh.castShadow = true
   mesh.add(hips)
   mesh.bind(new THREE.Skeleton(bones))
   root.add(mesh)
-  const eyeGeo = new THREE.BufferGeometry().setFromPoints(glints.map((v) => new V(...v)))
-  const eyes = new THREE.Points(
-    eyeGeo,
-    new THREE.PointsMaterial({ color: 0xffefd1, size: 0.029, fog: true }),
-  )
-  eyes.material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <map_particle_fragment>',
-      '#include <map_particle_fragment>\n if(length(gl_PointCoord-vec2(.5))>.495) discard;',
-    )
+  // WebGPU-native eye glints (tiny spheres instead of 1px WebGPU point-list).
+  const eyeGeo = new THREE.SphereGeometry(0.013, 8, 6)
+  const eyeMat = new THREE.MeshBasicNodeMaterial({ color: 0xffefd1, fog: true })
+  const eyes = new THREE.InstancedMesh(eyeGeo, eyeMat, glints.length)
+  const em = new THREE.Matrix4()
+  for (let i = 0; i < glints.length; i++) {
+    em.makeTranslation(glints[i][0], glints[i][1], glints[i][2])
+    eyes.setMatrixAt(i, em)
   }
+  eyes.instanceMatrix.needsUpdate = true
   eyes.frustumCulled = false
   head.add(eyes)
   let gait = 0,

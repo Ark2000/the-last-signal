@@ -10,7 +10,7 @@ import { touch, TIER_NAMES } from './quality.js'
 import { t, language, signText, defaultLanguage } from './i18n.js'
 import { relabel } from './surfaces.js'
 import { touchControls, stick } from './touch.js'
-import { Vector3 } from 'three'
+import { Vector3, Scene } from 'three/webgpu'
 const assets = new AssetManager({
   pcmBudgetMB: 24,
   bakeFallback: () => import('./bakes.js'),
@@ -306,16 +306,8 @@ function resume() {
   audio.pause(false)
   lockPointer()
 }
-function init(baked = bakedSurfaces) {
+function initWorld(baked = bakedSurfaces) {
   if (world) return
-  engine = view($('screen'), prefs, {
-    lost() {
-      audio.pause(true)
-    },
-    restored() {
-      if (mode === 'play') audio.pause(false)
-    },
-  })
   world = facility(engine.scene, engine.tier.clutter, baked)
   ai = new Presence(engine.scene, world, event)
   const phys = world.phys
@@ -477,6 +469,16 @@ async function boot(saved) {
   try {
     const [baked] = await Promise.all([bakedSurfacesPromise, document.fonts.load('64px Barlow')])
     await new Promise((r) => setTimeout(r, 16))
+    if (!engine) {
+      engine = await view($('screen'), prefs, {
+        lost() {
+          audio.pause(true)
+        },
+        restored() {
+          if (mode === 'play') audio.pause(false)
+        },
+      })
+    }
     setup(saved, baked)
     await engine?.compile?.()
     loading = false
@@ -502,7 +504,22 @@ async function boot(saved) {
 // Everything a new game or a checkpoint needs, with no menus or timers, so the
 // test harness can start runs back to back.
 function setup(saved, baked = bakedSurfaces) {
-    init(baked)
+    if (!engine) {
+      // Headless simulation fallback (physcheck / reach / balance bots) needs no GPU context.
+      engine = {
+        scene: new Scene(),
+        tier: { clutter: 1 },
+        c: { width: 1280, height: 720, requestPointerLock() {} },
+        backend: 'headless',
+        render() {},
+        resize() {},
+        quality() {},
+        sparks() {},
+        shatter() {},
+        dust() {},
+      }
+    }
+    initWorld(baked)
     playing = true
     menu.hidden = true
     data = saved ?? {
